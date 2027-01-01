@@ -106,3 +106,8 @@ gem 'webauthn', '~> 3.1'
 gem 'cose', '>= 1.3' # older versions break on OpenSSL 3
 gem 'sass-embedded', '1.77.0'
 gem 'dartsass-rails'
+gem "mutex_m"
+gem "bigdecimal"
+gem "base64"
+gem "drb"
+gem "csv"
