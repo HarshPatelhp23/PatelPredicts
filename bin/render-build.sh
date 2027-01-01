@@ -18,6 +18,6 @@ if [ -f package.json ]; then yarn install; fi
 bundle exec rails assets:precompile
 bundle exec rails assets:clean
 bundle exec rails db:migrate
-bundle exec rails db:seed
+# bundle exec rails db:seed
 
 mkdir -p tmp/pids
