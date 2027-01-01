@@ -46,7 +46,7 @@ AGENTS.md
 /app/assets/builds/*
 !/app/assets/builds/.keep
 tmp/*
-Gemfile.lock
+# Gemfile.lock
 mise.toml
 yarn.lock
 .DS_Store
