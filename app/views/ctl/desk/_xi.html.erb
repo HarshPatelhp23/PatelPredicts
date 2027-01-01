@@ -1,0 +1,21 @@
+<% squad = @team ? @team.lots.where(status: 'sold').includes(:player).map(&:player).sort_by { [_1.role, _1.name] } : []
+   saved = @team && Ctl::Lineup.find_by(ctl_user_id: @team.id, week_start: @week)
+   chosen = (saved || (@team && Ctl::Lineup.for_week(@team.id, @week)))&.player_ids.to_a %>
+<%= form_tag ctl_desk_path, method: :get, class: 'panel fields' do %>
+  <%= hidden_field_tag :tab, 'xi' %>
+  <label>Team<%= select_tag :team, options_for_select(@owners.map { [_1.team_name, _1.id] }, @team&.id), onchange: 'this.form.requestSubmit()' %></label>
+  <label>Any day of the week you want<%= date_field_tag :week, @week, onchange: 'this.form.requestSubmit()' %></label>
+<% end %>
+<% if @team %>
+  <div class="panel">
+    <h2>Week of <%= ctl_week @week %></h2>
+    <p><%= saved ? "Submitted #{ctl_time saved.created_at}" : 'Nothing submitted for this week. Ticked players are carried over.' %> Pick 11, at most 4 overseas, at least 1 keeper, 2 batters, 1 all-rounder and 3 bowlers.</p>
+    <%= form_tag ctl_desk_task_path('xi_save', tab: @tab, team: @team.id, week: @week), class: 'fields' do %>
+      <% squad.each do |p| %>
+        <label class="check"><%= check_box_tag 'player_ids[]', p.id, chosen.include?(p.id), id: nil %> <%= p.name %> <small><%= p.role.humanize.downcase %><%= ', overseas' if p.foreigner %></small></label>
+      <% end %>
+      <button>Save this XI for the team</button>
+    <% end %>
+    <% if saved %><%= button_to 'Delete this week’s XI', ctl_desk_task_path('xi_delete', tab: @tab, team: @team.id, week: @week), class: 'quiet', form: { onsubmit: "return confirm('Delete this XI?')" } %><% end %>
+  </div>
+<% end %>

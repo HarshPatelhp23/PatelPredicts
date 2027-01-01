@@ -1,0 +1,96 @@
+<%# the whole season at a glance: a bar per match, then weeks that open and close %>
+<% if @matches.empty? %>
+  <p class="panel">No match has been scored yet. Each match appears here as soon as it is.</p>
+<% else %>
+  <% scored = @matches.map { @totals.fetch(_1.match_id, 0).to_f }
+     top = [scored.max, 1].max
+     best = @matches[scored.index(scored.max)]
+     numbered = @matches.each_with_index.map { [_1, _2 + 1] }
+     weeks = numbered.group_by { Ctl::Lineup.week_of(_1.first.played_at) }.sort_by(&:first).reverse %>
+  <section class="mc-hero">
+    <div class="mc-nums">
+      <div><b><%= ctl_pts scored.sum %></b><span>match points</span></div>
+      <div><b><%= ctl_pts(scored.sum / scored.size) %></b><span>average</span></div>
+      <div><b><%= ctl_pts scored.max %></b><span>best, <%= best.title %></span></div>
+    </div>
+    <div class="mc-skyline" role="img" aria-label="Points in each of <%= @matches.size %> matches">
+      <% numbered.each do |m, n| %>
+        <%= link_to '', ctl_matches_path(owner: @owner.id, match: m.match_id), class: ('best' if m == best), style: "--h:#{(scored[n - 1].clamp(0, top) * 100 / top).round}%", title: "Match #{n}, #{m.title}: #{ctl_pts scored[n - 1]}", tabindex: -1 %>
+      <% end %>
+    </div>
+    <p class="mc-axis"><span>Match 1</span><span>Match <%= @matches.size %></span></p>
+  </section>
+
+  <div class="mc-tools">
+    <input type="search" id="mc-find" placeholder="Find a team or match, e.g. CSK" aria-label="Find a match" autocomplete="off">
+    <button type="button" class="quiet" id="mc-sort" aria-pressed="false">Best first</button>
+  </div>
+
+  <div id="mc-weeks">
+    <% weeks.each_with_index do |(week, list), i| %>
+      <details class="mc-week" <%= 'open' if i.zero? %>>
+        <summary><span><b><%= ctl_week week %></b><small><%= pluralize(list.size, 'match') %></small></span><em><%= ctl_pts list.sum { @totals.fetch(_1.first.match_id, 0) } %></em></summary>
+        <% list.reverse_each do |m, n| %>
+          <% rows = @by_match.fetch(m.match_id, []).select(&:player); counted = rows.select(&:counted); bench = (rows - counted).sum(&:points) %>
+          <%= link_to ctl_matches_path(owner: @owner.id, match: m.match_id), class: 'mc-row', data: { q: "#{m.title} match #{n}".downcase, pts: @totals.fetch(m.match_id, 0).to_f, n: n } do %>
+            <span class="no"><%= n %></span>
+            <span class="what"><b><%= m.title %></b><small><%= m.played_at.strftime('%a %-d %b') %>, <%= pluralize(counted.size, 'player') %> counted<%= ", bench #{ctl_pts bench}" unless bench.zero? %></small></span>
+            <span class="pts"><b><%= ctl_pts @totals.fetch(m.match_id, 0) %></b><i style="width:<%= (@totals.fetch(m.match_id, 0).to_f.clamp(0, top) * 100 / top).round %>%"></i></span>
+          <% end %>
+        <% end %>
+      </details>
+    <% end %>
+  </div>
+  <div id="mc-flat" class="mc-week" hidden></div>
+  <p id="mc-none" class="panel" hidden>No match fits that search.</p>
+<% end %>
+
+<% if @adjustments.any? %>
+  <section class="sc-adjust">
+    <div class="sc-title"><h2>Admin adjustments</h2><p>Added to the season total</p></div>
+    <% @adjustments.each do |r| %><p class="sc-franchise"><span><%= r.title %></span><b><%= '+' if r.points.positive? %><%= ctl_pts r.points %></b></p><% end %>
+  </section>
+<% end %>
+
+<% if @season.any? %>
+  <details class="panel rulebook"><summary><h2>Season by player</h2><p><%= @owner.team_name %>. Tap to view.</p></summary>
+    <table class="sc-table sc-season">
+      <caption><small>Pts count only when the player was in your XI. Bench is not in the total.</small></caption>
+      <thead><tr><th scope="col">Player</th><th scope="col" title="Matches">M</th><th scope="col" title="Runs">R</th><th scope="col" title="Wickets">W</th><th scope="col" title="Catches">Ct</th><th scope="col">Bench</th><th scope="col">Pts</th></tr></thead>
+      <tbody>
+        <% @season.each do |s| %>
+          <tr><th scope="row"><%= s[:player].name %></th><td><%= s[:matches] %></td><td><%= s[:runs] %></td><td><%= s[:wickets] %></td><td><%= s[:catches] %></td><td class="bench-pts"><%= ctl_pts s[:bench] %></td><td class="pts"><%= ctl_pts s[:points] %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  </details>
+<% end %>
+<%= render 'ctl/points/rules' %>
+<% if (log = Ctl::Audit.for(current_pool)).any? %>
+  <details class="panel rulebook"><summary><h2>Admin actions</h2><p>Every change the admin made by hand. Tap to view.</p></summary>
+    <% log.first(30).each do |a| %><p><%= ctl_time Time.iso8601(a['at']) %>: <%= a['text'] %></p><% end %>
+  </details>
+<% end %>
+<p class="sc-foot">Check your scores and report any error to the organisers before the IPL final ends.</p>
+
+<script>
+(() => {
+  const find = document.getElementById('mc-find');
+  if (!find) return;
+  const weeks = document.getElementById('mc-weeks'), flat = document.getElementById('mc-flat'), sort = document.getElementById('mc-sort');
+  const rows = [...weeks.querySelectorAll('.mc-row')];
+  // searching or sorting shows one flat list; otherwise the weeks
+  const draw = () => {
+    const q = find.value.trim().toLowerCase(), best = sort.getAttribute('aria-pressed') === 'true';
+    const plain = !q && !best;
+    weeks.hidden = !plain;
+    flat.hidden = plain;
+    const found = rows.filter(r => r.dataset.q.includes(q));
+    found.sort((a, b) => best ? b.dataset.pts - a.dataset.pts : b.dataset.n - a.dataset.n);
+    flat.replaceChildren(...(plain ? [] : found.map(r => r.cloneNode(true))));
+    document.getElementById('mc-none').hidden = plain || found.length > 0;
+  };
+  find.addEventListener('input', draw);
+  sort.addEventListener('click', () => { sort.setAttribute('aria-pressed', sort.getAttribute('aria-pressed') !== 'true'); draw(); });
+})();
+</script>

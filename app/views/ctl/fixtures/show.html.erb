@@ -1,0 +1,63 @@
+<% playing = @matches.flat_map { [_1.home, _1.away] }
+   appearances = ->(team, list) { list.sum { |p| playing.count(team[:codes][p]) } } %>
+<header class="head"><div><%= ctl_logo 'pp_mark', 'mark only-small', '' %><div><h1>This week</h1><p>Matches and who has players in them</p></div></div></header>
+
+<nav class="wk-nav" aria-label="Week">
+  <%= @previous ? link_to('‹', ctl_fixtures_path(week: @previous), class: 'wk-arrow', 'aria-label': 'Earlier week') : tag.span('‹', class: 'wk-arrow off') %>
+  <div><b><%= ctl_week @week %></b><small><%= @week == Ctl::Fixture.this_week ? 'This week' : pluralize(@matches.size, 'match') %></small></div>
+  <%= @next ? link_to('›', ctl_fixtures_path(week: @next), class: 'wk-arrow', 'aria-label': 'Later week') : tag.span('›', class: 'wk-arrow off') %>
+</nav>
+<% if Ctl::Fixture.test_date %><p class="wk-test">Test mode: the schedule is shown as if today were <%= Ctl::Fixture.today.strftime('%-d %b %Y') %>.</p><% end %>
+
+<% if @matches.empty? %>
+  <p class="panel">No matches in the schedule yet. The admin can add them in Admin desk, Schedule.</p>
+<% else %>
+  <section class="panel wk-totals">
+    <h2>Player appearances this week</h2>
+    <p>One player in two matches counts twice.<%= ' Other teams’ XI and bench open when the week starts.' unless @revealed %></p>
+    <% most = @teams.map { appearances.(_1, _1[:players]) }.max.to_i %>
+    <% @teams.sort_by { -appearances.(_1, _1[:players]) }.each do |t| %>
+      <% all = appearances.(t, t[:players]); xi = appearances.(t, t[:players].select { t[:xi].include?(_1.id) }) %>
+      <div class="wk-row <%= 'mine' if t[:mine] %>">
+        <b><%= t[:owner].team_name %></b>
+        <span class="wk-bar"><% if t[:show_xi] %><i class="xi" style="width:<%= most.zero? ? 0 : 100.0 * xi / most %>%"></i><i class="bench" style="width:<%= most.zero? ? 0 : 100.0 * (all - xi) / most %>%"></i><% else %><i class="hid" style="width:<%= most.zero? ? 0 : 100.0 * all / most %>%"></i><% end %></span>
+        <span class="wk-num"><%= t[:show_xi] ? "#{xi} + #{all - xi}" : all %></span>
+      </div>
+    <% end %>
+    <p class="wk-key"><i class="xi"></i> In the XI <i class="bench"></i> On the bench <i class="hid"></i> Hidden</p>
+  </section>
+
+  <% @matches.group_by { _1.local.to_date }.each do |day, matches| %>
+    <h2 class="wk-day"><%= day.strftime('%A, %-d %B') %></h2>
+    <div class="grid">
+      <% matches.each do |m| %>
+        <article class="wk-match">
+          <header>
+            <div class="wk-side"><%= ctl_crest m.home %><b><%= m.home %></b></div>
+            <div class="wk-mid"><strong><%= m.local.strftime('%-l:%M %p') %></strong><small>Match <%= m.number %></small></div>
+            <div class="wk-side"><%= ctl_crest m.away %><b><%= m.away %></b></div>
+          </header>
+          <p class="wk-venue"><%= [m.venue, m.city].compact_blank.join(', ') %></p>
+          <% @teams.each do |t| %>
+            <% in_it = t[:players].select { [m.home, m.away].include?(t[:codes][_1]) } %>
+            <% xi, rest = in_it.partition { t[:xi].include?(_1.id) } %>
+            <% if in_it.empty? %>
+              <div class="wk-team none <%= 'mine' if t[:mine] %>"><b><%= t[:owner].team_name %></b><span>No players</span></div>
+            <% else %>
+              <details class="wk-team <%= 'mine' if t[:mine] %>">
+                <summary><b><%= t[:owner].team_name %></b>
+                  <% if t[:show_xi] %><span class="pill xi"><%= xi.size %> in XI</span><span class="pill bench"><%= rest.size %> bench</span>
+                  <% else %><span class="pill hid"><%= pluralize(in_it.size, 'player') %></span><% end %></summary>
+                <% (t[:show_xi] ? [['Playing XI', xi], ['Bench', rest]] : [['Squad', in_it]]).each do |label, list| %>
+                  <% next if list.empty? %>
+                  <p class="wk-names"><em><%= label %></em>
+                    <% list.each do |p| %><span><%= ctl_icon p.role %><%= p.name %> <small><%= t[:codes][p] %></small></span><% end %></p>
+                <% end %>
+              </details>
+            <% end %>
+          <% end %>
+        </article>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

@@ -1,0 +1,11 @@
+<%# Share buttons for a team's partner invite link. Pass team. %>
+<% url = ctl_join_url(team.invite_code)
+   text = "Join me in #{team.team_name} on Patel-Predicts. Tap this link and make your login: #{url}" %>
+<div class="invite" data-url="<%= url %>" data-text="<%= text %>">
+  <p class="invite-url"><%= url %></p>
+  <a class="btn invite-wa" href="https://wa.me/?<%= { text: text }.to_query %>" target="_blank" rel="noopener">Send on WhatsApp</a>
+  <div class="pair">
+    <button type="button" class="quiet" data-copy>Copy link</button>
+    <button type="button" class="quiet" data-share hidden>Share another way</button>
+  </div>
+</div>

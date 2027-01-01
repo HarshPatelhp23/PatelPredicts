@@ -1,0 +1,94 @@
+<%# Phones: four shortcuts around the Patel-Predicts logo, which opens every SPL and SVL page. %>
+<% admin = current_spl_user.is_admin
+   home = spl_dashboard_path
+   here = current_page?(home)
+   icon = ->(d) { %(<svg viewBox="0 0 24 24" aria-hidden="true">#{d}</svg>).html_safe }
+   i = { home: '<path d="M3 10l9-7 9 7v11H3zM9 21v-8h6v8"/>', team: '<path d="M8 3l4 2 4-2 5 4-3 4-1-1v11H7V10l-1 1-3-4z"/>',
+         rank: '<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 21h8"/>',
+         auction: '<path d="M14 4l6 6M11 7l6 6M12.5 5.5l5.500 5.500M11.5 11.5L4 19M4 21h10"/>',
+         stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', cap: '<path d="M4 15a8 8 0 0116 0zM4 15h18M12 7V5"/>',
+         ball: '<circle cx="12" cy="12" r="9"/><path d="M9 4c3 4 3 12 0 16M15 4c-3 4-3 12 0 16"/>',
+         fire: '<path d="M12 3c1 4 6 5 6 11a6 6 0 01-12 0c0-3 2-4 2-6 2 1 2 3 2 3 2-2 2-5 2-8z"/>',
+         volley: '<circle cx="12" cy="12" r="9"/><path d="M12 3c2.500 2.500 3 6 1 9M13 12c-3 2-6.500 1.500-9.500-1.500M13 12c3 1 4.500 4 4 7.500"/>',
+         list: '<path d="M4 6h16M4 12h16M4 18h10"/>', me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c.500-5 4-7 8-7s7.500 2 8 7"/>',
+         out: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>' } %>
+<nav class="sd" id="sd" aria-label="SPL">
+  <div class="sd-shade" data-sd-close></div>
+  <div class="sd-menu" id="sd-menu">
+    <h2>Sugam Premier League</h2>
+    <a href="<%= home %>" data-page="home"><%= icon.(i[:home]) %>Home</a>
+    <a href="<%= home %>#team" data-page="team"><%= icon.(i[:team]) %>My team</a>
+    <a href="<%= home %>#rankings" data-page="rankings"><%= icon.(i[:rank]) %>Rankings</a>
+    <%= link_to spl_insights_path, data: { no_loader: true } do %><%= icon.(i[:stats]) %>Insights<% end %>
+    <%= link_to spl_orange_cap_path, data: { no_loader: true } do %><%= icon.(i[:cap]) %>Orange Cap<% end %>
+    <%= link_to spl_purple_cap_path, data: { no_loader: true } do %><%= icon.(i[:ball]) %>Purple Cap<% end %>
+    <%= link_to auction_table_path, data: { no_loader: true } do %><%= icon.(i[:auction]) %>Auction room<% end %>
+    <%= link_to hotpicks_path, data: { no_loader: true, turbo: false } do %><%= icon.(i[:fire]) %>HotPicks<% end %>
+    <%= link_to svl_matches_path, data: { turbo: false, no_loader: true } do %><%= icon.(i[:volley]) %>SVL matches<% end %>
+    <%= link_to svl_points_table_path, data: { turbo: false, no_loader: true } do %><%= icon.(i[:list]) %>SVL table<% end %>
+    <% if here || admin %>
+      <%= link_to svl_score_match_path, class: 'svl-scorer-more-link', data: { turbo: false, no_loader: true, admin_only: true } do %><%= icon.(i[:volley]) %>SVL scorer<% end %>
+    <% end %>
+    <%= link_to edit_spl_user_registration_path, data: { no_loader: true } do %><%= icon.(i[:me]) %>Profile<% end %>
+    <%= link_to destroy_spl_user_session_path, class: 'out', data: { no_loader: true, turbo_method: :get } do %><%= icon.(i[:out]) %>Sign out<% end %>
+  </div>
+  <div class="sd-bar">
+    <a href="<%= home %>" data-page="home" class="<%= 'on' if here %>"><%= icon.(i[:home]) %><span>Home</span></a>
+    <a href="<%= home %>#team" data-page="team"><%= icon.(i[:team]) %><span>My team</span></a>
+    <button type="button" class="sd-hub" id="sd-hub" aria-label="Open the Patel-Predicts menu" aria-expanded="false" aria-controls="sd-menu"><span><%= image_tag 'pp_mark.png', alt: '' %></span></button>
+    <a href="<%= home %>#rankings" data-page="rankings"><%= icon.(i[:rank]) %><span>Rankings</span></a>
+    <%= link_to auction_table_path, class: ('on' if current_page?(auction_table_path)), data: { no_loader: true } do %><%= icon.(i[:auction]) %><span>Auction</span><% end %>
+  </div>
+</nav>
+<style>
+.sd{display:none}
+@media(max-width:767px){
+ body:has(.spl-modal-overlay.open) .sd{display:none}
+ html body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ .sd{display:block;font-family:Manrope,Nunito,system-ui,sans-serif;line-height:1.3}
+ .sd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .sd a{text-decoration:none;color:#a7b6da}
+ .sd-bar{position:fixed;left:0;right:0;bottom:0;z-index:502;display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#0d1a38f5;border-top:1px solid #2b4278;backdrop-filter:blur(14px)}
+ .sd-bar a{display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:12px;font-size:11px;font-weight:700}
+ .sd-bar a.on{color:#ff8a1f;background:#ff6a001a}
+ .sd .sd-hub{width:68px;height:68px;min-height:0;margin:-30px auto 0;padding:3px;border:0;border-radius:50%;background:conic-gradient(from 200deg,#ffa200,#ff6a00,#1ed633,#ffa200);box-shadow:0 6px 18px #000a}
+ .sd-hub span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#0a1530;transition:transform .35s}
+ .sd-hub img{width:80%;height:80%;object-fit:contain}
+ .sd.open .sd-hub span{transform:rotate(360deg) scale(.9)}
+ .sd-shade{position:fixed;inset:0;z-index:500;background:#000a;display:none}
+ .sd-menu{position:fixed;z-index:501;left:8px;right:8px;bottom:calc(100px + env(safe-area-inset-bottom));display:none;grid-template-columns:repeat(3,1fr);gap:6px;max-height:calc(100dvh - 160px);overflow-y:auto;padding:12px;border-radius:20px;background:#111f42;border:1px solid #2b4278;box-shadow:0 16px 40px #000b}
+ .sd-menu h2{grid-column:1/-1;margin:0 0 4px;font:italic 800 16px 'Exo 2',system-ui,sans-serif;color:#fff;text-align:center}
+ .sd-menu a{display:grid;justify-items:center;align-content:start;gap:5px;padding:12px 4px;border-radius:14px;background:#1a2c57;font-size:12px;font-weight:700;text-align:center;color:#f4f7ff}
+ .sd-menu a svg{color:#ffa200}
+ .sd-menu a.out,.sd-menu a.out svg{color:#ff8a8a}
+ .sd.open .sd-shade{display:block}
+ .sd.open .sd-menu{display:grid;animation:sd-up .25s ease-out}
+ @keyframes sd-up{from{opacity:0;transform:translateY(24px) scale(.96)}}
+}
+</style>
+<script>
+(() => {
+  const dock = document.getElementById('sd'), hub = document.getElementById('sd-hub');
+  const set = open => { dock.classList.toggle('open', open); hub.setAttribute('aria-expanded', open); };
+  window.splDock = { close: () => set(false) };
+  hub.onclick = () => set(!dock.classList.contains('open'));
+  addEventListener('keydown', e => e.key === 'Escape' && set(false));
+  addEventListener('pageshow', () => set(false));
+  /* on the dashboard, Home, My team and Rankings open in place */
+  const go = page => {
+    if (typeof openPage !== 'function') return false;
+    if (page === 'team') openTeamModal(); else openPage(page === 'rankings' ? 'leaderboard' : 'home');
+    return true;
+  };
+  dock.addEventListener('click', e => {
+    if (e.target.closest('[data-sd-close]')) return set(false);
+    const link = e.target.closest('a'); if (!link) return;
+    set(false);
+    if (link.dataset.page && go(link.dataset.page)) {
+      e.preventDefault();
+      dock.querySelectorAll('.sd-bar a').forEach(a => a.classList.toggle('on', a.dataset.page === link.dataset.page));
+    }
+  });
+  addEventListener('DOMContentLoaded', () => { const h = location.hash.slice(1); if (h === 'team' || h === 'rankings') go(h); });
+})();
+</script>

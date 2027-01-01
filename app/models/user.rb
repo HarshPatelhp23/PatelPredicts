@@ -19,6 +19,7 @@ class User < ApplicationRecord
   has_many :device_tokens, dependent: :destroy
   has_many :firebase_registrations, dependent: :destroy
   has_one_attached :profile_picture
+  has_one_attached :team_logo
   # belongs_to :auction, optional: true
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable, :timeoutable
@@ -92,6 +93,6 @@ class User < ApplicationRecord
   def data; end
 
   def captain_player
-    auction_players.where(name: slug).count
+    auction_players.to_a.count { |player| Spl::Team.same_person?(player.name, username) }
   end
 end

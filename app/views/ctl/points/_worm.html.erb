@@ -1,0 +1,40 @@
+<%# the season race: every team's running total, match by match %>
+<% games = @race[:matches].size
+   values = @race[:lines].values.flatten
+   low = [values.min.to_f, 0].min; high = [values.max.to_f, 1].max
+   x = ->(i) { (34 + i * 300.0 / [games, 1].max).round(1) }
+   y = ->(v) { (190 - (v.to_f - low) * 176 / (high - low)).round(1) }
+   order = @race[:lines].keys.sort_by { |id| [id == @owner&.id ? 2 : id == current_team.id ? 1 : 0, id] }
+   names = @table.to_h { [_1[:owner].id, _1[:owner].team_name] } %>
+<section class="sc-worm">
+  <div class="sc-title"><h2>The race</h2><p>Running total after each match. Tap a team to follow it.</p></div>
+  <svg viewBox="0 0 360 214" role="img" aria-label="Running totals of all teams">
+    <% 4.times do |i| v = low + (high - low) * i / 3 %>
+      <line x1="34" x2="340" y1="<%= y.(v) %>" y2="<%= y.(v) %>"/><text x="28" y="<%= y.(v) + 3 %>" text-anchor="end"><%= v.round %></text>
+    <% end %>
+    <% 0.upto(games) do |i| %><% if i.positive? && (i == games || i % [games / 6, 1].max == 0) %><text x="<%= x.(i) %>" y="208" text-anchor="middle">M<%= i %></text><% end %><% end %>
+    <% order.each do |id| points = @race[:lines][id] %>
+      <g class="run <%= 'lead' if id == @owner&.id %> <%= 'me' if id == current_team.id && id != @owner&.id %>" data-team="<%= id %>">
+        <polyline points="<%= points.each_with_index.map { |v, i| "#{x.(i)},#{y.(v)}" }.join(' ') %>"/>
+        <circle cx="<%= x.(points.size - 1) %>" cy="<%= y.(points.last) %>" r="4"/>
+        <text class="end" x="<%= [x.(points.size - 1), 334].min %>" y="<%= [y.(points.last) - 8, 10].max %>" text-anchor="end"><%= ctl_pts points.last %></text>
+      </g>
+    <% end %>
+  </svg>
+  <div class="sc-legend">
+    <% @table.each do |row| id = row[:owner].id %>
+      <button type="button" data-follow="<%= id %>" aria-pressed="<%= id == @owner&.id %>"><%= names[id] %></button>
+    <% end %>
+  </div>
+</section>
+<script>
+(() => {
+  const svg = document.querySelector('.sc-worm svg');
+  document.querySelectorAll('[data-follow]').forEach(b => b.addEventListener('click', () => {
+    const line = svg.querySelector(`.run[data-team="${b.dataset.follow}"]`);
+    svg.querySelectorAll('.run').forEach(g => g.classList.toggle('lead', g === line));
+    svg.appendChild(line); // draw it on top
+    document.querySelectorAll('[data-follow]').forEach(o => o.setAttribute('aria-pressed', o === b));
+  }));
+})();
+</script>

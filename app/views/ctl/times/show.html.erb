@@ -1,0 +1,146 @@
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<div class="times">
+<% if !@edition %>
+  <article class="np"><header class="np-mast"><h1>The Patel Times</h1></header><p class="np-empty">The first edition is printed on the Monday after the first scored week.</p></article>
+<% else
+     p = @edition.paper
+     stories = p[:stories]
+     lead = stories.first
+     top = lead[:star]
+     pick = (@edition.week.cweek + @edition.week.year)
+     head = format(Ctl::Times::LEADS[pick % Ctl::Times::LEADS.size], team: lead[:team])
+     pts = ->(n) { ctl_pts(n) }
+     figures = ->(x) { [("#{x[:runs]} runs" if x[:runs].to_i.positive?), ("#{pluralize(x[:wickets], 'wicket')}" if x[:wickets].to_i.positive?)].compact.join(' and ') }
+     arrow = ->(m) { m.to_i.positive? ? content_tag(:em, "▲#{m}", class: 'up') : m.to_i.negative? ? content_tag(:em, "▼#{-m}", class: 'down') : content_tag(:em, '–') } %>
+
+  <% if @editions.size > 1 %>
+    <form class="np-pick" method="get" action="<%= ctl_times_path %>">
+      <label for="np-week">Read the edition of</label>
+      <select id="np-week" name="week" onchange="this.form.submit()">
+        <% @editions.reverse_each do |e| %><option value="<%= e.week %>" <%= 'selected' if e.id == @edition.id %>>No. <%= e.number %>: <%= ctl_week e.week %></option><% end %>
+      </select>
+    </form>
+  <% end %>
+
+  <article class="np">
+    <header class="np-mast">
+      <div class="np-ear"><b>Weather</b>Sixes likely, with scattered excuses</div>
+      <h1>The Patel Times</h1>
+      <div class="np-ear"><b>Price</b>One cutting chai</div>
+    </header>
+    <p class="np-dateline"><span>No. <%= @edition.number %></span><span><%= p[:from] %> to <%= p[:to] %></span><span>Cricket Tycoon League edition</span></p>
+
+    <h2 class="np-banner"><%= head %></h2>
+    <p class="np-deck"><%= lead[:owner] %>’s side collect <%= pts.(lead[:points]) %> points and stand <%= lead[:rank].ordinalize %> in the table</p>
+
+    <div class="np-front">
+      <section class="np-lead">
+        <figure class="np-photo">
+          <% if top %><%= render 'shot', name: top[:player], css: 'big' %><% end %>
+          <%= render 'logo', id: lead[:id], name: lead[:team], css: 'stamp' %>
+          <figcaption><% if top %><b><%= top[:player] %></b>, the champions’ best this week, earned <%= pts.(top[:points]) %> points<%= " with #{figures.(top)}" if figures.(top).present? %>.<% else %>The winners’ badge.<% end %></figcaption>
+        </figure>
+        <div class="np-text">
+          <p class="drop"><%= lead[:team] %> were the talk of every tea stall this week. They piled up <%= pts.(lead[:points]) %> points<% if stories[1] %>, <%= pts.(lead[:points].to_f - stories[1][:points].to_f) %> more than <%= stories[1][:team] %> in second<% end %>.</p>
+          <% if lead[:star] %><p><%= lead[:star][:player] %> led the charge with <%= pts.(lead[:star][:points]) %> points. <%= lead[:owner] %> is now accepting congratulations, and orders for sweets will be taken at the next meeting.</p><% end %>
+        </div>
+      </section>
+
+      <aside class="np-side">
+        <h3 class="np-rule">League table</h3>
+        <ol class="np-table">
+          <% p[:standings].each_with_index do |t, i| %>
+            <li class="<%= 'edge' if i == Ctl::Race::WINNERS - 1 && p[:standings].size > Ctl::Race::WINNERS %>">
+              <span><%= t[:rank] %></span><%= render 'logo', id: t[:id], name: t[:team], css: 'tiny' %><span class="name"><%= t[:team] %></span><b><%= pts.(t[:total]) %></b><%= arrow.(t[:moved]) %>
+            </li>
+          <% end %>
+        </ol>
+        <% if (z = p[:zone]) %>
+          <p class="np-note"><% if z[:gap].to_f.zero? %><%= z[:inside] %> and <%= z[:outside] %> are level on the edge of the winning zone.<% else %><%= z[:inside] %> hold the last winning place, <%= pts.(z[:gap]) %> points ahead of <%= z[:outside] %>.<% end %></p>
+        <% end %>
+        <h3 class="np-rule">Match results</h3>
+        <ul class="np-results"><% p[:matches].each do |m| %><li><b><%= m[:title] %></b> <%= m[:result] %></li><% end %></ul>
+      </aside>
+    </div>
+
+    <% if p[:blunder] || p[:pricey] %>
+      <div class="np-pair">
+        <% if (b = p[:blunder]) %>
+          <section class="np-scandal">
+            <%= render 'shot', name: b[:player], css: '' %>
+            <div><h3>Bench scandal: <%= b[:player] %> left out in the cold</h3>
+              <p><%= pts.(b[:points]) %> points sat unused in the <%= b[:team] %> dugout. <%= b[:owner] %> is believed to be studying the team sheet very closely.</p></div>
+          </section>
+        <% end %>
+        <% if (x = p[:pricey]) %>
+          <section class="np-scandal">
+            <%= render 'shot', name: x[:player], css: '' %>
+            <div><h3>Big price, small show</h3>
+              <p><%= x[:owner] %> paid <%= Ctl::Squad.crore(x[:price]) %> for <%= x[:player] %> and received <%= pts.(x[:points]) %> points this week.</p></div>
+          </section>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if p[:best].any? %>
+      <h3 class="np-section">The week’s <%= p[:best].size %> best players</h3>
+      <ol class="np-best">
+        <% p[:best].each do |x| %>
+          <li><%= render 'shot', name: x[:player], css: '' %><b><%= x[:player] %></b><span><%= x[:team] %></span><strong><%= pts.(x[:points]) %></strong><% if p[:star] && x[:player] == p[:star][:player] && x[:id] == p[:star][:id] %><small>player of the week</small><% end %><% unless x[:counted] %><small>on the bench</small><% end %></li>
+        <% end %>
+      </ol>
+    <% end %>
+
+    <h3 class="np-section">News from every dressing room</h3>
+    <div class="np-cols">
+      <% stories.each do |s| %>
+        <section class="np-story">
+          <header><%= render 'logo', id: s[:id], name: s[:team], css: '' %><div><h4><%= s[:headline] %></h4><span>By our <%= s[:team] %> correspondent</span></div></header>
+          <% if s[:star] %>
+            <figure class="np-inset"><%= render 'shot', name: s[:star][:player], css: '' %><figcaption><%= s[:star][:player] %>, <%= pts.(s[:star][:points]) %></figcaption></figure>
+          <% end %>
+          <p><%= s[:owner] %>’s team scored <b><%= pts.(s[:points]) %> points</b>, <%= s[:place].ordinalize %> best of the week, and now sit <%= s[:rank].ordinalize %><% if s[:moved].to_i.positive? %>, up <%= pluralize(s[:moved], 'place') %><% elsif s[:moved].to_i.negative? %>, down <%= pluralize(-s[:moved], 'place') %><% end %> with <%= pts.(s[:total]) %> in all.</p>
+          <% if s[:star] %>
+            <p><%= s[:star][:player] %> was the pick of the side with <%= pts.(s[:star][:points]) %><%= " (#{figures.(s[:star])})" if figures.(s[:star]).present? %>.<% if s[:dud] %> <%= s[:dud][:player] %> managed only <%= pts.(s[:dud][:points]) %>.<% end %></p>
+          <% else %>
+            <p>Not one player from the XI got on the scorecard.</p>
+          <% end %>
+          <% if s[:benched] %><p class="np-bench">Left on the bench: <%= s[:benched][:player] %>, <%= pts.(s[:benched][:points]) %> points.</p><% end %>
+        </section>
+      <% end %>
+    </div>
+
+    <h3 class="np-section">Classifieds</h3>
+    <div class="np-ads">
+      <p><b>Wanted</b> Runs, wickets, anything at all. Apply to <%= stories.last[:team] %>.</p>
+      <% if p[:blunder] %><p><b>For sale</b> One bench, very talented. Contact <%= p[:blunder][:owner] %>.</p><% end %>
+      <% if p[:pricey] %><p><b>Lost</b> Form of <%= p[:pricey][:player] %>. Finder please return to <%= p[:pricey][:team] %>.</p><% end %>
+      <p><b>Notice</b> <%= lead[:owner] %> will not be humble about this until next Monday.</p>
+    </div>
+    <p class="np-foot">Printed for the owners of the league. Every number comes from the points table; the gossip is made up for fun.</p>
+  </article>
+
+  <% text = "The Patel Times No. #{@edition.number}\n#{head} with #{pts.(lead[:points])} points!" +
+            (p[:blunder] ? "\n#{p[:blunder][:owner]} left #{p[:blunder][:player]} on the bench." : '') +
+            "\nRead it: #{ctl_times_url(week: @edition.week)}" %>
+  <div class="times-actions">
+    <a class="btn times-share" href="https://wa.me/?<%= { text: text }.to_query %>" target="_blank" rel="noopener">Share on WhatsApp</a>
+    <div class="pair">
+      <% if @older %><%= link_to 'Previous week', ctl_times_path(week: @older.week), class: 'btn-link' %><% else %><span></span><% end %>
+      <% if @newer %><%= link_to 'Next week', ctl_times_path(week: @newer.week), class: 'btn-link' %><% else %><span></span><% end %>
+    </div>
+  </div>
+
+  <% if @editions.size > 1 %>
+    <h2 class="np-rack-title">Back issues</h2>
+    <ul class="np-rack">
+      <% @editions.reverse_each do |e|
+           won = e.paper[:stories].first %>
+        <li><%= link_to ctl_times_path(week: e.week), class: ('on' if e.id == @edition.id) do %>
+          <b>The Patel Times</b><span>No. <%= e.number %>, <%= ctl_week e.week %></span><%= render 'logo', id: won[:id], name: won[:team], css: '' %><em><%= won[:team] %> win the week</em>
+        <% end %></li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>
+</div>

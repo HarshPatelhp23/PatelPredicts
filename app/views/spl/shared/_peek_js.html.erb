@@ -1,0 +1,7 @@
+<script>
+document.querySelectorAll('.peek').forEach(box => {
+  const input = box.querySelector('input'), eye = box.querySelector('[data-eye]');
+  eye.onclick = () => { const show = input.type === 'password'; input.type = show ? 'text' : 'password'; eye.textContent = show ? 'Hide' : 'Show'; };
+  input.addEventListener('keyup', e => { const caps = document.getElementById('caps'); if (caps) caps.hidden = !e.getModifierState?.('CapsLock'); });
+});
+</script>

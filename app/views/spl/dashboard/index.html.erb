@@ -177,24 +177,13 @@
             <div class="feature-chevron">›</div>
           <% end %>
 
-          <% if Time.now < Time.new(2026, 5, 14) %>
-            <%= link_to hotpicks_path, class: "feature-row", data: { no_loader: true, turbo: false } do %>
-              <div class="feature-icon hot-icon">🔥</div>
-              <div class="feature-info">
-                <div class="feature-title">Auction HotPicks</div>
-                <div class="feature-sub">Must-have players</div>
-              </div>
-              <div class="feature-chevron">›</div>
-            <% end %>
-          <% else %>
-            <div class="feature-row disabled">
-              <div class="feature-icon hot-icon" style="opacity:0.4">🔥</div>
-              <div class="feature-info">
-                <div class="feature-title" style="opacity:0.5">Auction HotPicks</div>
-                <div class="feature-sub" style="color:#f59e0b">Coming Soon</div>
-              </div>
-              <div class="feature-chevron" style="opacity:0.3">›</div>
+          <%= link_to hotpicks_path, class: "feature-row", data: { no_loader: true, turbo: false } do %>
+            <div class="feature-icon hot-icon">🔥</div>
+            <div class="feature-info">
+              <div class="feature-title">Auction HotPicks</div>
+              <div class="feature-sub">Must-have players</div>
             </div>
+            <div class="feature-chevron">›</div>
           <% end %>
 
         </div>
@@ -262,109 +251,6 @@
     </div>
 
   </div><!-- /page-container -->
-
-  <!-- ════ BOTTOM NAV ════ -->
-  <nav class="bottom-nav" id="bottom-nav">
-    <div class="bn-item active" id="bn-home" onclick="openPage('home')">
-      <div class="bn-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
-      </div>
-      <div class="bn-label">Home</div>
-    </div>
-
-    <div class="bn-item" id="bn-team" onclick="openTeamModal()">
-      <div class="bn-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      </div>
-      <div class="bn-label">My Team</div>
-    </div>
-
-    <div class="bn-fab" id="bn-fab" onclick="openTeamModal()">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-    </div>
-
-    <div class="bn-item" id="bn-lb" onclick="openPage('leaderboard')">
-      <div class="bn-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
-      </div>
-      <div class="bn-label">Rankings</div>
-    </div>
-
-    <div class="bn-item" id="bn-spl" onclick="toggleSplMenu()">
-      <div class="bn-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
-      </div>
-      <div class="bn-label">More</div>
-    </div>
-  </nav>
-
-  <!-- SPL "More" bottom sheet -->
-  <div class="more-overlay" id="more-overlay" onclick="toggleSplMenu()"></div>
-  <div class="more-sheet" id="more-sheet">
-    <div class="more-handle"></div>
-    <div class="more-title">🏐 SVL Features</div>
-    <div class="more-grid">
-
-      <%= link_to svl_score_match_path, class: "more-item svl-scorer-more-link", data: { turbo: false, no_loader: true, admin_only: true } do %>
-        <div class="more-item-icon" style="background:rgba(248,130,46,0.15);color:#f8822e">🏐</div>
-        <div class="more-item-label">SVL Scorer</div>
-      <% end %>
-
-      <%= link_to svl_matches_path, class: "more-item", data: { turbo: false, no_loader: true } do %>
-        <div class="more-item-icon" style="background:rgba(248,130,46,0.12);color:#fdaf78">📋</div>
-        <div class="more-item-label">SVL Matches</div>
-      <% end %>
-
-      <%= link_to svl_points_table_path, class: "more-item", data: { turbo: false, no_loader: true } do %>
-        <div class="more-item-icon" style="background:rgba(248,130,46,0.12);color:#fdaf78">🏆</div>
-        <div class="more-item-label">SVL Table</div>
-      <% end %>
-
-    </div>
-
-    <div class="more-title" style="margin-top: 16px;">🏏 SPL Features</div>
-    <div class="more-grid">
-
-      <%= link_to spl_insights_path, class: "more-item", data: { no_loader: true } do %>
-        <div class="more-item-icon" style="background:rgba(218,97,10,0.15);color:#f8822e">📊</div>
-        <div class="more-item-label">SPL Insights</div>
-      <% end %>
-
-      <%= link_to spl_orange_cap_path, class: "more-item", data: { no_loader: true } do %>
-        <div class="more-item-icon" style="background:rgba(249,115,22,0.15);color:#fb923c">🧢</div>
-        <div class="more-item-label">Orange Cap</div>
-      <% end %>
-
-      <%= link_to spl_purple_cap_path, class: "more-item", data: { no_loader: true } do %>
-        <div class="more-item-icon" style="background:rgba(181,112,9,0.15);color:#e38b06">🎯</div>
-        <div class="more-item-label">Purple Cap</div>
-      <% end %>
-
-      <%= link_to auction_table_path, class: "more-item", data: { no_loader: true } do %>
-        <div class="more-item-icon" style="background:rgba(234,179,8,0.15);color:#facc15">🔨</div>
-        <div class="more-item-label">Auction Room</div>
-      <% end %>
-
-      <% if Time.now < Time.new(2025, 6, 1) %>
-        <%= link_to hotpicks_path, class: "more-item", data: { no_loader: true } do %>
-          <div class="more-item-icon" style="background:rgba(239,68,68,0.15);color:#f87171">🔥</div>
-          <div class="more-item-label">HotPicks</div>
-        <% end %>
-      <% else %>
-        <div class="more-item disabled">
-          <div class="more-item-icon" style="background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.25)">🔥</div>
-          <div class="more-item-label" style="color:rgba(255,255,255,0.3)">HotPicks</div>
-          <div class="more-soon">Soon</div>
-        </div>
-      <% end %>
-
-      <%= link_to destroy_spl_user_session_path, class: "more-item", method: :get, data: { no_loader: true, turbo_method: :get } do %>
-        <div class="more-item-icon" style="background:rgba(239,68,68,0.12);color:#f87171">🚪</div>
-        <div class="more-item-label" style="color:#f87171">Sign Out</div>
-      <% end %>
-
-    </div>
-  </div>
 
 </div><!-- /spl-app-shell -->
 
@@ -1717,20 +1603,8 @@ function openPage(name) {
 /* ── Keep desktop player count label in sync ── */
 const _origSubmitTeam = submitTeam;
 
-/* ─── More sheet ─── */
-function toggleSplMenu() {
-  const sheet   = document.getElementById('more-sheet');
-  const overlay = document.getElementById('more-overlay');
-  const isOpen  = sheet.classList.contains('open');
-  sheet.classList.toggle('open', !isOpen);
-  overlay.classList.toggle('open', !isOpen);
-  document.getElementById('bn-spl').classList.toggle('active', !isOpen);
-}
-function closeSplMenu() {
-  document.getElementById('more-sheet').classList.remove('open');
-  document.getElementById('more-overlay').classList.remove('open');
-  document.getElementById('bn-spl').classList.remove('active');
-}
+/* ─── The logo menu (spl/shared/_dock) ─── */
+function closeSplMenu() { window.splDock?.close(); }
 
 /* ─── Team Modal ─── */
 function openTeamModal() {
@@ -1747,11 +1621,7 @@ function handleOverlayClick(e, id) { if (e.target.id === id) closeModal(id); }
 
 /* ─── Toast ─── */
 function splToast(msg, type) {
-  const t = document.getElementById('spl-toast');
-  t.textContent = msg;
-  t.className = 'spl-toast show' + (type ? ' ' + type : '');
-  clearTimeout(t._t);
-  t._t = setTimeout(() => t.classList.remove('show'), 2400);
+  cricToast(msg, type === 'err' ? 'error' : 'success');
 }
 
 /* ─── Admin restriction modal ─── */
@@ -1885,7 +1755,7 @@ function renderCategories() {
           <div class="p-av" style="background:${st.avBg};color:${st.avColor};border-color:${isSel?'var(--gld)':st.border}">${initials(p.name)}${badge}</div>
           <div class="p-info">
             <div class="p-name">${p.name}</div>
-            <div class="p-team-name">${p.ipl_team}</div>
+            <div class="p-team-name">${p.ipl_team || ''}</div>
             <div class="p-stats">${stats.map(s=>`<span class="stat-tg">${s}</span>`).join('')}</div>
           </div>
           ${capBtns}

@@ -1,13 +1,6 @@
 # frozen_string_literal: true
 
 class AuctionRoom < ApplicationRecord
-  FIXED_TEAM_ORDER = [
-      'Harsh',
-      'Parth Gandhi',
-      'Haardam Doshi',
-      'Yash Agrawal',
-      'Sagar Thakkar'
-    ].freeze
   enum amount_unit: { lakhs: 0, crores: 1 }
   belongs_to :user
   belongs_to :auction_player
@@ -19,6 +12,8 @@ class AuctionRoom < ApplicationRecord
   # after_save fires on EVERY save — including the update_columns calls above —
   # which caused two broadcasts per player purchase.
   after_create_commit :broadcast_new_auction_room
+  after_update_commit { Spl::AuctionFloor.ping }
+  after_destroy_commit :broadcast_removed_auction_room
 
   AUCTIONROOMCODE = Rails.application.credentials.dig(:auction_room, :code)
 
@@ -35,7 +30,7 @@ class AuctionRoom < ApplicationRecord
   end
 
   def is_a_captain?
-    player_name == user.slug
+    Spl::Team.same_person?(player_name, user.username)
   end
 
   private
@@ -43,12 +38,8 @@ class AuctionRoom < ApplicationRecord
   def broadcast_new_auction_room
     Rails.logger.info "Broadcasting new auction room for user #{user.id}"
 
-    # FIXED TEAM ORDER — positions never change regardless of winning %
-    # Order: 1.Spartans(Harsh), 2.Scorchers(Parth), 3.Strikers(Haardam), 4.Stunners(Yash), 5.Smashers(Sagar)
-
-    users_in_fixed_order = FIXED_TEAM_ORDER.map do |username|
-      User.find_by(username:)
-    end.compact
+    # positions never change with the winning percentage: captains in the order they joined
+    users_in_fixed_order = User.captains.order(:id).to_a
 
     # Build ranking data in FIXED positions (rank = fixed slot, not by winning %)
     # The rank here is just the display position — it never reorders.
@@ -72,11 +63,35 @@ class AuctionRoom < ApplicationRecord
       winning_percentage: TeamSkillEvaluator.all_team_winning_chances,
       purchase_insight:  set_purchase_insight_image,
       notification:      notification,
-      rankings:          ranking_data
+      rankings:          ranking_data,
+      floor:             true,
+      is_captain:        is_a_captain?,
+      price_display:     Spl::AuctionFloor.money(current_integer_amount),
+      insight_image:     insight_image
       # NOTE: not sending html — JS builds the card locally with correct at- classes
     }
 
     ActionCable.server.broadcast('auction_room_channel', data)
+  end
+
+  def insight_image
+    name = set_purchase_insight_image.presence || 'steal_deal'
+    ActionController::Base.helpers.asset_path("#{name}.jpeg")
+  rescue StandardError
+    nil
+  end
+
+  # a sale taken back: every open table drops the card and updates that team
+  def broadcast_removed_auction_room
+    captain = User.find_by(id: user_id) or return
+    Spl::AuctionFloor.ping(
+      user_id: captain.id,
+      removed_player: auction_player&.name || player_name,
+      remaining_purse: CurrencyFormatter.format(captain.remaining_purse),
+      team_batting: TeamSkillEvaluator.calculate_strength(captain, 'batting'),
+      team_bowling: TeamSkillEvaluator.calculate_strength(captain, 'bowling'),
+      winning_percentage: TeamSkillEvaluator.all_team_winning_chances
+    )
   end
 
   def update_purse
@@ -105,32 +120,14 @@ class AuctionRoom < ApplicationRecord
   end
 
   def notification
-    team = map_team_with_captain[user.username]
+    team = Spl::Team.name(user)
     if is_a_captain?
-      "Team #{team} proudly welcomes our Captain:- #{user.slug} 👑"
+      "#{team} proudly welcomes our captain, #{user.username} 👑"
     else
-      "#{auction_player.name.upcase} is sold to team #{team} for #{CurrencyFormatter.format(current_integer_amount)}"
+      "#{auction_player.name.upcase} is sold to #{team} for #{CurrencyFormatter.format(current_integer_amount)}"
     end
   end
-
-  def map_team_with_captain
-    # {
-    #   'Haardam Doshi'  => 'Strikers',
-    #   'Yash Agrawal'   => 'Stunners',
-    #   'Parth Gandhi'   => 'Scorchers',
-    #   'Harsh'          => 'Spartans',
-    #   'Sagar Thakkar'  => 'Smashers'
-    # }
-
-    {
-      'Haardam Doshi'  => 'Strikers',
-      'Yash Agrawal'   => 'Shanki Sena',
-      'Rushil Khatri'   => 'Stallions',
-      'Rushabh Shah'          => 'Snipers'
-    }
-  end
 end
-
 
 # # frozen_string_literal: true
 

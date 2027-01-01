@@ -1,6 +1,5 @@
-<div class="auth">
-  <%= ctl_logo 'pp_logo_full', 'logo' %>
-  <div class="panel fields"><h1>Owner sign in</h1>
+<%= render layout: 'ctl/shared/gate', locals: { title: 'Sign in' } do %>
+    <p>Owners and partners each sign in with their own email.</p>
     <button id="pk" type="button">Sign in with fingerprint or Face ID</button>
     <p id="msg" class="warn" role="status"></p>
     <div class="or">or use your password</div>
@@ -11,9 +10,8 @@
       <label class="check"><%= f.check_box :remember_me %> Keep me signed in for 2 weeks</label>
       <%= f.submit 'Sign in', class: 'btn' %>
     <% end %>
-    <p><%= link_to 'Create an owner account', new_ctl_user_registration_path %></p>
-  </div>
-</div>
+    <p>New here? <%= link_to 'Create a team or join your partner', new_ctl_user_registration_path %></p>
+<% end %>
 <%= render 'ctl/shared/passkey_js' %>
 <script>
 (() => {

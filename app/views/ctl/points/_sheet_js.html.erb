@@ -1,0 +1,6 @@
+<script>
+(() => {
+  document.querySelectorAll('[data-sheet]').forEach(el => el.addEventListener('click', () => document.getElementById(el.dataset.sheet)?.showModal()));
+  document.querySelectorAll('.sc-sheet').forEach(d => d.addEventListener('click', e => (e.target === d || e.target.closest('[data-close]')) && d.close()));
+})();
+</script>

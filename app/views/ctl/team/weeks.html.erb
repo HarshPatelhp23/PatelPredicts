@@ -1,17 +1,18 @@
 <header class="head"><div><%= ctl_logo 'pp_mark', 'mark only-small', '' %><h1>Weekly teams</h1></div>
   <%= form_tag ctl_weeks_path, method: :get do %>
-    <%= select_tag :week, options_for_select(@weeks.map { [ctl_week(_1), _1.to_s] }, @week.to_s), onchange: 'this.form.submit()', 'aria-label': 'Week' %>
+    <%= select_tag :week, options_for_select(@weeks.map { [ctl_week(_1), _1.to_s] }, @week.to_s), onchange: 'this.form.requestSubmit()', 'aria-label': 'Week' %>
   <% end %>
 </header>
+<%= render 'ctl/team/board' %>
 <div class="grid">
   <% @teams.each do |t| %>
     <article class="panel">
-      <div class="head" style="margin-bottom:6px"><div><div><h2><%= t[:owner].team_name %></h2><p><%= t[:owner].name %><%= ', XI carried over' if t[:carried] %></p></div></div><div class="num"><%= t[:total] %></div></div>
+      <div class="head" style="margin-bottom:6px"><div><div><h2><%= t[:owner].team_name %></h2><p><%= t[:owner].name %><%= ', XI carried over' if t[:carried] %></p></div></div><div class="num"><%= ctl_pts t[:total] %></div></div>
       <% t[:players].each do |p, points| %>
-        <div class="line"><%= ctl_face p.name %><div><b><%= p.name %></b></div><%= ctl_icon p.role %><%= ctl_icon 'overseas' if p.foreigner %><b><%= points %></b></div>
+        <div class="line"><%= ctl_face p.name %><div><b><%= p.name %></b></div><%= ctl_icon p.role %><%= ctl_icon 'overseas' if p.foreigner %><b><%= ctl_pts points %></b></div>
       <% end %>
       <% if t[:players].empty? %><p>No XI for this week.</p><% end %>
     </article>
   <% end %>
 </div>
-<p style="margin-top:14px">Next week’s teams appear here once that week starts.</p>
+<p style="margin-top:14px">Next week’s players stay hidden until that week starts on Monday.</p>

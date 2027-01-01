@@ -2,11 +2,13 @@
 
 # rubocop:disable Metrics/BlockLength
 ActiveAdmin.register User do
-  permit_params :id, :username, :email, :password, :password_confirmation, :confirmed_at, :grand_total, :final_total_points, :team_ids, :penalty_points, :otp_verified, :slug, :update_profile_count, :total_purse, :remaining_purse, :captain, auction_ids: []
+  permit_params :id, :username, :email, :password, :password_confirmation, :confirmed_at, :grand_total, :final_total_points, :team_ids, :penalty_points, :otp_verified, :slug, :update_profile_count, :total_purse, :remaining_purse, :captain, :franchise_name, :team_logo, auction_ids: []
   index do
     selectable_column
     id_column
     column :username
+    column :captain
+    column('Team name') { |user| user.franchise_name }
     column :email
     column :grand_total
     column :auctions
@@ -35,7 +37,9 @@ ActiveAdmin.register User do
       f.input :update_profile_count
       f.input :total_purse
       f.input :remaining_purse
-      f.input :captain
+      f.input :captain, label: 'Captain (has a team on the auction table)'
+      f.input :franchise_name, label: 'Team name'
+      f.input :team_logo, as: :file, label: 'Team logo'
       f.input :slug
     end
     f.actions
@@ -110,7 +114,7 @@ ActiveAdmin.register User do
     private
 
     def user_params
-      params.require(:user).permit(:username, :email, :password, :password_confirmation, :confirmed_at,:grand_total, :final_total_points, :penalty_points, :otp_verified, :slug, :update_profile_count, :total_purse, :remaining_purse, :captain, auction_ids: [])
+      params.require(:user).permit(:username, :email, :password, :password_confirmation, :confirmed_at,:grand_total, :final_total_points, :penalty_points, :otp_verified, :slug, :update_profile_count, :total_purse, :remaining_purse, :captain, :franchise_name, :team_logo, auction_ids: [])
     end
   end
 

@@ -1115,11 +1115,7 @@ function openSheet(id)  { document.getElementById(id).classList.add('open'); }
 function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
 function initials(n) { return n.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase(); }
 function showToast(msg, type) {
-  const t = document.getElementById('svl-toast');
-  t.textContent = msg;
-  t.className = 'svl-toast show' + (type ? ' '+type : '');
-  clearTimeout(t._t);
-  t._t = setTimeout(() => t.classList.remove('show'), 2400);
+  cricToast(msg, type === 'err' ? 'error' : 'success');
 }
 
 /* ─── Boot ─── */

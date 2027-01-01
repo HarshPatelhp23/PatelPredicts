@@ -1,0 +1,9 @@
+<header class="head"><div><%= ctl_logo 'pp_mark', 'mark only-small', '' %><div><h1>Admin desk</h1><p>Every change here is shown to the owners it affects.</p></div></div></header>
+<nav class="seg desk-tabs">
+  <% Ctl::DeskController::TABS.each do |key, label| %><%= link_to label, ctl_desk_path(tab: key), class: ('on' if key == @tab) %><% end %>
+</nav>
+<div class="stack desk"><%= render "ctl/desk/#{@tab}" %></div>
+<script>
+// ask before anything that removes or rewrites data
+document.querySelectorAll('[data-sure]').forEach(el => el.closest('form').addEventListener('submit', e => { if (e.submitter === el && !confirm(el.dataset.sure)) e.preventDefault(); }));
+</script>

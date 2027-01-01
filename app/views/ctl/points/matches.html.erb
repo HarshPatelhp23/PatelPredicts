@@ -1,0 +1,127 @@
+<% face = ->(name) { ctl_face(name, 'sc-face') } %>
+<header class="sc-top">
+  <h1>Match centre</h1>
+  <% if @owners.size > 1 %>
+    <%= form_tag ctl_matches_path, method: :get do %>
+      <% if params[:match] %><%= hidden_field_tag :match, params[:match], id: nil %><% end %>
+      <%= select_tag :owner, options_for_select(@owners.map { [_1.team_name, _1.id] }, @owner&.id), onchange: 'this.form.requestSubmit()', 'aria-label': 'Team' %>
+    <% end %>
+  <% end %>
+</header>
+
+<% if @owner.nil? %>
+  <p class="panel">No teams yet.</p>
+<% elsif @match.nil? %>
+  <%= render 'ctl/points/season' %>
+<% else %>
+  <nav class="mc-pager" aria-label="Matches">
+    <%= @earlier ? link_to('‹', ctl_matches_path(owner: @owner.id, match: @earlier.match_id), class: 'wk-arrow', 'aria-label': "Previous match, #{@earlier.title}") : tag.span('‹', class: 'wk-arrow off') %>
+    <%= link_to ctl_matches_path(owner: @owner.id), class: 'mc-all' do %><b>Match <%= @number %> of <%= @matches.size %></b><span>See all matches</span><% end %>
+    <%= @later ? link_to('›', ctl_matches_path(owner: @owner.id, match: @later.match_id), class: 'wk-arrow', 'aria-label': "Next match, #{@later.title}") : tag.span('›', class: 'wk-arrow off') %>
+  </nav>
+
+  <section class="sc-board">
+    <div class="sc-board-head">
+      <div><h2><%= @match.title %></h2><p><%= @match.result %></p></div>
+      <div class="sc-total"><b><%= ctl_pts @sheet.total %></b><span>points</span></div>
+    </div>
+    <p class="sc-sub"><b><%= @owner.team_name %></b>: <%= @sheet.played %> of <%= @squad_size %> players played, <%= @sheet.players.size %> counted</p>
+    <p class="sc-benchline"><span>Bench points</span><b><%= ctl_pts @sheet.bench_total %></b><small>not in the total. Season <%= ctl_pts @season_bench %></small></p>
+    <% parts = @sheet.parts; size = parts.sum { |_, v| v.abs } %>
+    <% if parts.any? %>
+      <div class="sc-meter" aria-hidden="true"><% parts.each do |key, v| %><i class="p-<%= key %>" style="flex:<%= (v.abs * 100 / size).to_f.round(2) %>"></i><% end %></div>
+      <dl class="sc-sum">
+        <% parts.each do |key, v| %><div><dt><i class="p-<%= key %>"></i><%= Ctl::Scoresheet::PARTS[key] %></dt><dd><%= ctl_pts v %></dd></div><% end %>
+        <div class="eq"><dt>Total</dt><dd><%= ctl_pts @sheet.total %></dd></div>
+      </dl>
+    <% end %>
+  </section>
+
+  <% idle_xi = @sheet.idle.select { _2 } %>
+  <% if @sheet.players.any? || idle_xi.any? %>
+    <section aria-label="Your XI on the ground">
+      <div class="sc-title"><h2>On the ground</h2><p>Tap a player to see the sum</p></div>
+      <div class="sc-ground">
+        <span class="sc-pitch" aria-hidden="true"></span>
+        <% best = @sheet.players.first %>
+        <% on_field = @sheet.players.map { [_1.player, _1] } + idle_xi.map { [_1.first, nil] } %>
+        <% %w[bowler all_rounder batsman wicket_keeper].each do |role| %>
+          <div class="sc-line">
+            <% on_field.select { _1.first.role == role }.each do |player, row| %>
+              <% if row %>
+                <button type="button" class="sc-man <%= 'star' if row == best && row.points.positive? %> <%= 'neg' if row.points.negative? %>" data-sheet="p<%= row.id %>">
+                  <%= face.(player.name) %><b><%= ctl_pts row.points %></b><span><%= player.name.split.last(2).join(' ') %></span>
+                </button>
+              <% else %>
+                <div class="sc-man off"><%= face.(player.name) %><b>DNP</b><span><%= player.name.split.last(2).join(' ') %></span></div>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <% @sheet.franchise.each do |r| %>
+    <p class="sc-franchise"><span><%= r.breakdown.first&.first || 'Franchise result' %></span><b>+<%= ctl_pts r.points %></b></p>
+  <% end %>
+
+  <% batting = @sheet.card(:bat, 'batting'); bowling = @sheet.card(:bowl, 'bowling'); fielding = @sheet.players.map { [_1, Ctl::Scoresheet.split(_1).fetch(:field, 0)] }.select { |r, _| r.stats['fielding'].present? } %>
+  <% if batting.any? %>
+    <table class="sc-table">
+      <caption>Batting</caption>
+      <thead><tr><th scope="col">Batter</th><th scope="col">R</th><th scope="col">B</th><th scope="col">4s</th><th scope="col">6s</th><th scope="col">SR</th><th scope="col">Pts</th></tr></thead>
+      <tbody>
+        <% batting.each do |r, pts| s = r.stats['batting'] %>
+          <tr data-sheet="p<%= r.id %>"><th scope="row"><button type="button"><%= r.player.name %></button><small><%= s['out'].presence || 'not out' %></small></th>
+            <td class="key"><%= s['runs'] %></td><td><%= s['balls'] %></td><td><%= s['fours'] %></td><td><%= s['sixes'] %></td><td><%= s['balls'].to_i.zero? ? '-' : (s['runs'] * 100.0 / s['balls']).round %></td><td class="pts"><%= ctl_pts pts %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+  <% if bowling.any? %>
+    <table class="sc-table">
+      <caption>Bowling</caption>
+      <thead><tr><th scope="col">Bowler</th><th scope="col">O</th><th scope="col">M</th><th scope="col">R</th><th scope="col">W</th><th scope="col">Econ</th><th scope="col">Pts</th></tr></thead>
+      <tbody>
+        <% bowling.each do |r, pts| w = r.stats['bowling'] %>
+          <tr data-sheet="p<%= r.id %>"><th scope="row"><button type="button"><%= r.player.name %></button></th>
+            <td><%= w['overs'] %></td><td><%= w['maidens'] %></td><td><%= w['runs'] %></td><td class="key"><%= w['wickets'] %></td><td><%= w['economy'] %></td><td class="pts"><%= ctl_pts pts %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+  <% if fielding.any? %>
+    <table class="sc-table">
+      <caption>Fielding</caption>
+      <thead><tr><th scope="col">Fielder</th><th scope="col">Ct</th><th scope="col">St</th><th scope="col">RO</th><th scope="col">Pts</th></tr></thead>
+      <tbody>
+        <% fielding.each do |r, pts| f = r.stats['fielding'] %>
+          <tr data-sheet="p<%= r.id %>"><th scope="row"><button type="button"><%= r.player.name %></button></th>
+            <td><%= f['catches'].to_i %></td><td><%= f['stumpings'].to_i %></td><td><%= f['runouts'].to_i %></td><td class="pts"><%= ctl_pts pts %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+
+  <% if @sheet.bench.any? %>
+    <section class="sc-dugout">
+      <div class="sc-title sc-dug-title"><div><h2>In the dugout</h2><p>Not in your XI, so not in your total</p></div>
+        <p class="sc-dug-total"><b><%= ctl_pts @sheet.bench_total %></b><span>bench points</span></p></div>
+      <% @sheet.bench.each do |r| %>
+        <button type="button" data-sheet="p<%= r.id %>"><%= face.(r.player.name) %><span><%= r.player.name %></span><b><%= ctl_pts r.points %></b></button>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% if @sheet.idle.any? %>
+    <details class="sc-idle"><summary><%= @sheet.idle.size %> squad players did not play</summary>
+      <p><%= @sheet.idle.map { |p, picked| picked ? "#{p.name} (in the XI)" : p.name }.join(', ') %></p>
+    </details>
+  <% end %>
+  <% if @sheet.players.empty? && @sheet.bench.empty? %><p class="panel">None of <%= @owner.team_name %>’s players played in this match.</p><% end %>
+
+  <% (@sheet.players + @sheet.bench).each do |r| %><%= render 'ctl/points/perf', r: r %><% end %>
+<% end %>
+
+<%= render 'ctl/points/sheet_js' %>

@@ -235,59 +235,10 @@ class AuctionsController < ApplicationController
   end
 
   def spl_insights
-    @auction_players = AuctionPlayer.all
-
-    # Fetch SPL data for each season
-    spl4_data = DataAnalyzer.new.fetch_data_by_prefix('spl4')
-    spl5_data = DataAnalyzer.new.fetch_data_by_prefix('spl5')
-    spl6_data = DataAnalyzer.new.fetch_data_by_prefix('spl6')
-    spl7_data = DataAnalyzer.new.fetch_data_by_prefix('spl7')
-    spl8_data = DataAnalyzer.new.fetch_data_by_prefix('spl8')
-    spl9_data = DataAnalyzer.new.fetch_data_by_prefix('spl9')
-    spl10_data = DataAnalyzer.new.fetch_data_by_prefix('spl10')
-
-    # Merge SPL data into @auction_players
-    @auction_players = @auction_players.map do |player|
-      # Initialize player hash
-      player_data = player.attributes.symbolize_keys
-
-      # Add SPL-4, SPL-5, SPL-6, SPL-7, SPL-8 data
-      %w[spl4 spl5 spl6 spl7 spl8 spl9 spl10].each do |spl|
-        data_source = eval("#{spl}_data")
-
-        # Find the player data by matching player name (case-sensitive)
-        player_spl_data = data_source[:batting].find { |entry| entry[:player_name] == player_data[:name] } || {}
-        # Batting Fields - Use 0 instead of '-' for consistent calculation
-        player_data.merge!(
-          "#{spl}_run": player_spl_data[:runs] || 0,
-          "#{spl}_ball": player_spl_data[:balls] || 0,
-          "#{spl}_sr": player_spl_data[:sr] || 0,
-          "#{spl}_highest_score": player_spl_data[:highest_score] || 0,
-          # "#{spl}_matches": player_spl_data[:matches_played] || 0,
-          "#{spl}_fifties": player_spl_data[:fifties] || 0,
-          "#{spl}_hundreds": player_spl_data[:hundreds] || 0,
-          "#{spl}_sixes": player_spl_data[:sixes] || 0,
-          "#{spl}_fours": player_spl_data[:fours] || 0
-        )
-
-        # Bowling Fields - Use 0 instead of '-' for consistent calculation
-        player_spl_data_bowling = data_source[:bowling].find { |entry| entry[:player] == player_data[:name] } || {}
-        player_data.merge!(
-          "#{spl}_innings": player_spl_data_bowling[:innings] || 0,
-          "#{spl}_matches": player_spl_data[:matches_played] || 0,
-          "#{spl}_wickets": player_spl_data_bowling[:wickets] || 0,
-          "#{spl}_econ": player_spl_data_bowling[:econ] || 0,
-          "#{spl}_overs": player_spl_data_bowling[:overs] || 0,
-          "#{spl}_runs_given": player_spl_data_bowling[:runs_given] || 0,
-          "#{spl}_maidens": player_spl_data_bowling[:maidens] || 0
-        )
-      end
-
-      # Calculate rating using the service
-      player_data[:overall_rating] = PlayerRatingCalculator.calculate(player_data)
-      
-      player_data
-    end
+    records = AuctionPlayer.all.to_a
+    @players = Spl::Insights.players(records)
+    @photos = records.select { asset_exists?("#{_1.name}.jpeg") }.to_h { [_1.id, view_context.asset_path("#{_1.name}.jpeg")] }
+    @seasons = @players.flat_map { |p| p[:seasons].map { _1[:season] } }.uniq.sort
   end
 
   def spl_categories
@@ -426,8 +377,16 @@ class AuctionsController < ApplicationController
   end
 
   def auction_hotpicks
-    @captains = User.captains.pluck(:username)
-    @hotpicks_players = AuctionPlayer.all
+    # captains are chosen in /admin; everyone else is ranked by their batting and bowling rating
+    @captains, @pool = AuctionPlayer.all.to_a.partition(&:captain?)
+    rank = ->(p) { [-Spl::Rating.overall(p.batting, p.bowling), p.name.to_s] }
+    @captains.sort_by!(&rank)
+    @pool.sort_by!(&rank)
+    cards = Spl::Rating.load
+    @records = (@captains + @pool).index_with { Spl::Rating.find(cards, _1.name) }
+    # what each captain has left to spend, if they have an auction login with the same name
+    logins = User.captains.to_a.index_by { Spl::Rating.key(_1.username) }
+    @purses = @captains.index_with { logins[Spl::Rating.key(_1.name)]&.remaining_purse }
   end
 
   private

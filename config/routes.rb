@@ -4,8 +4,9 @@ require 'sidekiq/cron/web'
 
 Rails.application.routes.draw do
   mount ActionCable.server, at: '/cable'
-  mount Sidekiq::Web => '/sidekiq'
   devise_for :admin_users, ActiveAdmin::Devise.config
+  # job dashboard: signed-in admins only
+  authenticate(:admin_user) { mount Sidekiq::Web => '/sidekiq' }
   devise_for :users, controllers: {
     registrations: 'users/registrations',
     sessions: 'users/sessions'
@@ -27,15 +28,43 @@ Rails.application.routes.draw do
       end
     end
     resource :points, only: %i[show update], controller: 'points'
+    get 'matches', to: 'points#matches'
     post 'room/photo', to: 'room#photo'
-    %w[spin sell unsold undo franchise].each { |a| post "room/#{a}", to: "room##{a}" }
+    post 'room/auctioneer', to: 'room#auctioneer'
+    post 'push', to: 'push#create'
+    post 'push/test', to: 'push#test'
+    get 'my_team', to: 'my_team#show'
+    post 'my_team/link', to: 'my_team#new_link'
+    delete 'my_team/partners/:id', to: 'my_team#remove_partner', as: :my_team_partner
+    get 'join/:code', to: 'my_team#join', as: :join
+    get 'pool', to: 'pool#show'
+    get 'fixtures', to: 'fixtures#show'
+    get 'race', to: 'race#show'
+    get 'times', to: 'times#show'
+    post 'my_team/tune', to: 'my_team#tune'
+    get 'desk', to: 'desk#show'
+    post 'desk/:task', to: 'desk#run', as: :desk_task
+    %w[spin sell unsold undo franchise pick requeue reset].each { |a| post "room/#{a}", to: "room##{a}" }
+    get 'room/search', to: 'room#search'
   end
 
   namespace :spl do
     # Dashboard - this should be the root for authenticated users
     get 'dashboard', to: 'dashboard#index'
     root to: 'dashboard#index'  # This sets /spl as the dashboard
+
+    # live player auction: spin, search and sell
+    get 'auction_floor', to: 'auction_floor#show'
+    %w[spin pick cancel sell unsold requeue undo].each { |a| post "auction_floor/#{a}", to: "auction_floor##{a}" }
     
+    resources :passkeys, only: %i[create destroy] do
+      collection do
+        post :options
+        post :challenge
+        post :login
+      end
+    end
+
     # Fantasy Teams
     resources :fantasy_teams do
       post :save
@@ -56,27 +85,6 @@ Rails.application.routes.draw do
                confirmations: 'spl/confirmations'  # Custom confirmations controller
              }
   
-  # =============================================
-  # CUSTOM SPL OTP ROUTES
-  # =============================================
-  devise_scope :spl_user do
-    # OTP Login Routes
-    get 'spl/otp_login', to: 'spl/sessions#otp_login', 
-        as: :otp_login_spl_user_session
-    
-    post 'spl/send_otp_login', to: 'spl/sessions#send_otp_login',
-        as: :send_otp_login_spl_user_session
-    
-    post 'spl/verify_otp_login', to: 'spl/sessions#verify_otp_login',
-        as: :verify_otp_login_spl_user_session
-    
-    # OTP Registration Routes
-    post 'spl/send_otp', to: 'spl/registrations#send_otp',
-        as: :send_otp_spl_user_registration
-    
-    post 'spl/verify_otp', to: 'spl/registrations#verify_otp',
-        as: :verify_otp_spl_user_registration
-  end
   resources :teams, only: [:create] do
     get 'new/:team_id', to: 'teams#new', as: 'new_team'
     put 'update_playing_11/:player_id', to: 'teams#update_playing_11', as: 'update_playing11'

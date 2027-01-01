@@ -1,0 +1,15 @@
+<%# a player's sum for one match, opened from the ground or the scorecard %>
+<% parts = Ctl::Scoresheet.split(r) %>
+<dialog class="sc-sheet" id="p<%= r.id %>" aria-label="<%= r.player.name %>">
+  <header><%= ctl_face(r.player.name, 'sc-face') %><div><h2><%= r.player.name %></h2><p><%= r.counted ? 'Counted' : 'Not in your XI, not counted' %></p></div><button type="button" data-close aria-label="Close">×</button></header>
+  <% ctl_scoreline(r.stats).each do |line| %><p class="sc-line-text"><%= line %></p><% end %>
+  <% Ctl::Scoresheet::PARTS.each do |key, title| %>
+    <% lines = r.breakdown.select { |label, _| Ctl::Scoresheet.part(label) == key } %>
+    <% lines = [['Changed by the admin', parts[:admin]]] if key == :admin && parts.key?(:admin) %>
+    <% next if lines.empty? %>
+    <h3><i class="p-<%= key %>"></i><%= title %></h3>
+    <ul><% lines.each do |label, pts| %><li class="<%= 'neg' if pts.to_f.negative? %>"><span><%= label %></span><b><%= '+' if pts.to_f.positive? %><%= ctl_pts pts %></b></li><% end %></ul>
+  <% end %>
+  <% values = r.breakdown.map { _2.to_d } + [parts.fetch(:admin, nil)].compact %>
+  <p class="sc-equation"><% values.each_with_index do |v, i| %><%= i.zero? ? ctl_pts(v) : "#{v.negative? ? ' −' : ' +'} #{ctl_pts(v.abs)}" %><% end %> = <b><%= ctl_pts r.points %></b></p>
+</dialog>

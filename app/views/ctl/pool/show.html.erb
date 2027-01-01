@@ -1,0 +1,28 @@
+<% titles = { 'wicket_keeper' => 'Wicket keepers', 'batsman' => 'Batters', 'all_rounder' => 'All-rounders', 'bowler' => 'Bowlers' } %>
+<header class="head"><div><%= ctl_logo 'pp_mark', 'mark only-small', '' %><h1>Players list</h1></div></header>
+<div class="stack pool">
+  <nav class="seg">
+    <% { 'upcoming' => 'Upcoming', 'unsold' => 'Unsold' }.each do |key, label| %>
+      <%= link_to "#{label} (#{@counts[key]})", ctl_pool_path(view: key, team: @team, role: @role), class: ('on' if @view == key), 'aria-current': ('page' if @view == key) %>
+    <% end %>
+  </nav>
+  <%= form_tag ctl_pool_path, method: :get, class: 'panel pool-filters' do %>
+    <%= hidden_field_tag :view, @view, id: nil %>
+    <label>Team<%= select_tag :team, options_for_select(@teams, @team), include_blank: 'All teams', id: nil, onchange: 'this.form.requestSubmit()' %></label>
+    <label>Role<%= select_tag :role, options_for_select(titles.map { [_2, _1] }, @role), include_blank: 'All roles', id: nil, onchange: 'this.form.requestSubmit()' %></label>
+  <% end %>
+  <% @players.each do |role, players| %>
+    <section class="panel">
+      <h3 class="role-head"><%= titles[role] || role.humanize %> <span><%= players.size %></span></h3>
+      <div class="pool-grid">
+        <% players.each do |p| %>
+          <div class="line">
+            <div class="avatar"><% if @faces[p.id] %><img src="<%= @faces[p.id] %>" alt="" loading="lazy"><% else %><%= p.name.split.map { _1[0] }.first(2).join %><% end %></div>
+            <div><b><%= p.name %></b><p><%= p.team_name %><%= ', overseas' if p.foreigner %></p></div>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+  <% if @players.empty? %><div class="panel"><p><%= @view == 'unsold' ? 'No unsold players' : 'No players left to auction' %><%= ' with these filters' if @team || @role %>.</p></div><% end %>
+</div>

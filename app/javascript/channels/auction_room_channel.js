@@ -52,6 +52,10 @@ const auctionRoomChannel = {
       // DISPATCH
       // ─────────────────────────────────────────────────────────────────
       handleDataUpdate(data) {
+        // the live auction floor on the page refreshes itself
+        if (data.floor) window.dispatchEvent(new CustomEvent("spl:floor", { detail: data }));
+        if (data.removed_player) this.removePlayer(data);
+
         // 1. Update buying team's purse + skill bars (in place, no reorder)
         if (data.user_id) {
           this.updateTeamCard(data);
@@ -261,6 +265,15 @@ const auctionRoomChannel = {
         }
       },
 
+      removePlayer(data) {
+        const teamCard = document.querySelector(`#team-${data.user_id}`);
+        const card = teamCard?.querySelector(`[data-player="${CSS.escape(data.removed_player)}"]`);
+        if (!card) return;
+        card.remove();
+        const countEl = teamCard.querySelector("[data-squad-count]");
+        if (countEl) countEl.textContent = `${Math.max(0, (parseInt(countEl.textContent) || 0) - 1)} Players`;
+      },
+
       buildPlayerCard(data) {
         const isCaptain = !!data.is_captain;
         const insight   = isCaptain ? "captain" : (data.purchase_insight || "steal_deal");
@@ -273,7 +286,7 @@ const auctionRoomChannel = {
         // Use fingerprinted asset paths from Rails if available
         const paths     = window.ASSET_PATHS || {};
         const playerImg = paths.defaultPlayer || "/assets/default_player_image.jpeg";
-        const insightImg = paths[insight] || `/assets/${insight}.jpeg`;
+        const insightImg = data.insight_image || paths[insight] || `/assets/${insight}.jpeg`;
 
         const card = document.createElement("div");
         card.className      = "at-player-card";
@@ -313,21 +326,7 @@ const auctionRoomChannel = {
       // 5. TOAST NOTIFICATION
       // ─────────────────────────────────────────────────────────────────
       showNotification(message) {
-        const container = document.getElementById("at-notifications");
-        if (!container) return;
-
-        const toast = document.createElement("div");
-        toast.className = "at-toast";
-        toast.innerHTML = `
-          <div class="at-toast-icon">🔔</div>
-          <div class="at-toast-text">${message}</div>
-        `;
-        container.appendChild(toast);
-
-        setTimeout(() => {
-          toast.style.animation = "at-toast-out 0.3s ease-out forwards";
-          setTimeout(() => toast.remove(), 320);
-        }, 5000);
+        window.cricToast?.(message, "info");
       }
     });
   }

@@ -1,0 +1,9 @@
+<%# which pool is on screen. Owners never see pools. %>
+<% pools = Ctl::Pool.order(:id).to_a %>
+<% if current_ctl_user.admin? && pools.any? %>
+  <%= form_tag request.path, method: :get, class: 'poolbar' do %>
+    <% request.query_parameters.except('pool', 'team', 'match', 'owner').each do |key, value| %><%= hidden_field_tag key, value, id: nil %><% end %>
+    <label for="pool">Pool on screen</label>
+    <%= select_tag :pool, options_for_select(pools.map { [_1.name, _1.id] }, current_pool&.id), onchange: 'this.form.requestSubmit()' %>
+  <% end %>
+<% end %>

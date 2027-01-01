@@ -1,0 +1,99 @@
+<%# Sign in and sign up share this stadium. Pass title. %>
+<% taken = Ctl::User.owners.count; players = Ctl::Player.count %>
+<div class="gate" id="gate">
+  <canvas id="stadium" aria-hidden="true"></canvas>
+
+  <section class="gate-hero">
+    <%= image_tag 'pp_logo_full.png', alt: 'Patel-Predicts', class: 'gate-logo' %>
+    <h1 class="gate-title"><span>Auction</span><span>Night</span></h1>
+    <div class="board-led" aria-hidden="true">
+      <small id="call">Bidding open</small>
+      <b id="bid">₹1.00 Cr</b>
+      <i id="paddles"></i>
+    </div>
+    <p class="gate-line">Own a franchise. Outbid your friends. Lift the trophy.</p>
+    <ul class="gate-facts">
+      <li><b><%= [Ctl::Pool.seats - taken, 0].max %></b>seats open</li>
+      <li><b>₹120 Cr</b>purse each</li>
+      <li><b><%= players.positive? ? players : '18+' %></b><%= players.positive? ? 'players' : 'man squads' %></li>
+    </ul>
+  </section>
+
+  <section class="ticket" id="ticket" aria-label="<%= title %>">
+    <div class="ticket-stub"><span>Admit one</span><b>Owners’ box</b><span>Season <%= Time.current.year + (Time.current.month >= 9 ? 1 : 0) %></span></div>
+    <div class="ticket-body fields">
+      <h2><%= title %></h2>
+      <%= yield %>
+    </div>
+  </section>
+</div>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* stadium: stands full of camera flashes, four light towers, the pitch */
+  const c = $('#stadium'), x = c.getContext('2d');
+  let W, H, crowd = [], sparks = [];
+  const size = () => {
+    const d = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight;
+    c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    crowd = Array.from({ length: Math.min(1100, W * H / 500) }, () => {
+      const t = Math.random(), u = Math.random() * 2 - 1;
+      return { x: W / 2 + u * W * .75, y: H * (.6 + t * .17) - u * u * H * .12, p: Math.random() * 30, c: ['#ffa200', '#ffffff', '#1ed633', '#5a6478', '#5a6478', '#39414f'][Math.random() * 6 | 0] };
+    });
+  };
+  const oval = (cy, rx, ry, fill) => { x.fillStyle = fill; x.beginPath(); x.ellipse(W / 2, cy, rx, ry, 0, 0, 7); x.fill(); };
+  function frame(ms) {
+    const t = ms / 1000;
+    const sky = x.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#0a0716'); sky.addColorStop(.55, '#1b0f1c'); sky.addColorStop(.75, '#0b0a0d'); sky.addColorStop(1, '#020604');
+    x.fillStyle = sky; x.fillRect(0, 0, W, H);
+    [[.06, .09], [.94, .09]].forEach(([px, py], i) => {
+      const lx = W * px, ly = H * py, sway = Math.sin(t * .5 + i * 1.7) * .12;
+      x.strokeStyle = '#2a2430'; x.lineWidth = 3; x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx, H * .62); x.stroke();
+      const a = Math.atan2(H * .85 - ly, W / 2 - lx) + sway;
+      const beam = x.createRadialGradient(lx, ly, 0, lx, ly, H * .8);
+      beam.addColorStop(0, '#ffd9a03a'); beam.addColorStop(1, '#ffd9a000');
+      x.fillStyle = beam; x.beginPath(); x.moveTo(lx, ly); x.arc(lx, ly, H * .8, a - .13, a + .13); x.fill();
+      const glow = x.createRadialGradient(lx, ly, 0, lx, ly, 60);
+      glow.addColorStop(0, '#fff6d8cc'); glow.addColorStop(1, '#fff6d800'); x.fillStyle = glow; x.fillRect(lx - 60, ly - 60, 120, 120);
+      x.fillStyle = '#fff8e0';
+      for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) x.fillRect(lx - 17 + k * 9, ly - 12 + r * 8, 6, 5);
+    });
+    crowd.forEach(s => {
+      const flash = !still && (t + s.p) % 9 < .12;
+      x.globalAlpha = flash ? 1 : .55; x.fillStyle = flash ? '#fff' : s.c;
+      x.fillRect(s.x, s.y, flash ? 4 : 2, flash ? 4 : 2);
+    });
+    x.globalAlpha = 1;
+    oval(H * 1.02, W * .95, H * .24, '#0a2b12');
+    for (let i = 6; i > 0; i--) oval(H * 1.02, W * .12 * i, H * .032 * i, i % 2 ? '#0d3a18' : '#0b3214');
+    x.fillStyle = '#b08a55'; x.beginPath(); x.moveTo(W / 2 - 14, H * .86); x.lineTo(W / 2 + 14, H * .86); x.lineTo(W / 2 + 44, H); x.lineTo(W / 2 - 44, H); x.fill();
+    sparks = sparks.filter(s => s.life > 0);
+    sparks.forEach(s => { s.x += s.vx; s.y += s.vy; s.vy += .05; s.life -= .012; x.globalAlpha = Math.max(0, s.life); x.fillStyle = s.c; x.fillRect(s.x, s.y, 4, 4); });
+    x.globalAlpha = 1;
+    if (!still) requestAnimationFrame(frame);
+  }
+  size(); addEventListener('resize', () => { size(); if (still) frame(1000); });
+  still ? frame(1000) : requestAnimationFrame(frame);
+
+  /* the scoreboard plays a little auction on repeat */
+  if (still) return;
+  let price = 100, step = 0;
+  const paddles = ['🟠 Bid!', '🟢 Bid!', '🟡 Bid!', '🔴 Bid!'];
+  const tick = () => {
+    step++;
+    const board = $('.board-led');
+    board.classList.toggle('sold', step === 10);
+    if (step <= 7) { price += [25, 50, 100, 200][Math.random() * 4 | 0]; $('#call').textContent = 'Bidding open'; $('#paddles').textContent = paddles[step % 4]; }
+    else if (step === 8) { $('#call').textContent = 'Going once'; $('#paddles').textContent = '🔨'; }
+    else if (step === 9) $('#call').textContent = 'Going twice';
+    else if (step === 10) {
+      $('#call').textContent = 'SOLD!'; $('#paddles').textContent = '🎉';
+      for (let i = 0; i < 70; i++) { const a = Math.random() * 7, v = 1 + Math.random() * 4; sparks.push({ x: W / 2, y: H * .3, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, life: 1, c: ['#ffa200', '#fff', '#1ed633', '#ff6a00'][i % 4] }); }
+    } else if (step > 12) { step = 0; price = 100; }
+    $('#bid').textContent = `₹${(price / 100).toFixed(2)} Cr`;
+  };
+  setInterval(tick, 900);
+})();
+</script>

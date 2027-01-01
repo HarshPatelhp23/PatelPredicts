@@ -1,0 +1,11 @@
+<header class="head"><div><%= ctl_logo 'pp_mark', 'mark only-small', '' %><h1><%= current_ctl_user.admin? ? 'No pool yet' : 'Almost there' %></h1></div></header>
+<div class="panel" style="max-width:560px">
+  <% if current_ctl_user.admin? %>
+    <p>Create a pool and add teams to it before the auction starts.</p>
+    <p style="margin-top:10px"><%= link_to 'Open the Pools tab', ctl_desk_path(tab: 'pools'), class: 'btn-link' %></p>
+  <% else %>
+    <h2><%= current_team.team_name %> is waiting to be set up</h2>
+    <p>Your account is ready. The auction room, squad and points table open as soon as the admin sets up your team.</p>
+    <p style="margin-top:10px"><%= link_to 'Check again', request.path, class: 'btn-link' %></p>
+  <% end %>
+</div>

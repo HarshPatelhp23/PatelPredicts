@@ -1,0 +1,13 @@
+<div class="panel">
+  <h2>Reset the auction</h2>
+  <p>Use this after a test auction. It cannot be undone.</p>
+  <p><b>Cleared:</b> every sold and unsold player, franchises, purses (back to <%= Ctl::Squad.crore(Ctl::PURSE) %>), both RTM cards, playing XIs and all points.</p>
+  <p><b>Kept:</b> logins, teams and pools, players and their stats, the schedule, scoring rules and saved scorecards.</p>
+  <%= form_tag ctl_desk_task_path('auction_reset', tab: @tab), class: 'fields' do %>
+    <label for="scope">Which pool</label>
+    <%= select_tag :scope, options_for_select([["#{current_pool.name} only", 'one'], ['Every pool', 'all']]) %>
+    <label for="confirm">Type RESET to confirm</label>
+    <%= text_field_tag :confirm, '', required: true, pattern: 'RESET', autocomplete: 'off', autocapitalize: 'characters', placeholder: 'RESET' %>
+    <button data-sure="Reset the auction now? Squads, XIs and points will be deleted.">Reset the auction</button>
+  <% end %>
+</div>

@@ -1,0 +1,41 @@
+<% @owners.each do |o| %>
+  <details class="panel"><summary><h3><%= o.team_name %></h3><p><%= o.name %>, <%= o.email %>, <%= o.partners.size %> partner(s)</p></summary>
+    <%= form_tag ctl_desk_task_path('owner_update', tab: @tab), class: 'fields' do %>
+      <%= hidden_field_tag :id, o.id, id: nil %>
+      <label>Owner name<%= text_field_tag :name, o.name, id: nil, required: true %></label>
+      <label>Team name<%= text_field_tag :team_name, o.team_name, id: nil, required: true %></label>
+      <label>Email<%= email_field_tag :email, o.email, id: nil, required: true %></label>
+      <label>New password (blank keeps the old one)<%= text_field_tag :password, nil, id: nil, autocomplete: 'off' %></label>
+      <label>Franchise<%= select_tag :franchise, options_for_select(Ctl::FRANCHISES.map { [_2, _1] }, o.franchise), include_blank: 'None', id: nil %></label>
+      <label>Franchise price in ₹ crore<%= number_field_tag :franchise_price, o.franchise_price / 100.0, step: 0.01, min: 0, id: nil %></label>
+      <label>RTM cards used (release an RTM player to give a card back)<%= number_field_tag :rtm_used, o.rtm_used, min: 0, max: 2, id: nil %></label>
+      <button>Save team</button>
+    <% end %>
+    <details><summary>Partner invite link</summary><%= render 'ctl/shared/invite', team: o %></details>
+    <% o.members.each do |m| %>
+      <div class="line"><div class="avatar"><%= m.name.first %></div><div><b><%= m.name %></b><p><%= m.email %>, <%= m.role %></p></div>
+        <%= button_to 'Reset passkeys', ctl_desk_task_path('passkeys_clear', tab: @tab, id: m.id), class: 'quiet small' %>
+        <%= button_to 'Remove', ctl_desk_task_path('person_remove', tab: @tab, id: m.id), class: 'quiet small', form: { onsubmit: "return confirm('Remove this login?')" } %></div>
+    <% end %>
+  </details>
+<% end %>
+<div class="panel"><h2>Add a partner or a team</h2>
+  <%= form_tag ctl_desk_task_path('person_add', tab: @tab), class: 'fields', multipart: true do %>
+    <label>Partner of<%= select_tag :team_id, options_for_select(@owners.map { [_1.team_name, _1.id] }), include_blank: 'Nobody: this is a new team', id: nil %></label>
+    <%= text_field_tag :name, nil, placeholder: 'Person’s name', required: true, id: nil %>
+    <%= email_field_tag :email, nil, placeholder: 'Email', required: true, id: nil %>
+    <%= text_field_tag :password, nil, placeholder: 'Password (6+ characters)', required: true, autocomplete: 'off', id: nil %>
+    <%= text_field_tag :team_name, nil, placeholder: 'Team name (new team only)', id: nil %>
+    <label>Photo (new team only)<%= file_field_tag :photo, accept: 'image/jpeg,image/png,image/webp', id: nil %></label>
+    <button>Add</button>
+  <% end %>
+</div>
+<div class="panel"><h2>Message the teams</h2>
+  <%= form_tag ctl_desk_task_path('push_all', tab: @tab), class: 'fields' do %>
+    <%= text_field_tag :title, nil, placeholder: 'Title', required: true, maxlength: 60, id: nil %>
+    <%= text_field_tag :body, nil, placeholder: 'Message', required: true, maxlength: 180, id: nil %>
+    <label class="check"><%= check_box_tag :everyone, '1', false, id: nil %> Send to every pool, not only <%= current_pool.name %></label>
+    <button>Send notification</button>
+  <% end %>
+</div>
+<%= render 'ctl/shared/invite_js' %>

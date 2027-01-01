@@ -889,14 +889,14 @@
           dataType: 'json',
           success: function(response) {
             if (response.success) {
+              cricToast.later(response.notice, 'success');
               location.reload();
-              $('#alertDiv').removeClass('alert-danger').addClass('alert-primary').text(response.notice).show();
             } else {
-              $('#alertDiv').removeClass('alert-primary').addClass('alert-danger').text(response.error).show();
+              cricToast(response.error, 'error');
             }
           },
           error: function() {
-            $('#alertDiv').removeClass('alert-primary').addClass('alert-danger').text('An error occurred.').show();
+            cricToast('An error occurred.', 'error');
           }
         });
       } else {

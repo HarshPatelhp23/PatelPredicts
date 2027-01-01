@@ -1,10 +1,38 @@
 # CTL control centre. Filters stay off, so no ransack allow-lists are needed.
-refresh = proc { after_action(only: %i[create update destroy]) { Ctl::State.broadcast } }
+refresh = proc { after_action(only: %i[create update destroy]) { Ctl::State.broadcast_all } }
+
+ActiveAdmin.register Ctl::Pool do
+  menu parent: 'CTL', label: 'Pools'
+  config.filters = false
+  permit_params :name
+  controller do
+    instance_eval(&refresh)
+    def destroy
+      return redirect_to(collection_path, notice: 'Pool deleted') if resource.destroy
+
+      redirect_to collection_path, alert: resource.errors.full_messages.to_sentence
+    end
+  end
+  index do
+    id_column
+    column :name
+    column(:teams) { _1.owners.map(&:team_name).join(', ') }
+    actions
+  end
+  show do
+    attributes_table(:name)
+    panel('Teams') { table_for(resource.owners) { column :team_name; column :name; column :email } }
+  end
+  form do |f|
+    f.inputs { f.input :name, hint: 'Up to 10 teams per pool. Assign them under CTL > Owners.' }
+    f.actions
+  end
+end
 
 ActiveAdmin.register Ctl::User do
   menu parent: 'CTL', label: 'Owners'
   config.filters = false
-  permit_params :name, :team_name, :email, :password, :franchise, :franchise_price, :rtm_used, :role, :photo
+  permit_params :name, :team_name, :email, :password, :franchise, :franchise_price, :rtm_used, :role, :photo, :team_id, :pool_id
   controller do
     instance_eval(&refresh)
     def update
@@ -12,12 +40,13 @@ ActiveAdmin.register Ctl::User do
       super
     end
   end
-  index { selectable_column; id_column; %i[name team_name email role franchise franchise_price rtm_used].each { column _1 }; actions }
-  show { attributes_table(:name, :team_name, :email, :role, :franchise, :franchise_price, :rtm_used) }
+  index { selectable_column; id_column; column(:pool) { _1.pool&.name }; %i[name team_name email role franchise franchise_price rtm_used].each { column _1 }; actions }
+  show { attributes_table { row(:pool) { _1.pool&.name }; %i[name team_name email role franchise franchise_price rtm_used].each { row _1 } } }
   form do |f|
     f.inputs do
       f.input :name
       f.input :team_name
+      f.input :pool_id, as: :select, collection: Ctl::Pool.order(:id).map { [_1.name, _1.id] }, include_blank: 'No pool', hint: 'Owners only. A team with players or a franchise cannot be moved.'
       f.input :email
       f.input :password
       f.input :photo, as: :file
@@ -25,6 +54,7 @@ ActiveAdmin.register Ctl::User do
       f.input :franchise_price, hint: 'In lakh (100 = ₹1 Cr)'
       f.input :rtm_used
       f.input :role, as: :select, collection: Ctl::User::ROLES, include_blank: false, hint: 'Only admins see and spin the wheel'
+      f.input :team_id, as: :select, collection: Ctl::User.owners.map { [_1.team_name, _1.id] }, hint: 'Partners only: the team they belong to'
     end
     f.actions
   end
@@ -87,5 +117,31 @@ ActiveAdmin.register Ctl::MatchPoint do
       f.input :counted
     end
     f.actions
+  end
+end
+
+ActiveAdmin.register Ctl::LineupLog do
+  menu parent: 'CTL', label: 'XI submission log'
+  config.filters = false
+  actions :index
+  index do
+    column(:owner) { _1.owner&.team_name }
+    column :week_start
+    column :action
+    column(:at) { _1.created_at.strftime('%a %-d %b, %-l:%M:%S %p') }
+  end
+end
+
+ActiveAdmin.register_page 'Ctl Scoring' do
+  menu parent: 'CTL', label: 'Scoring rules'
+
+  content title: 'CTL scoring rules' do
+    render partial: 'admin/ctl_scoring/form'
+  end
+
+  page_action :save, method: :post do
+    redirect_to admin_ctl_scoring_path, notice: Ctl::Rules.apply(params, by: current_admin_user&.email.to_s)
+  rescue Ctl::Rules::Invalid => e
+    redirect_to admin_ctl_scoring_path, alert: e.message
   end
 end

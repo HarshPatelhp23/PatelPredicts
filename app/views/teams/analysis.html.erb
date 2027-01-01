@@ -323,13 +323,6 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div class="toast" id="toast">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-      <path d="M20 6L9 17l-5-5"/>
-    </svg>
-    <span>Rankings updated!</span>
-  </div>
 </div>
 
 <!-- Hidden Player Data for Sheet -->
@@ -1530,7 +1523,6 @@ function updateApplyBtn() {
 // Form submission
 const compareForm = document.getElementById('compareForm');
 const loadingScreen = document.getElementById('loadingScreen');
-const toast = document.getElementById('toast');
 
 if (compareForm) {
   compareForm.addEventListener('submit', function() {
@@ -1539,8 +1531,7 @@ if (compareForm) {
     
     setTimeout(() => {
       loadingScreen.classList.remove('active');
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 3000);
+      cricToast('Rankings updated!', 'success');
     }, 2000);
   });
 }
@@ -1548,8 +1539,7 @@ if (compareForm) {
 // Show toast on page load if refreshed
 <% if params[:refreshed] %>
   setTimeout(() => {
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
+    cricToast('Rankings updated!', 'success');
   }, 500);
 <% end %>
 </script>

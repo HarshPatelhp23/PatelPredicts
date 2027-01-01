@@ -1,0 +1,17 @@
+<% rules = Ctl::Rules.current; history = Ctl::Rules.history %>
+<details class="panel rulebook">
+  <summary><h2>Points rules in force</h2><p><%= history.any? ? "Last changed #{ctl_time Time.iso8601(history.first['at'])}" : 'Standard rulebook, never changed' %>. Tap to view.</p></summary>
+  <div class="grid">
+    <% Ctl::Rules::GROUPS.each do |group, list| %>
+      <div><h3><%= group %></h3>
+        <% list.each do |key, label, _| %><div class="rline"><span><%= label %></span><b><%= rules[key] %></b></div><% end %>
+      </div>
+    <% end %>
+  </div>
+  <% if history.any? %>
+    <h3 style="margin-top:14px">Changes made by the admin</h3>
+    <% history.first(8).each do |h| %>
+      <p><%= ctl_time Time.iso8601(h['at']) %>: <%= h['changes'].map { |k, from, to| "#{Ctl::Rules.label(k)} #{from} to #{to}" }.join(', ') %></p>
+    <% end %>
+  <% end %>
+</details>

@@ -20,7 +20,9 @@
   <%= stylesheet_link_tag 'brand' %>
 </head>
   <body>
+    <%= render 'layouts/cric_loader' %>
     <%= render 'layouts/flash_messages' %>
+    <div id="flash_container"></div>
     <div class="container-fluid">
       <% if current_user.present? %>
         <%= render 'home/after_login_navbar' %>
@@ -33,5 +35,10 @@
       <div id="notifications" class="notification-container"></div>
       <%= yield %>
     </div>
+    <%= render 'layouts/cric_toasts' %>
+    <% if controller_path.start_with?('spl') || controller_name == 'auctions' %>
+      <%= render 'spl/shared/sky' %>
+      <%= render 'spl/shared/dock' if spl_user_signed_in? %>
+    <% end %>
   </body>
 </html>

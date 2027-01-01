@@ -1,2 +1,0 @@
-class SplOtp < ApplicationRecord
-end

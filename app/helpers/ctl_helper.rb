@@ -22,6 +22,16 @@ module CtlHelper
     content_tag(:div, src ? image_tag(src, alt: '', loading: 'lazy') : name.split.map { _1[0] }.first(2).join, class: css)
   end
 
+  # a franchise badge: its logo if the image is there, else its initials
+  def ctl_crest(code)
+    src = Ctl::State.logo(code)
+    content_tag(:span, src ? image_tag(src, alt: '') : code, class: "wk-crest fc-#{code.downcase}")
+  end
+
+  def ctl_pts(number) = Ctl::Rules.tidy(number)
+
+  def ctl_time(time) = time.in_time_zone(Ctl::Lineup::ZONE).strftime('%a %-d %b, %-l:%M %p')
+
   def ctl_week(start) = "#{start.strftime('%-d %b')} to #{(start + 6).strftime('%-d %b')}"
 
   def ctl_scoreline(stats)

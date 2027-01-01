@@ -1,0 +1,14 @@
+<%# The same floodlit evening sky and navy panels as CTL, laid over the older SPL page colours. %>
+<style>
+html:root{--bg:#0a1530;--bg2:#111f42;--bg3:#24386b;--bg4:#2b4278;--surface:#111f42;--surface2:#1a2c57;
+ --border:#2b427880;--border2:#3a559a;--text:#f4f7ff;--text2:#a7b6da;--text3:#8494bd;background:#0a1530}
+html body{background:transparent;color:var(--text)}
+html body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(60% 34% at 0% 0%,#3b63c455,transparent 70%),radial-gradient(60% 34% at 100% 0%,#3b63c455,transparent 70%),
+ radial-gradient(130% 42% at 50% 108%,#14663f77,transparent 70%),linear-gradient(#0d1b3d,#0a1530 55%,#0a1c2e)}
+html body .spl-app-shell,html body .si-shell{background:transparent}
+html body .app-topbar,html body .at-topbar,html body .spl-sidebar{background:#0d1a38ee;border-color:#2b427880}
+html body .at-rankings-section{background:linear-gradient(180deg,#0d1a38cc,transparent)}
+html body .confirm-sheet{background:#111f42}
+html body .silver-team .at-card-header-bg{background:linear-gradient(135deg,#24386b,#111f42)}
+</style>

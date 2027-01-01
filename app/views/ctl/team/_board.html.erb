@@ -1,0 +1,22 @@
+<% done = @board.count { _2 } %>
+<section class="panel board">
+  <div class="board-head"><div><h2>Who has submitted</h2><p>For <%= ctl_week @board_week %>. Every owner sees this same list.</p></div>
+    <div class="num"><%= done %>/<%= @board.size %></div></div>
+  <% @board.each do |owner, at| %>
+    <div class="sub <%= 'in' if at %>">
+      <i aria-hidden="true"><%= at ? '✓' : '…' %></i><b><%= owner.team_name %></b>
+      <span><%= at ? ctl_time(at) : (@revealed ? 'Not sent: last XI carried over' : 'Not yet') %></span>
+    </div>
+  <% end %>
+  <% if @logs.any? %>
+    <details><summary class="more">Full activity log (<%= @logs.size %>)</summary>
+      <% names = @revealed ? Ctl::Player.where(id: @logs.flat_map(&:player_ids).uniq).pluck(:id, :name).to_h : {} %>
+      <% @logs.reverse_each do |log| %>
+        <p><%= ctl_time log.created_at %>: <b><%= log.owner&.team_name || 'Removed owner' %></b>
+          <%= { 'submitted' => 'submitted an XI', 'changed' => 'changed the XI', 'removed' => 'had the XI removed by admin' }[log.action] %><%= " (by #{log.actor})" if log.actor.present? %>
+          <% if @revealed %><br><small><%= log.player_ids.filter_map { names[_1] }.join(', ') %></small><% end %></p>
+      <% end %>
+      <% unless @revealed %><p><small>Player names in this log open to everyone on Monday.</small></p><% end %>
+    </details>
+  <% end %>
+</section>

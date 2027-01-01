@@ -1,0 +1,3 @@
+<%# a player's photo as it would be printed, with initials if there is no photo %>
+<% src = Ctl::State.face(name) %>
+<span class="np-shot <%= css %>"><% if src %><img src="<%= src %>" alt="<%= name %>" loading="lazy"><% else %><i aria-label="<%= name %>"><%= name.split.map { _1[0] }.first(2).join %></i><% end %></span>

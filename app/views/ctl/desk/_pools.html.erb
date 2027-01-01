@@ -1,0 +1,33 @@
+<% pools = Ctl::Pool.order(:id).to_a
+   teams = Ctl::User.owners.to_a
+   choices = pools.map { [_1.name, _1.id] } %>
+<div class="panel"><h2>New pool</h2>
+  <p>Each pool is its own league of up to <%= Ctl::Pool::SIZE %> teams with its own auction and points table. Players and match scores are shared.</p>
+  <%= form_tag ctl_desk_task_path('pool_create', tab: @tab), class: 'fields' do %>
+    <%= text_field_tag :name, "Pool #{pools.size + 1}", required: true, maxlength: 30, 'aria-label': 'Pool name', id: nil %>
+    <button>Create pool</button>
+  <% end %>
+</div>
+<% if teams.any? %>
+  <div class="panel"><h2>Teams and their pool</h2>
+    <p>Pick a pool for each team, then save. A team that already owns players or a franchise has to release them before it can move.</p>
+    <%= form_tag ctl_desk_task_path('pool_assign', tab: @tab), class: 'fields' do %>
+      <% teams.sort_by { [_1.pool_id ? 1 : 0, _1.pool_id.to_i, _1.id] }.each do |t| %>
+        <label class="pool-row"><span><b><%= t.team_name %></b><small><%= t.name %>, <%= t.email %></small></span>
+          <%= select_tag "assign[#{t.id}]", options_for_select(choices, t.pool_id), include_blank: 'No pool', id: nil %></label>
+      <% end %>
+      <button>Save pools</button>
+    <% end %>
+  </div>
+<% else %>
+  <p class="panel">No team has signed up yet. Ask owners to open the sign-up page and choose “Start a team”.</p>
+<% end %>
+<% pools.each do |pool| %>
+  <details class="panel"><summary><h3><%= pool.name %></h3><p><%= pool.owners.count %> of <%= Ctl::Pool::SIZE %> teams, <%= pool.lots.where(status: 'sold').count %> players sold</p></summary>
+    <%= form_tag ctl_desk_task_path('pool_rename', tab: @tab, id: pool.id), class: 'fields' do %>
+      <%= text_field_tag :name, pool.name, required: true, maxlength: 30, 'aria-label': 'Pool name', id: nil %>
+      <button>Rename</button>
+    <% end %>
+    <%= button_to 'Delete this pool', ctl_desk_task_path('pool_delete', tab: @tab, id: pool.id), class: 'quiet', form: { onsubmit: "return confirm('Delete this pool? It must have no teams and no sold players.')" } %>
+  </details>
+<% end %>

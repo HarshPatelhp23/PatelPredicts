@@ -1,0 +1,87 @@
+<%# One cricket-themed message box for the whole app.
+    From JavaScript: cricToast('Saved', 'success')   types: success, error, warning, info
+    After a reload:  cricToast.later('Players moved', 'success')
+    window.alert() uses it too. %>
+<style>
+  #cric-toasts{position:fixed;z-index:100000;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:grid;gap:10px;justify-items:center;pointer-events:none}
+  .ct{--c:#2fe04a;pointer-events:auto;position:relative;overflow:hidden;box-sizing:border-box;width:100%;max-width:420px;display:grid;grid-template-columns:54px minmax(0,1fr) 30px;gap:12px;align-items:center;padding:12px 10px 18px 12px;border-radius:18px;text-align:left;color:#fff;background:linear-gradient(120deg,#171420 0,#0b0a11 70%);border:1px solid var(--c);box-shadow:0 14px 34px #000a,0 0 24px -8px var(--c);font-family:Manrope,system-ui,sans-serif;animation:ct-in .5s cubic-bezier(.2,1.4,.4,1) both;cursor:pointer}
+  .ct.error{--c:#ff4b3e}.ct.warning{--c:#ffc527}.ct.info{--c:#4db4ff}
+  .ct.out{animation:ct-out .3s ease-in forwards}
+  .ct svg{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#ffffff14,#0000 70%);display:block;overflow:visible}
+  .ct-title{display:block;font:italic 800 17px/1.1 'Exo 2','Trebuchet MS',sans-serif;letter-spacing:.06em;color:var(--c)}
+  .ct-text{display:block;margin-top:3px;font-size:14px;line-height:1.4;font-weight:600;color:#f3f1f7;overflow-wrap:anywhere}
+  #cric-toasts .ct button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:#b9b4c6;align-self:start}
+  #cric-toasts .ct button:focus-visible{outline:2px solid var(--c)}
+  /* timer: one over, six balls, bowled one by one */
+  .ct-over{position:absolute;left:78px;bottom:6px;display:flex;gap:5px}
+  .ct-over i{width:6px;height:6px;border-radius:50%;background:var(--c);animation:ct-ball .2s linear forwards;animation-delay:calc(var(--ms) / 6 * var(--n))}
+  .ct:hover .ct-over i,.ct:focus-within .ct-over i{animation-play-state:paused}
+  @keyframes ct-ball{to{opacity:.18}}
+  @keyframes ct-in{from{opacity:0;transform:translateY(-40px) scale(.9)}}
+  @keyframes ct-out{to{opacity:0;transform:translateX(110%) rotate(4deg)}}
+  .ct .fly{animation:ct-fly 1s .25s ease-out both}@keyframes ct-fly{from{transform:translate(-22px,20px) scale(.6);opacity:0}}
+  .ct .swing{transform-origin:14px 12px;animation:ct-swing .7s ease-out both}@keyframes ct-swing{from{transform:rotate(-70deg)}}
+  .ct .fall-l{transform-origin:18px 46px;animation:ct-fl .6s .2s ease-out forwards}@keyframes ct-fl{to{transform:rotate(-24deg)}}
+  .ct .fall-r{transform-origin:36px 46px;animation:ct-fr .6s .2s ease-out forwards}@keyframes ct-fr{to{transform:rotate(22deg)}}
+  .ct .bail{animation:ct-bail .7s .2s ease-out forwards}@keyframes ct-bail{to{transform:translate(9px,-13px)}}
+  .ct .wave{animation:ct-wave 1s ease-in-out 3}@keyframes ct-wave{50%{opacity:.2}}
+  @media(prefers-reduced-motion:reduce){.ct,.ct svg *{animation:none!important}.ct.out{display:none}}
+</style>
+<script>
+(() => {
+  if (window.cricToast) return window.cricToast.scan();
+  const ball = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#d5241c"/><path d="M${x - 3} ${y - r + 1}q6 ${r - 1} 0 ${2 * r - 2}M${x + 2} ${y - r + 1}q6 ${r - 1} 0 ${2 * r - 2}" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="2 1.500"/>`;
+  const KINDS = {
+    success: { titles: ['SIX!', 'FOUR!', 'WELL PLAYED!'], ms: 5000, art: `<g class="swing"><path d="M12 10l5-3 6 11-5 3z" fill="#8a4a1c"/><path d="M17 19l9-5 14 24q1 5-3 7t-7-1z" fill="#e8b96a"/></g><g class="fly"><path d="M22 30Q30 14 42 10" fill="none" stroke="#2fe04a" stroke-width="2" stroke-dasharray="3 4"/>${ball(43, 12, 8)}</g>` },
+    error: { titles: ['OUT!', 'BOWLED!'], ms: 7000, art: `<g stroke="#ffd27a" stroke-width="4" stroke-linecap="round"><path class="fall-l" d="M18 20v26"/><path d="M27 20v26"/><path class="fall-r" d="M36 20v26"/></g><path class="bail" d="M17 18h9M28 18h9" stroke="#ff4b3e" stroke-width="3" stroke-linecap="round"/>${ball(27, 34, 7)}` },
+    warning: { titles: ['NO BALL!', 'THIRD UMPIRE'], ms: 6000, art: `<g fill="none" stroke="#ffc527" stroke-width="4" stroke-linecap="round"><circle cx="24" cy="14" r="6" fill="#ffc527"/><path d="M24 22v14l-6 12M24 36l7 12M24 26l-9 9M24 26h22"/></g>` },
+    info: { titles: ['COMMENTARY', 'SCORE UPDATE'], ms: 5000, art: `<rect x="20" y="10" width="14" height="24" rx="7" fill="#4db4ff"/><path d="M14 28a13 13 0 0026 0M27 41v7M19 48h16" fill="none" stroke="#4db4ff" stroke-width="3.500" stroke-linecap="round"/><path class="wave" d="M43 16q5 7 0 14M11 16q-5 7 0 14" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>` }
+  };
+  const ALIASES = { notice: 'success', success: 'success', alert: 'error', error: 'error', errors: 'error', danger: 'error', warning: 'warning', warn: 'warning', info: 'info' };
+  // for plain alert() calls, which carry no type
+  const guess = t => /error|fail|invalid|wrong|not work|couldn|no connection|denied|refused|do not match/i.test(t) ? 'error' : /please|select|enter|must|at least/i.test(t) ? 'warning' : /success|saved|sent|done/i.test(t) ? 'success' : 'info';
+
+  function box() {
+    let el = document.getElementById('cric-toasts');
+    if (!el) { el = document.createElement('div'); el.id = 'cric-toasts'; document.body.appendChild(el); }
+    return el;
+  }
+
+  function toast(message, type) {
+    const text = String(message ?? '').trim();
+    if (!text) return;
+    const name = ALIASES[type] || guess(text), kind = KINDS[name], holder = box();
+    [...holder.children].forEach(c => { if (c.dataset.text === text) c.remove(); }); // no duplicates
+    while (holder.children.length > 2) holder.firstElementChild.remove();
+
+    const el = document.createElement('div');
+    el.className = `ct ${name}`; el.dataset.text = text;
+    el.setAttribute('role', name === 'error' ? 'alert' : 'status');
+    el.style.setProperty('--ms', `${kind.ms}ms`);
+    el.innerHTML = `<svg viewBox="0 0 54 54" aria-hidden="true">${kind.art}</svg><div><b class="ct-title"></b><span class="ct-text"></span></div><button type="button" aria-label="Close">×</button><span class="ct-over" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(n => `<i style="--n:${n}"></i>`).join('')}</span>`;
+    el.querySelector('.ct-title').textContent = kind.titles[Math.random() * kind.titles.length | 0];
+    el.querySelector('.ct-text').textContent = text;
+    holder.appendChild(el);
+
+    const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 320); };
+    el.onclick = close;
+    // the last ball of the over ends the message; hovering pauses the over
+    el.querySelector('.ct-over i:last-child').addEventListener('animationend', close);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(close, kind.ms);
+    navigator.vibrate?.(name === 'error' ? [40, 40, 40] : 20);
+  }
+
+  toast.scan = () => document.querySelectorAll('.cric-flash').forEach(f => { toast(f.textContent, f.dataset.type); f.remove(); });
+  toast.later = (message, type) => { try { sessionStorage.setItem('cric-toast', JSON.stringify([message, type])); } catch (e) {} };
+  window.cricToast = toast;
+  window.alert = message => toast(message);
+
+  toast.scan();
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('cric-toast'));
+    if (saved) { sessionStorage.removeItem('cric-toast'); toast(...saved); }
+  } catch (e) {}
+  // messages added later by Turbo pages and streams
+  new MutationObserver(() => { if (document.querySelector('.cric-flash')) toast.scan(); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>

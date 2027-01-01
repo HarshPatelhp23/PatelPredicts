@@ -9,21 +9,6 @@ module ApplicationHelper
     #06d6a0 #ffd166 #118ab2 #073b4c
   ]
 
-  SPL_TEAM_MAPPING = {
-    'Haardam Doshi' => 'Strikers',
-    'Yash Agrawal' => 'Stunners',
-    'Parth Gandhi' => 'Scorchers',
-    'Harsh' => 'Spartans',
-    'Sagar Thakkar' => 'Smashers'
-  }.freeze
-
-  SVL_TEAM_MAPPING = {
-    'Yash Agrawal' => 'Shakuni_Sena',
-    'Haardam Doshi' => 'Strikers',
-    'Rushabh Shah' => 'Snipers',
-    'Rushil Khatri' => 'Stallions'
-  }.freeze
-
   IMAGE_EXTENSIONS = %w[.png .jpg .jpeg .gif .webp].freeze
 
 
@@ -129,9 +114,15 @@ module ApplicationHelper
     end
   end
 
+  # team names and logos are set on the captain's account in /admin
+  def spl_captain_account(username)
+    @spl_captain_accounts ||= User.all.index_by(&:username)
+    @spl_captain_accounts[username]
+  end
+
   def spl_team_name(username)
-    # SPL_TEAM_MAPPING[username]
-    username == 'Yash Agrawal' ? 'Shakuni Sena' : SVL_TEAM_MAPPING[username]
+    user = spl_captain_account(username)
+    user ? Spl::Team.name(user) : username
   end
 
   def format_svl_team_name(team_name)
@@ -145,24 +136,13 @@ module ApplicationHelper
   end
 
   def spl_team_logo(username)
-    # team_name = SPL_TEAM_MAPPING[username].downcase
-    team_name = "v_sugam_#{SVL_TEAM_MAPPING[username].downcase}"
-    return unless team_name
+    user = spl_captain_account(username)
+    url = user && Spl::Team.logo_url(user)
+    style = 'width: 70px; height: 70px; object-fit: contain;'
+    return image_tag(url, alt: spl_team_name(username), class: 'img-fluid spl-team-logo', style: style) if url
 
-    extensions = %w[png jpg jpeg webp svg]
-
-    image_file = extensions.find do |ext|
-      Rails.root.join("app/assets/images/#{team_name}.#{ext}").exist?
-    end
-
-    return unless image_file
-
-    image_tag(
-      "#{team_name}.#{image_file}",
-      alt: team_name,
-      class: "img-fluid spl-team-logo",
-      style: "width: 70px; height: 70px; object-fit: contain;"
-    )
+    content_tag(:span, username.to_s.split.map { _1[0] }.first(2).join.upcase, class: 'spl-team-logo',
+                style: "#{style} display: grid; place-items: center; border-radius: 50%; background: #423d39; color: #fbbf24; font-weight: 800; font-size: 24px;")
   end
 
   def team_avatar(team, user)

@@ -1277,24 +1277,7 @@
 
       // Toast notification function
       function showToast(message) {
-          const existingToast = document.querySelector('.toast');
-          if (existingToast) {
-              existingToast.remove();
-          }
-          
-          const toast = document.createElement('div');
-          toast.className = 'toast';
-          toast.innerHTML = `
-              <div class="toast-icon">🎉</div>
-              <div>${message}</div>
-          `;
-          document.body.appendChild(toast);
-          
-          setTimeout(() => {
-              if (toast.parentNode) {
-                  toast.remove();
-              }
-          }, 3500);
+          cricToast(message, 'success');
       }
 
       // Enable team select when auction is selected

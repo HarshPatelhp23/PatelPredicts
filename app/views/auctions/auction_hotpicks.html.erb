@@ -1,750 +1,216 @@
 <% provide(:title, "Auction HotPicks") %>
+<%
+  # what each captain's side is short of, and how much each can still spend
+  needs = @captains.to_h { |c| [c.name, { need: c.batting.to_i > c.bowling.to_i ? :bowling : :batting, purse: @purses[c] }] }
+  richest = needs.values.filter_map { _1[:purse] }.max.to_i
 
-<!-- ═══════════════════════════════════════
-     APP SHELL — matches dashboard theme
-═══════════════════════════════════════ -->
-<div class="spl-app-shell" id="app-shell">
+  # who is likeliest to go for a player, from their skill against each captain's need and money
+  chase = lambda do |p|
+    bat = p.batting.to_i > p.bowling.to_i
+    scores = needs.transform_values do |c|
+      fit = c[:need] == :batting ? p.batting.to_i * (bat ? 1.2 : 0.8) : p.bowling.to_i * (bat ? 0.8 : 1.2)
+      money = richest.positive? && c[:purse] ? c[:purse].to_f / richest : 1.0
+      fit * (0.5 + Math.sqrt(money) * 0.5)
+    end
+    total = scores.values.sum.to_f
+    shares = scores.transform_values { total.positive? ? (_1 / total * 100).round : (100.0 / scores.size).round }
+    shares[shares.key(shares.values.max)] += 100 - shares.values.sum if shares.any?
+    shares.sort_by { -_2 }
+  end
 
-  <!-- TOP APP BAR -->
-  <div class="app-topbar">
-    <div class="app-topbar-left">
-      <%= link_to spl_dashboard_path, class: "inner-back-btn", data: { no_loader: true } do %>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15,18 9,12 15,6"/></svg>
+  card = lambda do |p, captain, rank|
+    bat = p.batting.to_i
+    bowl = p.bowling.to_i
+    role = [bat, bowl].min >= 60 ? 'all' : bat > bowl ? 'bat' : 'bowl'
+    record = @records[p]
+    figures = []
+    if record
+      figures.push(['Sixes', record.sixes], ['Strike rate', record.strike_rate]) if record.strike_rate
+      figures.push(['Wickets', record.wickets], ['Economy', record.economy]) if record.economy
+    end
+    { p: p, captain: captain, rank: rank, role: role, bat: bat, bowl: bowl, rating: Spl::Rating.overall(bat, bowl),
+      figures: figures, seasons: record&.seasons.to_a, chase: captain ? [] : chase.(p) }
+  end
+  captains = @captains.map { card.(_1, true, nil) }
+  picks = @pool.each_with_index.map { card.(_1, false, _2 + 1) }
+  labels = { 'bat' => 'Batter', 'bowl' => 'Bowler', 'all' => 'All-rounder' }
+%>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:wght@500;600;700;800&display=swap">
+
+<div class="hot" id="hot">
+  <header class="hot-top">
+    <%= link_to spl_dashboard_path, class: 'hot-back', aria: { label: 'Back to the dashboard' } do %>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+    <% end %>
+    <div><h1>Auction HotPicks</h1><span>Tap a player for the full story</span></div>
+  </header>
+
+  <div class="hot-tools">
+    <input type="search" id="hot-find" placeholder="Find a player" aria-label="Find a player" autocomplete="off">
+    <div class="hot-chips" role="group" aria-label="Show">
+      <% [['all', 'Everyone'], ['batting', 'Six hitters'], ['bowling', 'Bowlers'], ['captain', 'Captains'], ['retained', 'Retained']].each_with_index do |(key, label), i| %>
+        <button type="button" data-tab="<%= key %>" aria-pressed="<%= i.zero? %>"><%= label %></button>
       <% end %>
-      <div>
-        <div class="app-brand">HotPicks 🔥</div>
-        <div class="app-season">Auction Edition · 2026</div>
-      </div>
-    </div>
-    <div class="app-topbar-right">
-      <div class="fire-badge">
-        <span class="fire-dot"></span>LIVE
-      </div>
-      <div class="app-avatar"><%= current_spl_user.name.to_s.first(2).upcase %></div>
     </div>
   </div>
 
-  <!-- FILTER TABS -->
-  <div class="filter-tabs-wrap">
-    <div class="filter-tabs" id="filter-tabs">
-      <button class="ftab active" data-tab="all"      onclick="filterTab('all')">⚡ All</button>
-      <button class="ftab"        data-tab="captain"  onclick="filterTab('captain')">👑 Captains</button>
-      <button class="ftab"        data-tab="retained" onclick="filterTab('retained')">🔒 Retained</button>
+  <% [['Team captains', captains, 'captains'], ['Top rated players', picks, 'picks']].each do |title, list, key| %>
+    <section class="hot-block" data-block="<%= key %>">
+      <h2><%= title %> <small><%= list.size %></small></h2>
+      <% if list.empty? %>
+        <p class="hot-empty"><%= key == 'captains' ? 'Captains have not been chosen yet.' : 'No players have been added yet.' %></p>
+      <% end %>
+      <div class="hot-grid">
+        <% list.each_with_index do |c, i| %>
+          <% p = c[:p]
+             src = asset_exists?("#{p.name}.jpeg") ? asset_path("#{p.name}.jpeg") : nil %>
+          <article class="hot-card r-<%= c[:role] %><%= ' cap' if c[:captain] %><%= ' top' if c[:rank] && c[:rank] <= 3 %>" tabindex="0" role="button" aria-label="<%= p.name %>, rating <%= c[:rating] %>"
+                   data-name="<%= p.name.to_s.downcase %>" data-captain="<%= c[:captain] %>" data-bat="<%= c[:bat] %>" data-bowl="<%= c[:bowl] %>"
+                   data-overall="<%= c[:rating] %>" data-retained="<%= p.is_retain? %>" style="animation-delay:<%= [i, 12].min * 0.05 %>s">
+            <span class="hot-rank"><%= c[:captain] ? 'C' : c[:rank] %></span>
+            <span class="hot-rating"><b><%= c[:rating] %></b><small>Rating</small></span>
+            <span class="hot-face"><% if src %><img src="<%= src %>" alt="" loading="lazy"><% else %><%= p.name.to_s.split.map { _1[0] }.first(2).join.upcase %><% end %></span>
+            <h3><%= p.name %></h3>
+            <p><%= c[:captain] ? 'Captain' : labels[c[:role]] %><%= ', retained' if p.is_retain? %></p>
+            <span class="hot-bars">
+              <span>Bat<i><em style="width:<%= c[:bat] %>%"></em></i><b><%= c[:bat] %></b></span>
+              <span>Bowl<i><em style="width:<%= c[:bowl] %>%"></em></i><b><%= c[:bowl] %></b></span>
+            </span>
+
+            <template>
+              <div class="hot-head r-<%= c[:role] %>">
+                <span class="hot-face big"><% if src %><img src="<%= src %>" alt=""><% else %><%= p.name.to_s.split.map { _1[0] }.first(2).join.upcase %><% end %></span>
+                <h2><%= p.name %></h2>
+                <p><%= c[:captain] ? 'Captain' : "Number #{c[:rank]} on the list, #{labels[c[:role]].downcase}" %></p>
+              </div>
+              <div class="hot-rings">
+                <% [['Batting', c[:bat], '#ff7a14'], ['Bowling', c[:bowl], '#a66bff'], ['Overall', c[:rating], '#ffd166']].each do |label, value, colour| %>
+                  <div class="hot-ring" style="--v:<%= value %>;--c:<%= colour %>"><b><%= value %></b><small><%= label %></small></div>
+                <% end %>
+              </div>
+              <% if c[:figures].any? %>
+                <dl class="hot-figs"><% c[:figures].each do |label, value| %><div><dt><%= label %></dt><dd><%= value %></dd></div><% end %></dl>
+                <p class="hot-note">From SPL <%= c[:seasons].join(', ') %></p>
+              <% else %>
+                <p class="hot-note">No season records yet.</p>
+              <% end %>
+              <% if c[:chase].any? %>
+                <h4>Who is likely to bid</h4>
+                <ul class="hot-chase">
+                  <% c[:chase].each do |name, share| %>
+                    <li><span><%= name %></span><i><em style="width:<%= share %>%"></em></i><b><%= share %>%</b></li>
+                  <% end %>
+                </ul>
+                <p class="hot-note">An estimate from each captain’s need and remaining purse.</p>
+              <% end %>
+              <% if p.note.present? %><h4>Why bid</h4><p class="hot-why"><%= p.note %></p><% end %>
+            </template>
+          </article>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+  <p class="hot-empty" id="hot-none" hidden>No player matches that.</p>
+
+  <div class="hot-sheet" id="hot-sheet" role="dialog" aria-modal="true" aria-label="Player details" hidden>
+    <div class="hot-panel">
+      <button type="button" class="hot-step" data-step="-1" aria-label="Previous player">‹</button>
+      <button type="button" class="hot-step next" data-step="1" aria-label="Next player">›</button>
+      <button type="button" class="hot-close" data-close>Close</button>
+      <div id="hot-body"></div>
     </div>
   </div>
+</div>
 
-  <!-- PAGE CONTAINER -->
-  <div class="page-container">
-
-    <%
-      captains_data = {
-        "Harsh"         => { batting: 100, bowling: 80, purse: 171_000_000 },
-        "Parth Gandhi"  => { batting: 90,  bowling: 75, purse: 166_000_000 },
-        "Yash Agrawal"  => { batting: 75,  bowling: 65, purse: 170_000_000 },
-        "Haardam Doshi" => { batting: 95,  bowling: 100, purse: 198_000_000 },
-        "Sagar Thakkar" => { batting: 85,  bowling: 80, purse: 142_000_000 },
-      }
-
-      captains_data.each do |captain, data|
-        data[:type] = data[:batting] > data[:bowling] ? :batsman : :bowler
-        data[:need] = data[:batting] > data[:bowling] ? :bowling : :batting
-      end
-
-      all_captains = @hotpicks_players.select { |p| @captains.include?(p.name) }
-                                      .sort_by { |p| -p.trophies_won.to_i }
-
-      all_players  = @hotpicks_players.reject { |p| @captains.include?(p.name) }
-                                      .sort_by { |p| -p.total_skill }
-
-      av_colors = %w[#d8600b #1ca12c #D85A30 #EF9F27 #dc630c #639922 #b5710a #888780]
-    %>
-
-    <!-- ── CAPTAINS SECTION ── -->
-    <div class="section-header" data-section="captain">
-      <div class="section-icon">👑</div>
-      <div>
-        <div class="section-title">Team Captains</div>
-        <div class="section-sub"><%= all_captains.size %> Leaders</div>
-      </div>
-      <div class="section-count-pill"><%= all_captains.size %></div>
-    </div>
-
-    <% all_captains.each_with_index do |player, index| %>
-      <%
-        rank = index + 1
-        av_color = av_colors[index % av_colors.length]
-        medal = ["🥇","🥈","🥉"][index] || "⚡"
-      %>
-      <div class="hp-card captain-card" data-type="captain" data-rank="<%= rank %>">
-        <!-- CARD HEADER / PREVIEW -->
-        <div class="hp-card-header" onclick="toggleCard(this)" style="--av:<%= av_color %>">
-          <div class="hp-rank-badge"><%= medal %></div>
-
-          <div class="hp-avatar" style="background: <%= av_color %>20; color: <%= av_color %>; border-color: <%= av_color %>40">
-            <%= player.name.split(' ').map(&:first).join.upcase.first(2) %>
-          </div>
-
-          <div class="hp-header-info">
-            <div class="hp-player-name"><%= player.name %></div>
-            <div class="hp-player-meta">
-              <span class="hp-role-chip cap-chip">👑 Captain</span>
-              <% if player.is_retain? %>
-                <span class="hp-role-chip retain-chip">🔒 Retained</span>
-              <% end %>
-            </div>
-            <div class="hp-skill-preview">
-              <div class="mini-bar">
-                <div class="mini-bar-fill bat-fill" style="width:<%= player.batting %>%"></div>
-              </div>
-              <div class="mini-bar">
-                <div class="mini-bar-fill bowl-fill" style="width:<%= player.bowling %>%"></div>
-              </div>
-              <span class="skill-total-sm"><%= player.total_skill %>/200</span>
-            </div>
-          </div>
-
-          <div class="hp-chevron">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6,9 12,15 18,9"/></svg>
-          </div>
-        </div>
-
-        <!-- CARD BODY (expanded) -->
-        <div class="hp-card-body">
-
-          <!-- Skill meters -->
-          <div class="skill-meters">
-            <div class="skill-row">
-              <span class="skill-label">🏏 Batting</span>
-              <div class="skill-track">
-                <div class="skill-bar bat-bar" style="width:<%= player.batting %>%">
-                  <span class="skill-pct"><%= player.batting %>%</span>
-                </div>
-              </div>
-            </div>
-            <div class="skill-row">
-              <span class="skill-label">🎯 Bowling</span>
-              <div class="skill-track">
-                <div class="skill-bar bowl-bar" style="width:<%= player.bowling %>%">
-                  <span class="skill-pct"><%= player.bowling %>%</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Captain stats grid -->
-          <div class="cap-stats-grid">
-            <div class="cap-stat">
-              <div class="cap-stat-icon" style="background:rgba(240,192,64,0.15);color:#f0c040">⚡</div>
-              <div class="cap-stat-val"><%= player.total_skill %></div>
-              <div class="cap-stat-lbl">Total Skill</div>
-            </div>
-            <div class="cap-stat">
-              <div class="cap-stat-icon" style="background:rgba(16,189,36,0.15);color:#26d83b">🧠</div>
-              <div class="cap-stat-val"><%= [(player.batting + player.bowling) / 2, 95].min %>%</div>
-              <div class="cap-stat-lbl">Strategy</div>
-            </div>
-            <div class="cap-stat">
-              <div class="cap-stat-icon" style="background:rgba(218,97,10,0.15);color:#f8822e">👥</div>
-              <div class="cap-stat-val"><%= [player.total_skill / 2, 95].min %>%</div>
-              <div class="cap-stat-lbl">Influence</div>
-            </div>
-            <div class="cap-stat">
-              <div class="cap-stat-icon" style="background:rgba(239,68,68,0.15);color:#f87171">🏆</div>
-              <div class="cap-stat-val"><%= player.trophies_won || 0 %></div>
-              <div class="cap-stat-lbl">Trophies</div>
-            </div>
-          </div>
-
-          <!-- Why pick -->
-          <div class="why-pick-block">
-            <div class="why-pick-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-              Why bid on him?
-            </div>
-            <div class="why-pick-text"><%= player.note %></div>
-          </div>
-
-        </div>
-      </div>
-    <% end %>
-
-    <!-- ── PLAYERS SECTION ── -->
-    <div class="section-header" style="margin-top:8px" data-section="players">
-      <div class="section-icon">⚡</div>
-      <div>
-        <div class="section-title">Top Players</div>
-        <div class="section-sub"><%= all_players.size %> Must-Haves</div>
-      </div>
-      <div class="section-count-pill"><%= all_players.size %></div>
-    </div>
-
-    <% all_players.each_with_index do |player, index| %>
-      <%
-        rank     = index + 1
-        av_color = av_colors[index % av_colors.length]
-        medal    = ["🥇","🥈","🥉"][index] || "##{rank}"
-        is_bat   = player.batting > player.bowling
-        is_retained = player.is_retain?
-
-        # Team probability calc
-        team_scores = {}
-        captains_data.each do |cap, data|
-          fit = if data[:need] == :batting && is_bat
-                  player.batting * 1.2
-                elsif data[:need] == :bowling && !is_bat
-                  player.bowling * 1.2
-                elsif data[:need] == :batting && !is_bat
-                  player.batting * 0.8
-                else
-                  player.bowling * 0.8
-                end
-          team_scores[cap] = fit * (0.5 + Math.sqrt(data[:purse].to_f / 200_000_000) * 0.5)
-        end
-
-        total = team_scores.values.sum.to_f
-        probs = if total > 0
-                  team_scores.transform_values { |v| ((v / total) * 100).round }
-                else
-                  team_scores.transform_values { |_| 25 }
-                end
-        diff = 100 - probs.values.sum
-        probs[probs.key(probs.values.max)] += diff if diff != 0
-        sorted_probs = probs.sort_by { |_, v| -v }
-      %>
-
-      <%# data-retained used by JS filter %>
-      <div class="hp-card player-card"
-           data-type="player"
-           data-retained="<%= is_retained ? 'true' : 'false' %>"
-           data-rank="<%= rank %>">
-
-        <div class="hp-card-header" onclick="toggleCard(this)" style="--av:<%= av_color %>">
-          <div class="hp-rank-badge"><%= medal %></div>
-
-          <div class="hp-avatar" style="background:<%= av_color %>20;color:<%= av_color %>;border-color:<%= av_color %>40">
-            <%= player.name.split(' ').map(&:first).join.upcase.first(2) %>
-          </div>
-
-          <div class="hp-header-info">
-            <div class="hp-player-name"><%= player.name %></div>
-            <div class="hp-player-meta">
-              <span class="hp-role-chip <%= is_bat ? 'bat-chip' : 'bowl-chip' %>">
-                <%= is_bat ? '🏏 Batsman' : '🎯 Bowler' %>
-              </span>
-              <% if is_retained %>
-                <span class="hp-role-chip retain-chip">🔒 Retained</span>
-              <% end %>
-            </div>
-            <div class="hp-skill-preview">
-              <div class="mini-bar">
-                <div class="mini-bar-fill bat-fill" style="width:<%= player.batting %>%"></div>
-              </div>
-              <div class="mini-bar">
-                <div class="mini-bar-fill bowl-fill" style="width:<%= player.bowling %>%"></div>
-              </div>
-              <span class="skill-total-sm"><%= player.total_skill %>/200</span>
-            </div>
-          </div>
-
-          <div class="hp-chevron">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6,9 12,15 18,9"/></svg>
-          </div>
-        </div>
-
-        <div class="hp-card-body">
-
-          <!-- Skill meters -->
-          <div class="skill-meters">
-            <div class="skill-row">
-              <span class="skill-label">🏏 Batting</span>
-              <div class="skill-track">
-                <div class="skill-bar bat-bar" style="width:<%= player.batting %>%">
-                  <span class="skill-pct"><%= player.batting %>%</span>
-                </div>
-              </div>
-            </div>
-            <div class="skill-row">
-              <span class="skill-label">🎯 Bowling</span>
-              <div class="skill-track">
-                <div class="skill-bar bowl-bar" style="width:<%= player.bowling %>%">
-                  <span class="skill-pct"><%= player.bowling %>%</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Team probability -->
-          <div class="prob-section">
-            <div class="prob-title">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-              Team Probability
-            </div>
-            <div class="prob-grid">
-              <% sorted_probs.each_with_index do |(team, prob), ti| %>
-                <div class="prob-row">
-                  <div class="prob-av" style="background:<%= av_colors[ti % av_colors.length] %>20;color:<%= av_colors[ti % av_colors.length] %>">
-                    <%= team.split.first.first %>
-                  </div>
-                  <div class="prob-info">
-                    <div class="prob-name"><%= team.split.first %></div>
-                    <div class="prob-track">
-                      <div class="prob-fill" style="width:<%= prob %>%;background:<%= av_colors[ti % av_colors.length] %>"></div>
-                    </div>
-                  </div>
-                  <div class="prob-pct"><%= prob %>%</div>
-                </div>
-              <% end %>
-            </div>
-          </div>
-
-          <!-- Why pick -->
-          <div class="why-pick-block">
-            <div class="why-pick-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-              Why bid on him?
-            </div>
-            <div class="why-pick-text"><%= player.note %></div>
-          </div>
-
-        </div>
-      </div>
-    <% end %>
-
-    <div style="height:40px"></div>
-  </div><!-- /page-container -->
-
-  <!-- BOTTOM NAV (mirrors dashboard) -->
-  <nav class="bottom-nav">
-    <%= link_to root_path, class: "bn-item", data: { no_loader: true } do %>
-      <div class="bn-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
-      </div>
-      <div class="bn-label">Home</div>
-    <% end %>
-
-    <div class="bn-item bn-item--active">
-      <div class="bn-icon">🔥</div>
-      <div class="bn-label">HotPicks</div>
-    </div>
-
-    <%= link_to auction_table_path, class: "bn-item", data: { no_loader: true } do %>
-      <div class="bn-icon">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
-      </div>
-      <div class="bn-label">Auction</div>
-    <% end %>
-  </nav>
-
-</div><!-- /spl-app-shell -->
-
-<!-- Toast -->
-<div class="spl-toast" id="spl-toast"></div>
-
-
-<!-- ══════════════════════════════════
-     STYLES
-══════════════════════════════════ -->
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap');
-
-:root {
-  --bg: #191716;
-  --bg2: #2b2825;
-  --bg3: #453f3a;
-  --surface: #2b2825;
-  --surface2: #332f2b;
-  --gold: #f59e0b;
-  --gold2: #fbbf24;
-  --gold-dim: rgba(245,158,11,0.15);
-  --green: #10bd24;
-  --green-dim: rgba(16,189,36,0.15);
-  --red: #ef4444;
-  --blue: #da610a;
-  --purple: #b57009;
-  --text: #f1f5f9;
-  --text2: #a6a19c;
-  --text3: #78726c;
-  --border: rgba(255,255,255,0.07);
-  --border2: rgba(255,255,255,0.12);
-  --radius: 16px;
-  --radius-sm: 10px;
-  --nav-h: 68px;
-  --top-h: 58px;
-  --fd: 'Rajdhani', sans-serif;
-  --fb: 'Nunito', sans-serif;
-  --bat: #10bd24;
-  --bowl: #da610a;
-  --cap: #f59e0b;
-}
-
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-body { background: var(--bg); font-family: var(--fb); color: var(--text); overflow-x: hidden; }
-
-/* ── APP SHELL ── */
-.spl-app-shell {
-  max-width: 480px; margin: 0 auto;
-  min-height: 100dvh; display: flex; flex-direction: column;
-  background: var(--bg); position: relative;
-}
-
-/* ── TOP APP BAR ── */
-.app-topbar {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 10px 16px; height: var(--top-h);
-  background: var(--bg); border-bottom: 1px solid var(--border);
-  position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px);
-}
-.app-topbar-left { display: flex; align-items: center; gap: 10px; }
-.inner-back-btn {
-  width: 36px; height: 36px; border-radius: 50%;
-  background: var(--surface); border: 1px solid var(--border2);
-  display: flex; align-items: center; justify-content: center;
-  color: var(--text2); cursor: pointer; flex-shrink: 0; text-decoration: none;
-  transition: all 0.15s;
-}
-.inner-back-btn:active { background: var(--bg3); }
-.app-brand { font-family: var(--fd); font-size: 18px; font-weight: 700; color: var(--gold); letter-spacing: 0.5px; }
-.app-season { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; }
-.app-topbar-right { display: flex; align-items: center; gap: 10px; }
-.fire-badge {
-  display: flex; align-items: center; gap: 5px;
-  background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.25);
-  border-radius: 20px; padding: 4px 10px;
-  font-size: 10px; font-weight: 700; color: var(--red); letter-spacing: 1.5px;
-}
-.fire-dot {
-  width: 6px; height: 6px; border-radius: 50%; background: var(--red);
-  animation: pulse 1.2s infinite; flex-shrink: 0;
-}
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
-.app-avatar {
-  width: 36px; height: 36px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--gold), #d97706);
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--fd); font-size: 13px; font-weight: 700; color: #191716;
-}
-
-/* ── FILTER TABS ── */
-.filter-tabs-wrap {
-  background: var(--bg); border-bottom: 1px solid var(--border);
-  padding: 10px 16px; position: sticky; top: var(--top-h); z-index: 40;
-}
-.filter-tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.filter-tabs::-webkit-scrollbar { display: none; }
-.ftab {
-  flex-shrink: 0; padding: 7px 14px;
-  background: var(--surface); border: 1px solid var(--border2);
-  border-radius: 20px; color: var(--text2); font-family: var(--fb);
-  font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
-  white-space: nowrap;
-}
-.ftab.active {
-  background: linear-gradient(135deg, var(--gold), #d97706);
-  border-color: var(--gold); color: #191716;
-  box-shadow: 0 4px 12px rgba(245,158,11,0.3);
-}
-/* Retained tab active state — purple accent */
-.ftab[data-tab="retained"].active {
-  background: linear-gradient(135deg, #b57009, #915a08);
-  border-color: var(--purple);
-  box-shadow: 0 4px 12px rgba(181,112,9,0.35);
-}
-.ftab:active { transform: scale(0.97); }
-
-/* ── PAGE CONTAINER ── */
-.page-container {
-  flex: 1; overflow-y: auto; overflow-x: hidden;
-  padding: 14px 14px 0; padding-bottom: var(--nav-h);
-  scrollbar-width: none;
-}
-.page-container::-webkit-scrollbar { display: none; }
-
-/* ── SECTION HEADER ── */
-.section-header {
-  display: flex; align-items: center; gap: 12px;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 12px 14px;
-  margin-bottom: 10px;
-}
-.section-icon { font-size: 22px; line-height: 1; }
-.section-title { font-family: var(--fd); font-size: 16px; font-weight: 700; color: var(--text); }
-.section-sub { font-size: 10px; color: var(--text3); margin-top: 1px; letter-spacing: 0.5px; }
-.section-count-pill {
-  margin-left: auto; padding: 3px 10px;
-  background: var(--gold-dim); border: 1px solid rgba(245,158,11,0.3);
-  border-radius: 20px; font-family: var(--fd); font-size: 13px;
-  font-weight: 700; color: var(--gold2);
-}
-
-/* ── HOTPICK CARD ── */
-.hp-card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); margin-bottom: 10px; overflow: hidden;
-  transition: border-color 0.2s;
-}
-.hp-card.captain-card { border-left: 3px solid var(--gold); }
-.hp-card.player-card  { border-left: 3px solid var(--bat); }
-.hp-card.player-card[data-retained="true"] { border-left: 3px solid var(--purple); }
-.hp-card.open { border-color: var(--border2); }
-.hp-card.captain-card.open { border-left-color: var(--gold); }
-
-/* Card header (always visible) */
-.hp-card-header {
-  display: flex; align-items: center; gap: 12px;
-  padding: 12px 14px; cursor: pointer;
-  transition: background 0.15s; user-select: none;
-}
-.hp-card-header:active { background: var(--surface2); }
-
-.hp-rank-badge {
-  font-size: 18px; line-height: 1; flex-shrink: 0;
-  width: 28px; text-align: center;
-}
-.hp-avatar {
-  width: 44px; height: 44px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--fd); font-size: 15px; font-weight: 700;
-  border: 1.5px solid; flex-shrink: 0;
-}
-.hp-header-info { flex: 1; min-width: 0; }
-.hp-player-name {
-  font-family: var(--fd); font-size: 17px; font-weight: 700;
-  color: var(--text); line-height: 1.2;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.hp-player-meta { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
-.hp-role-chip {
-  font-size: 10px; font-weight: 600; padding: 2px 7px;
-  border-radius: 10px; border: 1px solid;
-}
-.cap-chip    { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.3); color: var(--gold2); }
-.bat-chip    { background: rgba(16,189,36,0.12); border-color: rgba(16,189,36,0.3); color: #26d83b; }
-.bowl-chip   { background: rgba(218,97,10,0.12); border-color: rgba(218,97,10,0.3); color: #f8822e; }
-.retain-chip { background: rgba(181,112,9,0.12); border-color: rgba(181,112,9,0.3); color: #e38b06; }
-
-.hp-skill-preview {
-  display: flex; align-items: center; gap: 5px; margin-top: 5px;
-}
-.mini-bar {
-  width: 40px; height: 4px; border-radius: 2px;
-  background: rgba(255,255,255,0.08); overflow: hidden;
-}
-.mini-bar-fill { height: 100%; border-radius: 2px; }
-.bat-fill  { background: var(--bat); }
-.bowl-fill { background: var(--bowl); }
-.skill-total-sm {
-  font-family: var(--fd); font-size: 11px; font-weight: 600;
-  color: var(--text3); margin-left: 2px;
-}
-
-.hp-chevron {
-  color: var(--text3); transition: transform 0.25s;
-  display: flex; align-items: center; flex-shrink: 0;
-}
-.hp-card.open .hp-chevron { transform: rotate(180deg); }
-
-/* Card body (collapsible) */
-.hp-card-body {
-  display: none; padding: 0 14px 14px;
-  animation: slidein 0.22s ease;
-}
-.hp-card.open .hp-card-body { display: block; }
-@keyframes slidein { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
-
-/* Skill meters */
-.skill-meters {
-  background: rgba(0,0,0,0.2); border: 1px solid var(--border);
-  border-radius: var(--radius-sm); padding: 12px 14px;
-  display: flex; flex-direction: column; gap: 10px;
-  margin-bottom: 12px;
-}
-.skill-row { display: flex; align-items: center; gap: 10px; }
-.skill-label { font-size: 11px; font-weight: 600; color: var(--text2); width: 72px; flex-shrink: 0; }
-.skill-track {
-  flex: 1; height: 10px; border-radius: 5px;
-  background: rgba(255,255,255,0.07); overflow: visible; position: relative;
-}
-.skill-bar {
-  height: 100%; border-radius: 5px; position: relative;
-  display: flex; align-items: center; justify-content: flex-end;
-  min-width: 30px; transition: width 0.4s ease;
-}
-.bat-bar  { background: linear-gradient(90deg, #059816, var(--bat)); }
-.bowl-bar { background: linear-gradient(90deg, #974408, var(--bowl)); }
-.skill-pct {
-  position: absolute; right: -26px;
-  font-family: var(--fd); font-size: 11px; font-weight: 700; color: var(--text);
-}
-
-/* Captain stats grid */
-.cap-stats-grid {
-  display: grid; grid-template-columns: repeat(4,1fr); gap: 6px;
-  margin-bottom: 12px;
-}
-.cap-stat {
-  background: rgba(0,0,0,0.25); border: 1px solid var(--border);
-  border-radius: var(--radius-sm); padding: 10px 8px;
-  text-align: center;
-}
-.cap-stat-icon {
-  width: 30px; height: 30px; border-radius: 8px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 14px; margin: 0 auto 5px;
-}
-.cap-stat-val { font-family: var(--fd); font-size: 15px; font-weight: 700; color: var(--text); line-height: 1; }
-.cap-stat-lbl { font-size: 9px; color: var(--text3); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
-
-/* Team probability */
-.prob-section {
-  background: rgba(0,0,0,0.2); border: 1px solid var(--border);
-  border-radius: var(--radius-sm); padding: 12px 14px;
-  margin-bottom: 12px;
-}
-.prob-title {
-  display: flex; align-items: center; gap: 5px;
-  font-size: 11px; font-weight: 700; color: var(--text3);
-  letter-spacing: 1.5px; text-transform: uppercase;
-  margin-bottom: 10px;
-}
-.prob-grid { display: flex; flex-direction: column; gap: 8px; }
-.prob-row { display: flex; align-items: center; gap: 9px; }
-.prob-av {
-  width: 26px; height: 26px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--fd); font-size: 11px; font-weight: 700;
-  flex-shrink: 0;
-}
-.prob-info { flex: 1; }
-.prob-name { font-size: 11px; font-weight: 600; color: var(--text2); margin-bottom: 3px; }
-.prob-track {
-  height: 5px; border-radius: 3px;
-  background: rgba(255,255,255,0.07); overflow: hidden;
-}
-.prob-fill { height: 100%; border-radius: 3px; opacity: 0.85; }
-.prob-pct { font-family: var(--fd); font-size: 13px; font-weight: 700; color: var(--text); width: 36px; text-align: right; flex-shrink: 0; }
-
-/* Why pick */
-.why-pick-block {
-  background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.15);
-  border-radius: var(--radius-sm); padding: 12px 14px;
-}
-.why-pick-title {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 11px; font-weight: 700; color: var(--gold2);
-  letter-spacing: 0.5px; text-transform: uppercase;
-  margin-bottom: 6px;
-}
-.why-pick-text { font-size: 13px; line-height: 1.6; color: var(--text2); }
-
-/* ── BOTTOM NAV ── */
-.bottom-nav {
-  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-  width: 100%; max-width: 480px; height: var(--nav-h);
-  background: var(--bg); border-top: 1px solid var(--border2);
-  display: flex; align-items: center; justify-content: space-around;
-  z-index: 100; padding: 0 8px;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-.bn-item {
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 8px 16px; cursor: pointer; flex: 1; border-radius: 12px;
-  transition: all 0.15s; color: var(--text3); text-decoration: none;
-}
-.bn-item.bn-item--active { color: var(--gold); }
-.bn-item:active { background: rgba(255,255,255,0.04); }
-.bn-icon { font-size: 22px; }
-.bn-label { font-size: 10px; font-weight: 600; letter-spacing: 0.3px; }
-
-/* Toast */
-.spl-toast {
-  position: fixed; bottom: calc(var(--nav-h) + 12px); left: 50%;
-  transform: translateX(-50%) translateY(40px);
-  background: rgba(25,23,22,0.95); border: 1px solid var(--green);
-  color: var(--green); font-family: var(--fd); font-size: 14px; font-weight: 600;
-  padding: 10px 20px; border-radius: 24px; z-index: 500;
-  white-space: nowrap; transition: transform .3s ease;
-  backdrop-filter: blur(12px); opacity: 0;
-}
-.spl-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-
-/* Hidden for filtering */
-.hp-card.hp-hidden { display: none; }
-.section-header.hp-hidden { display: none; }
-
-/* Responsive */
-@media (min-width: 480px) { .bottom-nav { border-radius: 0; } }
+.hot{--line:#2b4278;--panel:#111f42;--mute:#a7b6da;--gd:#ffd166;max-width:1180px;margin:0 auto;padding:0 14px 40px;color:#fff;font:600 14px/1.4 Barlow,system-ui,sans-serif;text-align:left}
+.hot *{box-sizing:border-box}
+.hot h1,.hot h2,.hot h3,.hot h4,.hot .hot-rating b,.hot dd,.hot .hot-rank{font-family:Teko,Impact,sans-serif;line-height:1;margin:0;color:#fff}
+.hot p,.hot dl,.hot ul,.hot dd{margin:0;padding:0;list-style:none}
+.hot button{font:inherit;color:inherit;cursor:pointer}
+.hot :focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+.hot-top{display:flex;align-items:center;gap:12px;padding:12px 0}
+.hot-top h1{font-size:34px;text-transform:uppercase;padding-top:5px}.hot-top span{color:var(--mute);font-size:12px}
+.hot-back{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:#fff}
+.hot-tools{display:grid;gap:10px}
+.hot-tools input{padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:#fff;font:600 16px Barlow,system-ui,sans-serif;width:100%}
+.hot-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.hot-chips button{flex:none;padding:8px 15px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-weight:700}
+.hot-chips button[aria-pressed=true]{background:linear-gradient(100deg,#ffa200,#ff6a00);border-color:transparent;color:#180900}
+.hot-block h2{font-size:30px;text-transform:uppercase;margin:22px 0 10px}.hot-block h2 small{color:var(--gd);font-size:22px}
+.hot-grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.r-bat{--c:#ff7a14}.r-bowl{--c:#a66bff}.r-all{--c:#1ed67a}
+.hot-card{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;padding:14px 10px;border-radius:22px;text-align:center;cursor:pointer;overflow:hidden;
+ border:1px solid #ffffff22;background:radial-gradient(100% 55% at 50% 0,color-mix(in srgb,var(--c) 60%,transparent),transparent 75%),linear-gradient(#1a2c57,#0d1835);
+ box-shadow:0 14px 26px #0006;animation:hot-in .5s both;transition:transform .2s,box-shadow .2s}
+.hot-card::after{content:'';position:absolute;inset:-60% -120%;background:linear-gradient(115deg,transparent 46%,#ffffff30 50%,transparent 54%);translate:-40% 0;transition:translate .7s;pointer-events:none}
+.hot-card:hover{transform:translateY(-6px);box-shadow:0 20px 34px #0008,0 0 0 2px var(--c)}.hot-card:hover::after{translate:40% 0}
+.hot-card.cap,.hot-card.top{border:2px solid var(--gd)}
+.hot-rank{position:absolute;left:10px;top:8px;font-size:30px;color:var(--gd)!important}
+.hot-rating{position:absolute;right:10px;top:8px;display:grid;justify-items:center;line-height:1}.hot .hot-rating b{font-size:30px}.hot-rating small{font-size:9px;color:var(--mute)}
+.hot-face{display:grid;place-items:center;width:78px;height:78px;margin-top:16px;border-radius:50%;overflow:hidden;border:3px solid var(--c);background:#0a1530;font:700 28px Teko,sans-serif;box-shadow:0 0 22px -4px var(--c)}
+.hot-face img{width:100%;height:100%;object-fit:cover;object-position:top}
+.hot .hot-card h3{font-size:24px;text-transform:uppercase;overflow-wrap:anywhere;padding-top:6px}
+.hot-card p{color:var(--mute);font-size:12px}
+.hot-bars{display:grid;gap:4px;width:100%;margin-top:6px;font-size:11px;color:var(--mute)}
+.hot-bars>span{display:grid;grid-template-columns:28px 1fr 20px;gap:6px;align-items:center;text-align:left}.hot-bars b{color:#fff;text-align:right}
+.hot i{display:block;height:7px;border-radius:99px;background:#ffffff1c;overflow:hidden}.hot i em{display:block;height:100%;border-radius:99px;background:var(--c);transform-origin:left;animation:hot-grow .9s both}
+.hot-empty{padding:28px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:18px}
+.hot-sheet{position:fixed;inset:0;z-index:600;display:grid;place-items:end center;background:#040a1ccc;backdrop-filter:blur(4px)}
+.hot-sheet[hidden]{display:none}
+.hot-panel{position:relative;width:100%;max-width:520px;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 30px;border-radius:26px 26px 0 0;background:#111f42;border:1px solid var(--line);animation:hot-up .35s both}
+.hot-close{display:block;margin:14px auto 0;padding:10px 28px;border-radius:99px;border:1px solid var(--line);background:#1a2c57}
+.hot-step{position:absolute;top:14px;left:14px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#1a2c57;font-size:24px!important;line-height:1;z-index:2}.hot-step.next{left:auto;right:14px}
+.hot-head{display:grid;justify-items:center;gap:4px;text-align:center}
+.hot-face.big{width:112px;height:112px;margin-top:4px;font-size:42px}
+.hot .hot-head h2{font-size:42px;text-transform:uppercase;overflow-wrap:anywhere}.hot-head p{color:var(--mute)}
+.hot-rings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.hot-ring{justify-self:center;display:grid;place-content:center;width:92px;aspect-ratio:1;border-radius:50%;text-align:center;background:radial-gradient(closest-side,#111f42 78%,transparent 80%),conic-gradient(var(--c) calc(var(--v) * 1%),#ffffff1c 0)}
+.hot-ring b{font:700 34px/1 Teko,sans-serif}.hot-ring small{color:var(--mute);font-size:11px}
+.hot-figs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.hot-figs div{padding:8px 2px;border-radius:12px;background:#00000040}.hot-figs dt{font-size:11px;color:var(--mute);font-weight:600}.hot .hot-figs dd{font-size:28px}
+.hot .hot-note{color:var(--mute);font-size:12px;text-align:center;margin-top:6px}
+.hot h4{font-size:24px;text-transform:uppercase;margin:16px 0 8px}
+.hot-chase{display:grid;gap:7px;--c:#ffa200}.hot-chase li{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center}
+.hot-chase span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hot-chase b{text-align:right}
+.hot-why{color:#dbe4ff}
+@keyframes hot-in{from{opacity:0;transform:translateY(24px) rotateX(-25deg)}}
+@keyframes hot-up{from{transform:translateY(60px);opacity:0}}
+@keyframes hot-grow{from{transform:scaleX(0)}}
+@media(min-width:640px){.hot-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.hot-sheet{place-items:center}.hot-panel{border-radius:26px}.hot-tools{grid-template-columns:minmax(220px,1fr) auto}}
+@media(prefers-reduced-motion:reduce){.hot *{animation:none!important;transition:none!important}}
 </style>
 
-
-<!-- ══════════════════════════════════
-     JAVASCRIPT
-══════════════════════════════════ -->
 <script>
-/* ── Card accordion ── */
-function toggleCard(header) {
-  const card = header.closest('.hp-card');
-  const wasOpen = card.classList.contains('open');
-  // close all
-  document.querySelectorAll('.hp-card.open').forEach(c => c.classList.remove('open'));
-  if (!wasOpen) {
-    card.classList.add('open');
-    // animate skill bars
-    card.querySelectorAll('.skill-bar, .prob-fill').forEach(b => {
-      const w = b.style.width; b.style.width = '0'; setTimeout(() => b.style.width = w, 30);
-    });
-  }
-}
+(() => {
+  const root = document.getElementById('hot'), sheet = document.getElementById('hot-sheet'), body = document.getElementById('hot-body');
+  const cards = [...root.querySelectorAll('.hot-card')], find = document.getElementById('hot-find');
+  let tab = 'all', open = null;
+  const fits = c => tab === 'all' || (tab === 'captain' && c.dataset.captain === 'true') || (tab === 'retained' && c.dataset.retained === 'true') ||
+    (tab === 'batting' && +c.dataset.bat >= 60 && +c.dataset.bat >= +c.dataset.bowl) || (tab === 'bowling' && +c.dataset.bowl >= 60 && +c.dataset.bowl > +c.dataset.bat);
+  const draw = () => {
+    const q = find.value.trim().toLowerCase();
+    cards.forEach(c => { c.hidden = !(fits(c) && c.dataset.name.includes(q)); c.style.display = c.hidden ? 'none' : ''; });
+    root.querySelectorAll('.hot-block').forEach(b => { b.hidden = !b.querySelector('.hot-card:not([hidden])') && (tab !== 'all' || !!q); });
+    document.getElementById('hot-none').hidden = cards.some(c => !c.hidden) || (tab === 'all' && !q);
+  };
+  const fill = card => { open = card; body.replaceChildren(card.querySelector('template').content.cloneNode(true)); sheet.querySelector('.hot-panel').scrollTop = 0; };
+  const show = card => { fill(card); sheet.hidden = false; document.body.style.overflow = 'hidden'; sheet.querySelector('[data-close]').focus({ preventScroll: true }); };
+  const close = () => { if (sheet.hidden) return; sheet.hidden = true; document.body.style.overflow = ''; open.focus({ preventScroll: true }); };
+  /* previous and next move through the players on screen */
+  const step = by => { const list = cards.filter(c => !c.hidden); fill(list[(list.indexOf(open) + by + list.length) % list.length]); };
 
-/* ── Filter tabs ── */
-function filterTab(tab) {
-  document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
-  document.querySelector(`.ftab[data-tab="${tab}"]`).classList.add('active');
-
-  const capSection = document.querySelector('.section-header[data-section="captain"]');
-  const plrSection = document.querySelector('.section-header[data-section="players"]');
-
-  document.querySelectorAll('.hp-card').forEach(card => {
-    const type     = card.dataset.type;       // "captain" | "player"
-    const retained = card.dataset.retained;   // "true" | "false" (only on player cards)
-
-    if (tab === 'all') {
-      // All tab: show only non-captain players; hide captains
-      card.classList.toggle('hp-hidden', type === 'captain');
-    } else if (tab === 'captain') {
-      card.classList.toggle('hp-hidden', type !== 'captain');
-    } else if (tab === 'retained') {
-      // Retained tab: non-captain retained players only
-      card.classList.toggle('hp-hidden', !(type === 'player' && retained === 'true'));
-    }
+  root.addEventListener('click', e => {
+    const chip = e.target.closest('[data-tab]');
+    if (chip) { tab = chip.dataset.tab; root.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b === chip)); return draw(); }
+    if (e.target === sheet || e.target.closest('[data-close]')) return close();
+    const arrow = e.target.closest('[data-step]'); if (arrow) return step(+arrow.dataset.step);
+    const card = e.target.closest('.hot-card'); if (card) show(card);
   });
-
-  // Show/hide section headers based on whether any visible cards remain in that section
-  const capCards = document.querySelectorAll('.captain-card');
-  const plrCards = document.querySelectorAll('.player-card');
-  const allCapHidden = [...capCards].every(c => c.classList.contains('hp-hidden'));
-  const allPlrHidden = [...plrCards].every(c => c.classList.contains('hp-hidden'));
-  capSection && capSection.classList.toggle('hp-hidden', allCapHidden);
-  plrSection && plrSection.classList.toggle('hp-hidden', allPlrHidden);
-
-  // Close any expanded cards on tab switch
-  document.querySelectorAll('.hp-card.open').forEach(c => c.classList.remove('open'));
-}
-
-/* ── On load: hide captains from default "All" view & animate entrance ── */
-document.addEventListener('DOMContentLoaded', () => {
-  // Apply default "all" filter (hides captains)
-  filterTab('all');
-
-  // Staggered entrance for visible cards
-  const visibleEls = [...document.querySelectorAll('.hp-card:not(.hp-hidden), .section-header:not(.hp-hidden)')];
-  visibleEls.forEach((el, i) => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(12px)';
-    el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-    setTimeout(() => {
-      el.style.opacity = '1';
-      el.style.transform = 'translateY(0)';
-    }, 60 + i * 40);
+  addEventListener('keydown', e => {
+    if (!sheet.hidden) { if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('hot-card')) { e.preventDefault(); show(e.target); }
   });
-});
+  find.oninput = draw;
+})();
 </script>

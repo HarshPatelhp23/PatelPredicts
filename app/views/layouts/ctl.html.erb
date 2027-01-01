@@ -4,20 +4,21 @@
   <meta charset="utf-8">
   <script>try{if(localStorage.getItem('pp-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#0a1530">
   <title>Patel-Predicts</title>
-  <%= render 'layouts/brand_head' %>
+  <%= render 'layouts/brand_head', manifest: '/ctl.webmanifest' %>
   <%= csrf_meta_tags %>
-  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,800&family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Exo+2:ital,wght@1,800&family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
   <%= stylesheet_link_tag 'ctl' %>
 </head>
 <% app_nav = ctl_user_signed_in? && controller_path.start_with?('ctl/') && !devise_controller? %>
 <body class="<%= 'has-nav' if app_nav %>" style="--crest:url('<%= asset_path('pp_mark.png') %>')">
+  <%= render 'layouts/cric_loader' %>
   <%= render 'ctl/shared/nav' if app_nav %>
   <main class="main">
     <% unless app_nav %><button type="button" class="quiet small theme-fab" data-theme-toggle>Light / dark</button><% end %>
-    <% if notice.present? %><p class="notice" role="status"><%= notice %></p><% end %>
-    <% if alert.present? %><p class="notice bad" role="alert"><%= alert %></p><% end %>
+    <%= render 'layouts/flash_messages' %>
+    <%= render 'ctl/shared/pool_bar' if app_nav && current_ctl_user.admin? %>
     <%= yield %>
   </main>
   <script>
@@ -27,5 +28,7 @@
     try { localStorage.setItem('pp-theme', light ? 'light' : 'dark'); } catch (e) {}
   });
   </script>
+  <%= render 'layouts/cric_toasts' %>
+  <%= render 'ctl/shared/push' if app_nav %>
 </body>
 </html>

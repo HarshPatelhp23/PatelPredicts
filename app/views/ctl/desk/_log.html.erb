@@ -1,0 +1,4 @@
+<div class="panel"><h2>Admin actions</h2>
+  <% Ctl::Audit.for(current_pool, admin: true).each do |a| %><div class="line"><div class="avatar"><%= a['by'].to_s.first %></div><div><b><%= a['text'] %></b><p><%= a['by'] %>, <%= ctl_time Time.iso8601(a['at']) %></p></div></div><% end %>
+  <% if Ctl::Audit.for(current_pool, admin: true).empty? %><p>Nothing yet.</p><% end %>
+</div>

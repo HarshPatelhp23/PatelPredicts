@@ -1,48 +1,193 @@
+<% matches_of = ->(p) { @by_team.fetch(Ctl::Fixture.code_for(p.team_name), []) } %>
 <header class="head"><div><%= ctl_logo 'pp_mark', 'mark only-small', '' %><div><h1>My XI</h1><p>Week of <%= ctl_week @week %></p></div></div>
-  <span class="tag <%= @open ? 'green' : 'orange' %>"><%= @open ? (@sent ? 'Saved, you can still change it' : 'Window open: submit by Sunday night') : 'Locked: window opens Saturday' %></span></header>
-<div class="stack">
-  <div class="panel sticky">
-    <div class="num"><span id="n">0</span>/11</div>
-    <div class="rules">
-      <% [['batsman', 2, 'min'], ['wicket_keeper', 1, 'min'], ['all_rounder', 1, 'min'], ['bowler', 3, 'min'], ['overseas', 4, 'max']].each do |key, limit, kind| %>
-        <div class="rule" data-rule="<%= key %>" data-limit="<%= limit %>" data-kind="<%= kind %>"><%= ctl_icon key %><b>0</b><%= CtlHelper::ICONS[key][0] %>, <%= kind %> <%= limit %></div>
+  <span class="tag <%= @open ? 'green' : 'orange' %>"><%= @open ? (@sent ? 'Saved, you can still change it' : 'Window open: submit by Sunday night') : 'Locked till Saturday' %></span></header>
+
+<div class="tb">
+  <% unless @open %><p class="tb-note">Send your XI on Saturday or Sunday. It plays from the following Monday to Sunday and cannot be changed during that week. If you send nothing, your last XI carries on.</p><% end %>
+  <% if @squad.empty? %><p class="panel">Your squad is empty. Players you buy at the auction appear here.</p><% end %>
+
+  <% if @fixtures.any? %>
+    <section class="tb-games" aria-label="Matches this XI plays in">
+      <% @fixtures.each_with_index do |m, i| %>
+        <article class="tb-game" data-teams="<%= m.home %>,<%= m.away %>">
+          <small><%= i.zero? ? 'First match, ' : '' %><%= m.local.strftime('%a %-d %b, %-l:%M %p') %></small>
+          <div><%= ctl_crest m.home %><b><%= m.home %> v <%= m.away %></b><%= ctl_crest m.away %></div>
+          <p><%= m.venue %><%= ", #{m.city}" if m.city.present? %></p>
+          <strong><span data-count>0</span> of your XI</strong>
+        </article>
+      <% end %>
+    </section>
+    <% if Ctl::Fixture.test_date %><p class="wk-test">Test mode: matches are shown as if today were <%= Ctl::Fixture.today.strftime('%-d %b %Y') %>.</p><% end %>
+  <% end %>
+
+  <%= form_tag ctl_team_path, class: 'tb-form' do %>
+    <section class="tb-ground" aria-label="Your playing XI">
+      <div class="tb-strip" aria-hidden="true"></div>
+      <% [['wicket_keeper', 'Wicket keeper'], ['batsman', 'Batters'], ['all_rounder', 'All-rounders'], ['bowler', 'Bowlers']].each do |role, label| %>
+        <div class="tb-row" data-row="<%= role %>"><span><%= label %></span><div></div></div>
+      <% end %>
+    </section>
+
+    <div class="tb-bar">
+      <div class="tb-ring" id="ring"><b id="n">0</b><small>of 11</small></div>
+      <div class="tb-facts">
+        <p id="say" aria-live="polite">Tap a player to add them</p>
+        <span><b id="os">0</b>/4 overseas</span><span><b id="apps">0</b> match appearances</span>
+      </div>
+      <% if @open %>
+        <div class="tb-actions">
+          <button type="button" class="quiet" id="auto">Pick for me</button>
+          <button type="button" class="quiet" id="clear">Clear</button>
+          <button id="go" disabled>Lock in XI</button>
+        </div>
       <% end %>
     </div>
-  </div>
-  <% unless @open %><p>Send your XI on Saturday or Sunday. It plays from Monday to Sunday, and carries on until you change it.</p><% end %>
-  <% if @squad.empty? %><p>Your squad is empty. Players you buy at the auction appear here.</p><% end %>
-  <%= form_tag ctl_team_path, class: 'stack' do %>
-    <% @squad.group_by(&:role).each do |role, players| %>
-      <h2 class="group"><%= ctl_icon role %><%= CtlHelper::ICONS.dig(role, 0) %></h2>
-      <div class="grid">
-        <% players.each do |p| %>
-          <label class="pick"><%= check_box_tag 'player_ids[]', p.id, @xi.include?(p.id), id: nil, disabled: !@open, data: { role: p.role, os: p.foreigner } %>
-            <%= ctl_face(p.name) %>
-            <span style="flex:1;min-width:0"><b><%= p.name %></b><small><%= p.team_name %></small></span>
-            <%= ctl_icon p.role %><%= ctl_icon 'overseas' if p.foreigner %></label>
+
+    <section class="tb-squad">
+      <h2>Your squad</h2>
+      <div class="tb-filters" role="group" aria-label="Show">
+        <% [['all', 'All'], ['wicket_keeper', 'Keepers'], ['batsman', 'Batters'], ['all_rounder', 'All-rounders'], ['bowler', 'Bowlers'], ['plays', 'Playing this week']].each do |key, label| %>
+          <button type="button" data-filter="<%= key %>" class="<%= 'on' if key == 'all' %>"><%= label %></button>
         <% end %>
       </div>
-    <% end %>
-    <% if @open %><button id="go">Save XI for this week</button><% end %>
+      <div class="tb-list">
+        <% @squad.sort_by { [Ctl::ROLE_ORDER.index(_1.role) || 9, -matches_of.(_1).size, _1.name] }.each do |p| %>
+          <% code = Ctl::Fixture.code_for(p.team_name); games = matches_of.(p) %>
+          <label class="tb-card"><%= check_box_tag 'player_ids[]', p.id, @xi.include?(p.id), id: nil, disabled: !@open,
+                data: { role: p.role, os: p.foreigner, team: code, name: p.name, games: games.size, initials: p.name.split.map { _1[0] }.first(2).join } %>
+            <%= ctl_face(p.name) %>
+            <span class="tb-who"><b><%= p.name %></b><small><%= ctl_icon p.role %><%= p.team_name %><%= ctl_icon 'overseas' if p.foreigner %></small></span>
+            <span class="tb-count <%= 'zero' if games.empty? %>"><b><%= games.size %></b><%= 'match'.pluralize(games.size) %></span>
+            <span class="tb-fx">
+              <% games.each do |m| %><em>v <b><%= m.against(code) %></b> <%= m.local.strftime('%a') %>, <%= m.venue %></em><% end %>
+              <% if games.empty? %><em><%= @fixtures.any? ? 'No match this week' : 'Schedule not added yet' %></em><% end %>
+            </span>
+            <i aria-hidden="true"></i></label>
+        <% end %>
+      </div>
+    </section>
   <% end %>
 </div>
+<%= render 'ctl/team/board' %>
+
 <script>
 (() => {
+  const open = <%= @open ? 'true' : 'false' %>;
   const boxes = [...document.querySelectorAll('[name="player_ids[]"]')];
-  const check = () => {
-    const on = boxes.filter(b => b.checked);
-    const ok = [...document.querySelectorAll('[data-rule]')].map(el => {
-      const { rule, limit, kind } = el.dataset;
-      const n = on.filter(b => rule === 'overseas' ? b.dataset.os === 'true' : b.dataset.role === rule).length;
-      const good = kind === 'max' ? n <= limit : n >= limit;
-      el.querySelector('b').textContent = n;
-      el.classList.toggle('ok', good); el.classList.toggle('bad', !good && kind === 'max');
-      return good;
-    }).every(Boolean);
-    document.querySelector('#n').textContent = on.length;
-    document.querySelector('#go')?.toggleAttribute('disabled', !(ok && on.length === 11));
+  const NEED = { wicket_keeper: 1, batsman: 2, all_rounder: 1, bowler: 3 };
+  const WORD = { wicket_keeper: 'keeper', batsman: 'batter', all_rounder: 'all-rounder', bowler: 'bowler' };
+  const $ = s => document.querySelector(s);
+  const on = () => boxes.filter(b => b.checked);
+  const count = (list, role) => list.filter(b => b.dataset.role === role).length;
+  const overseas = list => list.filter(b => b.dataset.os === 'true').length;
+  // places still needed to meet the role minimums
+  const owed = list => Object.entries(NEED).reduce((sum, [r, n]) => sum + Math.max(0, n - count(list, r)), 0);
+  let warned;
+  const many = (n, role) => `${n} ${WORD[role]}${n > 1 ? 's' : ''}`;
+
+  const say = (text, bad) => {
+    $('#say').textContent = text;
+    $('#say').classList.toggle('bad', !!bad);
   };
-  boxes.forEach(b => b.onchange = () => { navigator.vibrate?.(20); check(); });
-  check();
+  const why = box => {
+    const next = on().filter(b => b !== box).concat(box);
+    if (next.length > 11) return 'Your XI is full. Take someone out first.';
+    if (overseas(next) > 4) return 'Only 4 overseas players can play.';
+    if (11 - next.length < owed(next)) {
+      const short = Object.entries(NEED).filter(([r, n]) => count(next, r) < n).map(([r, n]) => `${n - count(next, r)} more ${WORD[r]}${n - count(next, r) > 1 ? 's' : ''}`);
+      return `Keep room: you still need ${short.join(' and ')}.`;
+    }
+  };
+
+  const token = box => {
+    const t = document.createElement('button');
+    t.type = 'button';
+    t.className = `tb-man fc-${(box.dataset.team || 'xx').toLowerCase()}${box.dataset.games === '0' ? ' idle' : ''}`;
+    t.disabled = !open;
+    t.setAttribute('aria-label', `Take ${box.dataset.name} out`);
+    const img = box.parentElement.querySelector('.avatar img');
+    const face = document.createElement('span');
+    face.className = 'tb-face';
+    img ? face.append(img.cloneNode()) : face.textContent = box.dataset.initials;
+    const name = document.createElement('b');
+    name.textContent = box.dataset.name.split(' ').slice(-1)[0];
+    const games = document.createElement('small');
+    games.textContent = box.dataset.games === '0' ? 'No match' : `${box.dataset.games} ${box.dataset.games === '1' ? 'match' : 'matches'}`;
+    t.append(face, name, games);
+    t.onclick = () => { box.checked = false; draw(); };
+    return t;
+  };
+
+  const show = key => {
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('on', b.dataset.filter === key));
+    boxes.forEach(b => b.parentElement.hidden = !(key === 'all' || (key === 'plays' ? b.dataset.games !== '0' : b.dataset.role === key)));
+  };
+
+  const slot = role => {
+    const s = document.createElement('button');
+    s.type = 'button';
+    s.className = 'tb-slot';
+    s.disabled = !open;
+    s.textContent = '+';
+    s.setAttribute('aria-label', `Add a ${WORD[role]}`);
+    s.onclick = () => { show(role); $('.tb-squad').scrollIntoView({ behavior: 'smooth' }); };
+    return s;
+  };
+
+  const drawn = new Set();
+  const draw = () => {
+    const list = on();
+    document.querySelectorAll('[data-row]').forEach(row => {
+      const role = row.dataset.row;
+      const mine = list.filter(b => b.dataset.role === role);
+      const men = mine.map(b => { const t = token(b); if (!drawn.has(b.value)) t.classList.add('new'); return t; });
+      // empty places for the minimum, plus one more while the side has free places
+      let empty = Math.max(0, NEED[role] - mine.length);
+      if (!empty && 11 - list.length > owed(list)) empty = 1;
+      row.lastElementChild.replaceChildren(...men, ...Array.from({ length: empty }, () => slot(role)));
+    });
+    drawn.clear(); list.forEach(b => drawn.add(b.value));
+
+    const full = list.length === 11 && !owed(list) && overseas(list) <= 4;
+    $('#n').textContent = list.length;
+    $('#ring').style.setProperty('--p', Math.min(list.length, 11) / 11);
+    $('#ring').classList.toggle('full', full);
+    $('#os').textContent = overseas(list);
+    $('#apps').textContent = list.reduce((sum, b) => sum + +b.dataset.games, 0);
+    document.querySelectorAll('.tb-game').forEach(g => {
+      const n = list.filter(b => g.dataset.teams.split(',').includes(b.dataset.team)).length;
+      g.querySelector('[data-count]').textContent = n;
+      g.classList.toggle('has', n > 0);
+    });
+    $('#go')?.toggleAttribute('disabled', !full);
+    const idle = list.filter(b => b.dataset.games === '0' && document.querySelector('.tb-game')).length;
+    clearTimeout(warned);
+    say(!open ? 'Your XI is locked for this week' :
+        full ? (idle ? `XI ready, but ${idle} of them have no match this week` : 'XI ready. Lock it in!') :
+        owed(list) ? `Still need ${Object.entries(NEED).filter(([r, n]) => count(list, r) < n).map(([r, n]) => many(n - count(list, r), r)).join(', ')}` :
+        `${11 - list.length} more to go`);
+  };
+
+  boxes.forEach(box => box.onchange = () => {
+    if (box.checked) {
+      box.checked = false;
+      const no = why(box);
+      if (no) { say(no, true); navigator.vibrate?.([30, 40, 30]); clearTimeout(warned); warned = setTimeout(draw, 2600); return; }
+      box.checked = true;
+    }
+    navigator.vibrate?.(20);
+    draw();
+  });
+  document.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => show(b.dataset.filter));
+  $('#clear')?.addEventListener('click', () => { boxes.forEach(b => b.checked = false); draw(); });
+  // keeps your picks and fills the rest, favouring players with the most matches
+  $('#auto')?.addEventListener('click', () => {
+    const best = boxes.slice().sort((a, b) => b.dataset.games - a.dataset.games);
+    const add = b => { if (!b.checked && on().length < 11 && !why(b)) b.checked = true; };
+    Object.entries(NEED).forEach(([role, n]) => best.filter(b => b.dataset.role === role).forEach(b => { if (count(on(), role) < n) add(b); }));
+    best.forEach(add);
+    draw();
+  });
+  draw();
 })();
 </script>

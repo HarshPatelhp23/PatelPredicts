@@ -12,7 +12,14 @@ class AuctionPlayer < ApplicationRecord
   delegate :user, to: :auction_room, allow_nil: true
   scope :unsold, -> { where(sold: false) }
   scope :sold, -> { where(sold: true) }
+  # the captains picked in /admin. They lead a side, so they are not part of the auction.
+  MAX_CAPTAINS = 5
+  scope :captains, -> { where(captain: true) }
+  scope :auctionable, -> { where(captain: false) }
+  after_commit -> { Spl::Team.sync_captain!(self) }, on: %i[create update], if: -> { saved_change_to_captain? }
+  validate :room_for_captain, if: -> { captain? && will_save_change_to_captain? }
   after_create :generate_note
+  after_commit { Spl::AuctionFloor.ping }   # new or edited players appear on open auction tables
   after_update :update_associated_users_points, if: :saved_change_to_points?
 
   enum category: {
@@ -60,7 +67,7 @@ class AuctionPlayer < ApplicationRecord
   end
 
   def total_skill
-    batting + bowling
+    batting.to_i + bowling.to_i
   end
 
   def generate_note
@@ -103,6 +110,12 @@ class AuctionPlayer < ApplicationRecord
   end
 
   private
+
+  def room_for_captain
+    return if AuctionPlayer.captains.where.not(id: id).count < MAX_CAPTAINS
+
+    errors.add(:captain, "can't be set: #{MAX_CAPTAINS} captains are already chosen. Remove one first.")
+  end
 
   def update_associated_users_points
     # Find all fantasy teams that have this player in playing11, as captain, or vice captain

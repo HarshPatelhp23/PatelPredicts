@@ -1397,14 +1397,8 @@ document.addEventListener('DOMContentLoaded', function() {
     return true;
   }
   
-  function showAudioStatus(message, duration = 2000) {
-    audioStatusText.textContent = message;
-    audioStatus.style.display = 'flex';
-    audioStatus.style.alignItems = 'center';
-    audioStatus.style.gap = '10px';
-    setTimeout(() => {
-      audioStatus.style.display = 'none';
-    }, duration);
+  function showAudioStatus(message) {
+    cricToast(message, message.includes('not available') ? 'error' : 'info');
   }
   
   function playTickSound() {
@@ -2139,21 +2133,7 @@ document.addEventListener('DOMContentLoaded', function() {
   
   // ===== SUCCESS TOAST =====
   function showSuccessToast(message) {
-    const toast = document.getElementById('successToast');
-    const toastMessage = document.getElementById('toastMessage');
-    
-    toastMessage.textContent = message;
-    toast.style.display = 'flex';
-    toast.style.alignItems = 'center';
-    toast.style.gap = '12px';
-    
-    setTimeout(() => {
-      toast.style.animation = 'toast-slide-out 0.3s ease';
-      setTimeout(() => {
-        toast.style.display = 'none';
-        toast.style.animation = 'toast-slide-in 0.3s ease';
-      }, 300);
-    }, 3000);
+    cricToast(message, 'success');
   }
 });
 </script>

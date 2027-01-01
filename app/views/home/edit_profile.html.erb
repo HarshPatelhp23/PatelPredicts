@@ -638,17 +638,7 @@
     <!-- Main Profile Form -->
     <div class="container">
         <!-- Display flash messages from Rails -->
-        <% if flash[:alert] %>
-            <div class="alert-cricket alert-warning" role="alert">
-                <i class="fas fa-exclamation-triangle me-2"></i> <%= flash[:alert] %>
-            </div>
-        <% end %>
         
-        <% if flash[:notice] %>
-            <div class="alert-cricket alert-success" role="alert">
-                <i class="fas fa-check-circle me-2"></i> <%= flash[:notice] %>
-            </div>
-        <% end %>
         
         <!-- Payment Limit Warning -->
         <div id="paymentWarning" class="payment-warning" style="display: none;">
@@ -909,11 +899,7 @@
             const remaining = maxUpdates - updateCount;
             
             if (remaining <= 3 && remaining > 0) {
-                const warning = document.createElement('div');
-                warning.className = 'alert-cricket alert-warning mt-3';
-                warning.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i> 
-                    You have ${remaining} profile update${remaining === 1 ? '' : 's'} remaining.`;
-                document.querySelector('.profile-pic-container').appendChild(warning);
+                cricToast(`You have ${remaining} profile update${remaining === 1 ? '' : 's'} remaining.`, 'warning');
             }
         });
         

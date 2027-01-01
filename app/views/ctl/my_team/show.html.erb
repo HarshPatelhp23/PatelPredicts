@@ -1,0 +1,50 @@
+<header class="head"><div><%= ctl_logo 'pp_mark', 'mark only-small', '' %><h1>My team</h1></div></header>
+<div class="stack" style="max-width:640px">
+  <% if params[:welcome] && current_ctl_user.partner? %>
+    <div class="panel welcome"><h2>You’re in, <%= current_ctl_user.name %></h2><p>You now share <%= @team.team_name %> with <%= @team.name %>. Next time, sign in with your own email and password.</p></div>
+  <% end %>
+  <% unless @team.admin? %>
+    <div class="panel">
+      <h2><%= @team.team_name %></h2><p>Everyone here sees the same squad, XI and points.</p>
+      <% @team.members.each do |m| %>
+        <div class="line member"><div class="avatar"><%= m.name.first %></div><div><b><%= m.name %></b><p><%= m.email %></p>
+            <span class="tag"><%= m.owner? ? 'Owner' : 'Partner' %></span> <span class="tag <%= 'green' if m.push_subscriptions.any? %>"><%= m.push_subscriptions.any? ? 'Alerts on' : 'Alerts off' %></span></div>
+          <% if current_ctl_user.owner? && m.partner? %>
+            <%= button_to 'Remove', ctl_my_team_partner_path(m), method: :delete, class: 'quiet small', form: { data: { sure: "Remove #{m.name} from your team?" } } %>
+          <% end %></div>
+      <% end %>
+    </div>
+    <div class="panel">
+      <h2>Victory tune</h2><p>Plays on the big screen every time you win a player.</p>
+      <%= form_with url: ctl_my_team_tune_path, class: 'fields', style: 'margin-top:10px' do %>
+        <%= select_tag :tune, options_for_select(Ctl::Tune::NAMES.each_with_index.map { [_1, _2] }, Ctl::Tune.of(@team.id)), 'aria-label': 'Victory tune' %>
+        <div class="pair"><button type="button" class="quiet" id="tune-play">Listen</button><button type="submit">Save tune</button></div>
+      <% end %>
+    </div>
+    <%= render 'ctl/shared/tunes' %>
+    <script>
+    (() => { let ctx; document.getElementById('tune-play').onclick = () => { ctx ||= new AudioContext(); ctx.resume(); ctlTune(ctx, +document.getElementById('tune').value); }; })();
+    </script>
+    <div class="panel fields">
+      <h2>Invite a partner</h2>
+      <p>Send this link. They tap it, add their name, email and a password, and they’re in your team. No code to type.</p>
+      <%= render 'ctl/shared/invite', team: @team %>
+      <details><summary>Link not opening?</summary><p>They can open the sign-up page, choose “Join my partner” and type this code.</p><p class="code"><%= @team.invite_code %></p></details>
+      <% if current_ctl_user.owner? %>
+        <%= button_to 'Cancel this link and make a new one', ctl_my_team_link_path, class: 'quiet small', form: { data: { sure: 'The old link and code will stop working. Continue?' } } %>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="panel fields">
+    <h2>Notifications on this phone</h2>
+    <p>Players bought, XI submitted and points after every match.</p>
+    <p id="push-state" role="status">Checking…</p>
+    <button type="button" data-push-on>Turn on notifications</button>
+    <button type="button" class="quiet" data-push-test>Send me a test</button>
+    <p><small>iPhone: first tap Share, then “Add to Home Screen”, and open the app from that icon.</small></p>
+  </div>
+</div>
+<%= render 'ctl/shared/invite_js' %>
+<script>
+document.querySelectorAll('form[data-sure]').forEach(f => f.addEventListener('submit', e => { if (!confirm(f.dataset.sure)) e.preventDefault(); }));
+</script>

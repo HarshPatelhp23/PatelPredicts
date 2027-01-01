@@ -1,62 +1,46 @@
-<header class="head">
-  <div><%= ctl_logo 'pp_mark', 'mark only-small', '' %><h1>Points table</h1></div>
-  <% if current_ctl_user.admin? %>
-    <%= form_tag ctl_points_path, method: :patch, style: 'display:flex;gap:8px;flex-wrap:wrap' do %>
-      <%= text_field_tag :match_id, nil, placeholder: 'Match ID (blank = new)', style: 'width:210px' %><button class="small" style="min-height:48px">Update points</button>
-    <% end %>
-  <% end %>
-</header>
+<% leader = @table.first&.dig(:total).to_f
+   medals = { 1 => 'gold', 2 => 'silver', 3 => 'bronze' } %>
+<div class="lt">
+  <header class="lt-head">
+    <h1>Points table</h1>
+    <p><% if @latest %>After <%= pluralize(@matches.size, 'match') %>, latest <%= @latest.title %><% else %>No match scored yet<% end %></p>
+  </header>
 
-<div class="stack">
-  <div class="panel scroll">
-    <table class="standings">
-      <tr><th>#</th><th>Owner</th><th>Franchise</th><th>Players</th><th>Total</th></tr>
-      <% @table.each_with_index do |row, i| %>
-        <tr class="<%= 'mine' if row[:owner].id == current_ctl_user.id %> <%= 'shown' if row[:owner].id == @owner&.id %>">
-          <td><%= i + 1 %></td>
-          <td><%= link_to ctl_points_path(owner: row[:owner].id), class: 'who' do %>
-            <span class="avatar"><% if row[:owner].photo.attached? %><%= image_tag url_for(row[:owner].photo), alt: '' %><% else %><%= row[:owner].name.first %><% end %></span>
-            <span><%= row[:owner].team_name %><br><small><%= Ctl::FRANCHISES[row[:owner].franchise] || 'No franchise yet' %></small><small class="split">Franchise <%= row[:franchise] %>, players <%= row[:players] %></small></span><% end %></td>
-          <td><%= row[:franchise] %></td><td><%= row[:players] %></td><td class="num" style="font-size:22px"><%= row[:total] %></td>
+  <table class="lt-table">
+    <thead><tr><th scope="col" class="c-rank">Rank</th><th scope="col" class="c-team">Team</th><th scope="col" class="c-wide">Last match</th><th scope="col" class="c-wide">Bench</th><th scope="col" class="c-wide">Behind</th><th scope="col" class="c-total">Points</th></tr></thead>
+    <tbody>
+      <% @table.each_with_index do |row, i| o = row[:owner]; gap = leader - row[:total].to_f %>
+        <% if leader.positive? && i.positive? && row[:rank] > Ctl::Race::WINNERS && @table[i - 1][:rank] <= Ctl::Race::WINNERS %>
+          <tr class="lt-cut"><td colspan="6">Winning zone ends here</td></tr>
+        <% end %>
+        <tr class="<%= medals[row[:rank]] if leader.positive? %> <%= 'mine' if o.id == current_team.id %>" style="--i:<%= i %>;--share:<%= leader.positive? ? (row[:total].to_f.clamp(0, leader) * 100 / leader).round(1) : 0 %>%">
+          <td class="c-rank"><b><%= row[:rank] %></b>
+            <% if row[:moved].positive? %><span class="up" title="Up <%= row[:moved] %>">▲<%= row[:moved] %></span><% elsif row[:moved].negative? %><span class="down" title="Down <%= -row[:moved] %>">▼<%= -row[:moved] %></span><% else %><span class="same" title="No change">–</span><% end %></td>
+          <th scope="row" class="c-team">
+            <%= link_to ctl_matches_path(owner: o.id), class: 'lt-team fc-' + (o.franchise || 'none').downcase do %>
+              <span class="lt-face"><% if o.photo.attached? %><%= image_tag url_for(o.photo), alt: '' %><% else %><%= o.name.first %><% end %></span>
+              <span><b><%= o.team_name %></b><small><%= Ctl::FRANCHISES[o.franchise] || 'No franchise yet' %></small>
+                <small class="lt-sub">Last <%= ctl_pts row[:last] %>, bench <%= ctl_pts row[:bench] %></small></span>
+            <% end %></th>
+          <td class="c-wide"><%= row[:last].positive? ? "+#{ctl_pts row[:last]}" : ctl_pts(row[:last]) %></td>
+          <td class="c-wide"><%= ctl_pts row[:bench] %></td>
+          <td class="c-wide"><%= gap.zero? ? '–' : ctl_pts(gap) %></td>
+          <td class="c-total"><b data-count="<%= row[:total].to_f %>"><%= ctl_pts row[:total] %></b><small><%= gap.zero? ? (leader.positive? ? 'leader' : '') : "−#{ctl_pts gap}" %></small></td>
         </tr>
       <% end %>
-    </table>
-  </div>
-
-  <% if @owner %>
-    <h2><%= @owner.team_name %>: season by player</h2>
-    <div class="panel scroll">
-      <table class="season">
-        <tr><th>#</th><th>Player</th><th>Matches</th><th>Runs</th><th>Wickets</th><th>Catches</th><th>Points</th></tr>
-        <% @season.each_with_index do |s, i| %>
-          <tr><td><%= i + 1 %></td><td><span class="who"><%= ctl_face(s[:player].name) %><%= s[:player].name %></span></td>
-            <td><%= s[:matches] %></td><td><%= s[:runs] %></td><td><%= s[:wickets] %></td><td><%= s[:catches] %></td><td><b><%= s[:points] %></b></td></tr>
-        <% end %>
-      </table>
-      <% if @season.empty? %><p style="padding-top:12px">No player scores yet. They appear after a finished match is scored.</p><% end %>
-    </div>
-
-    <h2>Match by match</h2>
-    <% @matches.each_with_index do |(match, rows), i| %>
-      <details class="panel match" <%= 'open' if i.zero? %>>
-        <summary>
-          <div><h3><%= match&.title || rows.first.title %></h3><p><%= match&.played_at&.strftime('%-d %b') %> <%= match&.result %> (match <%= rows.first.match_id %>)</p></div>
-          <div class="num"><%= rows.select(&:counted).sum(&:points) %></div>
-        </summary>
-        <% rows.each do |r| %>
-          <div class="perf <%= 'bench' unless r.counted %>">
-            <% if r.player %><%= ctl_face(r.player.name) %><% else %><%= content_tag(:div, @owner.franchise, class: 'avatar') %><% end %>
-            <div><b><%= r.player&.name || 'Franchise result' %></b><% unless r.counted %><br><small>Not in your XI, not counted</small><% end %></div>
-            <div class="num"><%= r.points %></div>
-            <div class="detail">
-              <% ctl_scoreline(r.stats).each do |line| %><p><%= line %></p><% end %>
-              <div class="chips"><% r.breakdown.each do |label, pts| %><span class="<%= 'neg' if pts.negative? %>"><%= label %><b><%= format('%+d', pts) %></b></span><% end %></div>
-            </div>
-          </div>
-        <% end %>
-      </details>
-    <% end %>
-    <% if @matches.empty? %><p>No matches scored yet.</p><% end %>
-  <% end %>
-  <p>Check your scores and report any error to the organisers before the IPL final ends.</p>
+    </tbody>
+  </table>
 </div>
+<script>
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const end = +el.dataset.count, text = el.textContent, start = performance.now();
+    (function step(t) {
+      const p = Math.min(1, (t - start) / 900);
+      el.textContent = p < 1 ? Math.round(end * (1 - Math.pow(1 - p, 3))) : text;
+      if (p < 1) requestAnimationFrame(step);
+    })(start);
+  });
+})();
+</script>

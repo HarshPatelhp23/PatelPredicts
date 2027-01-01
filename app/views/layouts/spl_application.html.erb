@@ -26,7 +26,12 @@
   <%= stylesheet_link_tag 'brand' %>
 </head>
 <body data-controller="toast">
+  <%= render 'layouts/cric_loader' %>
   <%= yield %>
   <div data-toast-target="container" class="toast-container"></div>
+  <%= render 'layouts/flash_messages' %>
+  <%= render 'layouts/cric_toasts' %>
+  <%= render 'spl/shared/sky' %>
+  <%= render 'spl/shared/dock' if spl_user_signed_in? %>
 </body>
 </html>

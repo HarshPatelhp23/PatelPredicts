@@ -1,21 +1,7 @@
+<%# Server messages. layouts/_cric_toasts turns each of these into a scoreboard toast. %>
 <% flash.each do |type, message| %>
-  <% if message.present? %>
-    <div class="alert alert-<%= type == 'notice' ? 'success' : 'danger' %> alert-dismissible fade show" role="alert">
-      <%= message %>
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
+  <% text = Array(message).grep(String).reject(&:blank?).join(', ') %>
+  <% if text.present? %>
+    <div class="cric-flash" data-type="<%= type %>" hidden><%= text %></div>
   <% end %>
 <% end %>
-
-<script>
-  // Auto-dismiss alerts after 5 seconds
-  document.addEventListener('DOMContentLoaded', function() {
-    setTimeout(function() {
-      const alerts = document.querySelectorAll('.alert');
-      alerts.forEach(function(alert) {
-        const bsAlert = new bootstrap.Alert(alert);
-        bsAlert.close();
-      });
-    }, 5000);
-  });
-</script>

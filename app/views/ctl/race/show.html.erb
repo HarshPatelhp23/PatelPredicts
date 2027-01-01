@@ -1,0 +1,26 @@
+<% zone = [Ctl::Race::WINNERS, @teams.size].min %>
+<div class="race">
+  <header class="lt-head">
+    <h1>Title race</h1>
+    <p><% if @teams.any? %>After <%= @played %> of <%= @total %> matches. The top <%= Ctl::Race::WINNERS %> finish in the winning zone.<% else %>The race starts when the first match is scored.<% end %></p>
+  </header>
+
+  <ol class="race-list">
+    <% @teams.each_with_index do |t, i| o = t[:owner]; path = t[:trail].each_with_index.map { |v, x| "#{(x * 100.0 / [t[:trail].size - 1, 1].max).round(1)},#{(28 - v * 0.26).round(1)}" }.join(' ') %>
+      <% if i == zone && zone < @teams.size %><li class="race-cut"><span>Winning zone ends here</span></li><% end %>
+      <li class="race-team <%= 'in' if i < zone %> <%= 'mine' if o.id == current_team.id %>">
+        <span class="lt-face fc-<%= (o.franchise || 'none').downcase %>"><% if o.photo.attached? %><%= image_tag url_for(o.photo), alt: '' %><% else %><%= o.name.first %><% end %></span>
+        <div class="race-name"><b><%= o.team_name %></b>
+          <small><%= ctl_pts t[:points] %> points. Finishes 1st: <%= t[:first].zero? && @played < @total ? 'under 1' : t[:first] %>%</small></div>
+        <div class="race-odds"><strong><%= t[:top] %><i>%</i></strong><small>top <%= Ctl::Race::WINNERS %></small></div>
+        <div class="race-bar" style="--v:<%= t[:top] %>%"><i></i></div>
+        <svg class="race-trail" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="<%= path %>"/></svg>
+        <span class="race-change <%= t[:change].positive? ? 'up' : t[:change].negative? ? 'down' : '' %>">
+          <% if t[:change].zero? %>No change<% else %><%= t[:change].positive? ? '▲' : '▼' %> <%= t[:change].abs %> after <%= @latest.title %><% end %></span>
+      </li>
+    <% end %>
+  </ol>
+  <% if @teams.any? %>
+    <p class="race-note">These are estimates, made by playing out the remaining matches thousands of times from each team’s scores so far. Early in the season they swing a lot.</p>
+  <% end %>
+</div>

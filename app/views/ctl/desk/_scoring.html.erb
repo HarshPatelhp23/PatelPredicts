@@ -1,0 +1,45 @@
+<% matches = Ctl::Match.order(played_at: :desc).to_a
+   match = matches.find { _1.match_id == params[:match] }
+   names = @owners.index_by(&:id) %>
+<div class="panel fields"><h2>Score matches</h2>
+  <%= form_tag ctl_desk_task_path('score', tab: @tab), class: 'fields' do %>
+    <%= text_field_tag :match_id, nil, placeholder: 'Match ID to fetch again (blank = all new matches)' %>
+    <button>Fetch from Cricbuzz and score</button>
+  <% end %>
+  <%= button_to 'Recalculate everything (no API calls)', ctl_desk_task_path('recalculate', tab: @tab), class: 'quiet', form: { onsubmit: "return confirm('Rebuild all match points from the saved scorecards? Rows edited by hand are replaced.')" } %>
+</div>
+<div class="panel"><h2>Scored matches (<%= matches.size %>)</h2>
+  <% matches.each do |m| %>
+    <div class="line"><div class="avatar"><%= m.played_at.strftime('%-d') %></div><div><b><%= m.title %></b><p><%= m.played_at.strftime('%-d %b') %>, ID <%= m.match_id %></p></div>
+      <%= link_to 'Edit points', ctl_desk_path(tab: @tab, match: m.match_id), class: 'tag orange' %>
+      <%= button_to 'Delete', ctl_desk_task_path('match_delete', tab: @tab, match_id: m.match_id), class: 'quiet small', form: { onsubmit: "return confirm('Delete this match and its points?')" } %></div>
+  <% end %>
+  <% if matches.empty? %><p>No matches scored yet.</p><% end %>
+</div>
+<% if match %>
+  <div class="panel"><h2>Points in <%= match.title %></h2>
+    <% Ctl::MatchPoint.where(match_id: match.match_id, ctl_user_id: names.keys).includes(:player).order(:ctl_user_id, points: :desc).group_by(&:ctl_user_id).each do |owner_id, rows| %>
+      <h3 style="margin-top:12px"><%= names[owner_id]&.team_name %></h3>
+      <% rows.each do |r| %>
+        <%= form_tag ctl_desk_task_path('point_update', tab: @tab, id: r.id), class: 'point' do %>
+          <span><%= r.player&.name || 'Franchise result' %></span>
+          <%= number_field_tag :points, ctl_pts(r.points), step: 0.01, id: nil, 'aria-label': 'Points' %>
+          <label class="check"><%= check_box_tag :counted, '1', r.counted, id: nil %> Counts</label>
+          <button class="small">Save</button>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+<div class="panel"><h2>Bonus or penalty</h2>
+  <%= form_tag ctl_desk_task_path('adjust', tab: @tab), class: 'fields' do %>
+    <%= select_tag :team_id, options_for_select(@owners.map { [_1.team_name, _1.id] }), 'aria-label': 'Team' %>
+    <%= number_field_tag :points, nil, step: 0.01, required: true, placeholder: 'Points (use minus for a penalty)' %>
+    <%= text_field_tag :reason, nil, required: true, maxlength: 120, placeholder: 'Reason, shown to owners' %>
+    <button>Add adjustment</button>
+  <% end %>
+  <% Ctl::MatchPoint.where(ctl_user_id: names.keys).where('match_id LIKE ?', 'ADJ-%').order(created_at: :desc).each do |r| %>
+    <div class="line"><div class="avatar">±</div><div><b><%= names[r.ctl_user_id]&.team_name %>: <%= ctl_pts r.points %></b><p><%= r.title %></p></div>
+      <%= button_to 'Remove', ctl_desk_task_path('adjust_delete', tab: @tab, id: r.id), class: 'quiet small' %></div>
+  <% end %>
+</div>

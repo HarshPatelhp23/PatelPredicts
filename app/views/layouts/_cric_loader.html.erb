@@ -1,0 +1,81 @@
+<%# Cricket page loader. It stays while a page is on its way and goes the moment the page is ready,
+    so a quick page shows next to nothing and a slow one keeps it on screen. %>
+<div id="ppl" class="ppl" role="status">
+  <div class="ppl-over"><i></i></div>
+  <div class="ppl-box">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="54" class="ppl-track"/>
+      <circle cx="60" cy="60" r="54" class="ppl-ring"/>
+      <g class="ppl-ball">
+        <circle cx="60" cy="60" r="28" fill="#c4141c"/>
+        <path d="M52 34c10 14 10 38 0 52M68 34c-10 14-10 38 0 52" class="ppl-seam"/>
+        <circle cx="50" cy="48" r="7" fill="#fff" opacity=".18"/>
+      </g>
+    </svg>
+    <span>Taking guard</span>
+  </div>
+</div>
+<style>
+.ppl{position:fixed;inset:0;z-index:2147483000;display:none;place-items:center;background:#0a1530ee;backdrop-filter:blur(3px)}
+.ppl.on{display:grid;animation:ppl-in .18s .14s both}
+.ppl.on.now{animation:none}
+.ppl-box{display:grid;justify-items:center;gap:12px}
+.ppl svg{width:110px;height:110px}
+.ppl-track{fill:none;stroke:#ffffff1f;stroke-width:5}
+.ppl-ring{fill:none;stroke:#ffa200;stroke-width:5;stroke-linecap:round;stroke-dasharray:90 250;transform-origin:center;animation:ppl-spin 1s linear infinite}
+.ppl-ball{transform-origin:60px 60px;animation:ppl-spin .7s linear infinite reverse}
+.ppl-seam{fill:none;stroke:#fff;stroke-width:2.4;stroke-dasharray:3 3}
+.ppl span{color:#fff;font:800 13px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.ppl-over{position:absolute;top:0;left:0;right:0;height:4px;background:#ffffff14}
+.ppl-over i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#1ed633,#ffa200,#ff6a00);animation:ppl-creep 12s cubic-bezier(.1,.8,.2,1) both}
+@keyframes ppl-in{from{opacity:0;visibility:hidden}}
+@keyframes ppl-spin{to{transform:rotate(360deg)}}
+@keyframes ppl-creep{from{transform:scaleX(.04)}to{transform:scaleX(.95)}}
+@media(prefers-reduced-motion:reduce){.ppl-ball,.ppl-over i{animation:none}.ppl-ring{animation-duration:2.4s}}
+</style>
+<script>
+(() => {
+  const KEY = 'pp-loading', el = () => document.getElementById('ppl');
+  const flag = on => { try { on ? sessionStorage.setItem(KEY, '1') : sessionStorage.removeItem(KEY); } catch (e) {} };
+  const carried = () => { try { return !!sessionStorage.getItem(KEY); } catch (e) { return false; } };
+  if (window.ppLoader) return window.ppLoader.hide(); // Turbo swapped the page body in
+  let cap, skip = false;
+  const show = (now, limit = 45000) => {
+    const box = el();
+    if (!box) return;
+    clearTimeout(cap);
+    if (!box.classList.contains('on')) { box.classList.toggle('now', !!now); box.classList.add('on'); }
+    cap = setTimeout(hide, limit); // never trap anyone if a request dies
+  };
+  const hide = () => { clearTimeout(cap); el()?.classList.remove('on', 'now'); };
+  const leave = () => { flag(true); show(); };
+  window.ppLoader = { show: leave, hide };
+
+  // this page is still arriving. If we came from a loader, carry it on without a blink.
+  if (document.readyState !== 'complete') { show(carried(), 12000); addEventListener('load', hide, { once: true }); }
+  flag(false);
+
+  const ignore = () => { skip = true; setTimeout(() => skip = false, 1500); };
+  // registered on window so that a cancelled confirm or an in-page handler has already had its say
+  addEventListener('click', e => {
+    const a = e.target.closest?.('a[href]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (a.origin !== location.origin || !/^https?:$/.test(a.protocol) || (a.target && a.target !== '_self') || a.hasAttribute('download') || /\.(pdf|csv|xlsx?|zip|png|jpe?g)$/i.test(a.pathname)) return ignore();
+    if (a.getAttribute('href').startsWith('#') || (a.hash && a.pathname === location.pathname && a.search === location.search)) return;
+    if (a.dataset.method || a.dataset.turboMethod || a.dataset.turboConfirm || a.dataset.remote || a.dataset.bsToggle) return;
+    leave();
+  });
+  addEventListener('submit', e => {
+    const f = e.target;
+    if (e.defaultPrevented || f.target === '_blank' || f.getAttribute('method') === 'dialog' || f.dataset.remote) return;
+    leave();
+  });
+  addEventListener('beforeunload', () => { if (!skip) leave(); }); // redirects made by scripts
+  addEventListener('pageshow', e => { if (e.persisted) { hide(); flag(false); } }); // back button
+  addEventListener('keydown', e => e.key === 'Escape' && hide());
+  // International pages use Turbo
+  document.addEventListener('turbo:visit', leave);
+  document.addEventListener('turbo:submit-start', leave);
+  ['turbo:load', 'turbo:submit-end', 'turbo:frame-load'].forEach(n => document.addEventListener(n, () => { hide(); flag(false); }));
+})();
+</script>

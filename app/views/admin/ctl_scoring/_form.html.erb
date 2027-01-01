@@ -1,0 +1,23 @@
+<% rules = Ctl::Rules.current %>
+<p style="max-width:720px;margin-bottom:16px">Change any value, decimals allowed (for example 0.5 or 2 points a run). Put 0 to switch a rule off.
+  Owners see the current rules and your changes on their Points page.</p>
+<%= form_tag local_assigns[:url] || admin_ctl_scoring_save_path, method: :post do %>
+  <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+    <% Ctl::Rules::GROUPS.each do |group, list| %>
+      <fieldset style="border:1px solid #ccd;border-radius:6px;padding:14px;min-width:280px">
+        <legend style="font-weight:bold;padding:0 6px"><%= group %></legend>
+        <% list.each do |key, label, default| %>
+          <label style="display:flex;justify-content:space-between;align-items:center;gap:14px;margin:8px 0">
+            <span><%= label %><br><small style="color:#777">rulebook: <%= default %></small></span>
+            <%= number_field_tag "rules[#{key}]", rules[key], step: 0.01, min: -Ctl::Rules::LIMIT, max: Ctl::Rules::LIMIT, required: true, style: 'width:90px', id: "rule_#{key}" %>
+          </label>
+        <% end %>
+      </fieldset>
+    <% end %>
+  </div>
+  <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+    <%= submit_tag 'Save for matches scored from now' %>
+    <%= submit_tag 'Save and recalculate all past matches', name: 'recalculate', data: { confirm: 'This rebuilds the points of every past match with these rules. Points you edited by hand will be replaced. Continue?' } %>
+    <%= submit_tag 'Reset to rulebook', name: 'reset', data: { confirm: 'Put every value back to the rulebook?' } %>
+  </div>
+<% end %>

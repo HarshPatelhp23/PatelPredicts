@@ -3,18 +3,6 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
 <div class="mobile-app-wrapper playing11-bench-view">
-  <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 9999; margin-top: max(16px, env(safe-area-inset-top));">
-    <div id="moveSuccessToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
-      <div class="d-flex">
-        <div class="toast-body">
-          <i class="fas fa-check-circle me-2"></i>
-          <span id="toastMessage">Players moved successfully!</span>
-        </div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-      </div>
-    </div>
-  </div>
-
   <!-- Sticky Header with Stats -->
   <div class="mobile-header">
     <div class="header-top">
@@ -904,28 +892,7 @@ $(document).ready(function() {
 
   // Helper function to show toast
   function showToast(message, type = 'success') {
-    const toastEl = document.getElementById('moveSuccessToast');
-    const toastMessage = document.getElementById('toastMessage');
-    
-    // Update message
-    toastMessage.textContent = message;
-    
-    // Update icon based on type
-    const icon = toastMessage.previousElementSibling;
-    if (type === 'error') {
-      icon.className = 'fas fa-exclamation-circle me-2';
-      toastEl.classList.add('toast-error');
-    } else {
-      icon.className = 'fas fa-check-circle me-2';
-      toastEl.classList.remove('toast-error');
-    }
-    
-    // Show toast
-    const toast = new bootstrap.Toast(toastEl, {
-      autohide: true,
-      delay: 3000
-    });
-    toast.show();
+    cricToast(message, type);
   }
 
   // Helper function to reset move button

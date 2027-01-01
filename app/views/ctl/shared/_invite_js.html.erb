@@ -1,0 +1,11 @@
+<script>
+document.querySelectorAll('.invite').forEach(box => {
+  const copy = box.querySelector('[data-copy]'), share = box.querySelector('[data-share]');
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(box.dataset.url); copy.textContent = 'Link copied'; }
+    catch (e) { getSelection().selectAllChildren(box.querySelector('.invite-url')); copy.textContent = 'Press and hold the link to copy'; }
+  };
+  if (navigator.share) { share.hidden = false; share.onclick = () => navigator.share({ text: box.dataset.text }).catch(() => {}); }
+  else copy.parentElement.classList.remove('pair');
+});
+</script>

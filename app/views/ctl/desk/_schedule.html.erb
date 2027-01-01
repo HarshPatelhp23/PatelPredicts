@@ -1,0 +1,32 @@
+<% list = Ctl::Fixture.order(:starts_at).to_a %>
+<div class="panel">
+  <h2>Schedule</h2>
+  <p><%= list.any? ? "#{list.size} matches, #{list.first.local.strftime('%-d %b %Y')} to #{list.last.local.strftime('%-d %b %Y')}." : 'No matches yet.' %> No API calls are used.</p>
+  <%= button_to 'Load the IPL 2026 league schedule', ctl_desk_task_path('schedule_load', tab: @tab), class: 'quiet' %>
+</div>
+<div class="panel">
+  <h3>Test date</h3>
+  <p>To test with IPL 2026, pretend it is a day in that season. It changes only which matches are shown, not when XIs lock. Clear it before the real season.</p>
+  <%= form_tag ctl_desk_task_path('schedule_date', tab: @tab), class: 'fields' do %>
+    <%= date_field_tag :today, Ctl::Fixture.test_date, 'aria-label': 'Test date' %>
+    <button>Save date</button>
+  <% end %>
+</div>
+<div class="panel">
+  <h3>Add or change matches</h3>
+  <p>Upload a CSV or paste lines. The first line must be <code>number,date,time,home,away,venue,city</code>. A match with the same number is replaced, so use this for a new season, a playoff or a changed venue.</p>
+  <%= form_tag ctl_desk_task_path('schedule_import', tab: @tab), multipart: true, class: 'fields' do %>
+    <%= file_field_tag :file, accept: '.csv,text/csv', 'aria-label': 'CSV file' %>
+    <%= text_area_tag :csv, '', rows: 4, placeholder: "number,date,time,home,away,venue,city\n71,2026-05-26,19:30,RCB,GT,HPCA Stadium,Dharamshala", 'aria-label': 'CSV lines' %>
+    <button>Save matches</button>
+  <% end %>
+</div>
+<% if list.any? %>
+  <details class="panel"><summary><h3>All matches</h3></summary>
+    <% list.each do |m| %>
+      <div class="line"><div><b><%= m.number %></b></div><div><b><%= m.home %> v <%= m.away %></b><br><small><%= ctl_time m.starts_at %>, <%= m.venue %></small></div>
+        <%= button_to 'Remove', ctl_desk_task_path('schedule_delete', tab: @tab, number: m.number), class: 'quiet small' %></div>
+    <% end %>
+    <%= button_to 'Remove every match', ctl_desk_task_path('schedule_delete', tab: @tab, number: 'all'), class: 'quiet', form: { onsubmit: "return confirm('Remove the whole schedule?')" } %>
+  </details>
+<% end %>

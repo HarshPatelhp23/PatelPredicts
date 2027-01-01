@@ -1,18 +1,137 @@
-<div class="hero">
-  <%= ctl_logo 'pp_logo_full', 'logo', 'Patel-Predicts: play, predict, win' %>
-  <div><h1>Buy the team. Pick the XI. <span>Own the season.</span></h1><p>Fantasy cricket and volleyball leagues for our own circle.</p></div>
-  <div class="leagues">
-    <% [['batsman', 'Cricket Tycoon League', 'Buy a real IPL franchise, win players at a live auction and send a new XI every weekend.', ctl_user_signed_in? ? ctl_root_path : new_ctl_user_session_path],
-        ['overseas', 'International', 'Fantasy contests for international cricket.', user_signed_in? ? after_login_path : new_user_session_path],
-        ['volleyball', 'Sugam Premier League', 'Your volleyball league: teams, fixtures and points.', spl_user_signed_in? ? spl_dashboard_path : new_spl_user_session_path]].each do |icon, name, line, url| %>
-      <%= link_to url, class: 'panel league' do %><%= ctl_icon icon %><h2><%= name %></h2><p><%= line %></p><span class="go-link">Enter league →</span><% end %>
+<%# Landing page: pick a league. Each arena has its own animated scene, drawn here in SVG. %>
+<% arenas = [
+  { key: 'ctl', tag: 'Live auction league', name: 'Cricket Tycoon League', line: 'Buy a franchise, fight for players at the auction and send your XI every weekend.',
+    chips: ['₹120 Cr purse', '10 owners', 'Live bidding'], go: 'Enter', box: '34 16 252 190',
+    cta: ctl_user_signed_in? ? 'Back to your franchise' : 'Enter the auction', url: ctl_user_signed_in? ? ctl_root_path : new_ctl_user_session_path },
+  { key: 'spl', tag: 'Cricket and volleyball', name: 'Sugam Premier League', line: 'Our own league with both sports: your teams, the fixtures and the points table.',
+    chips: ['Cricket', 'Volleyball', 'Points table'], go: 'Play', box: '24 40 254 160',
+    cta: spl_user_signed_in? ? 'Open your dashboard' : 'Step on the field', url: spl_user_signed_in? ? spl_dashboard_path : new_spl_user_session_path }
+] %>
+<div class="land">
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <header class="land-head">
+    <%= image_tag 'pp_logo_full.png', alt: 'Patel-Predicts', class: 'land-logo' %>
+    <h1><span>Choose your</span><strong>Arena</strong></h1>
+    <p>Two leagues. One circle of friends. Endless bragging rights.</p>
+  </header>
+
+  <nav class="arenas" aria-label="Leagues">
+    <% arenas.each_with_index do |a, i| %>
+      <%= link_to a[:url], class: "arena-card #{a[:key]}", style: "--i:#{i}" do %>
+        <span class="scene" aria-hidden="true" data-box="<%= a[:box] %>">
+          <% case a[:key] %>
+          <% when 'ctl' %>
+            <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">
+              <g class="rays" fill="#ffc527" opacity=".13"><% 12.times do |n| %><path d="M160 100L150 -90H170Z" transform="rotate(<%= n * 30 %> 160 100)"/><% end %></g>
+              <ellipse cx="160" cy="178" rx="96" ry="12" fill="#000" opacity=".5"/>
+              <!-- trophy -->
+              <g class="float">
+                <path d="M126 52h68v30c0 24-15 40-34 40s-34-16-34-40z" fill="#ffc527"/>
+                <path d="M126 62h-16c0 22 10 32 24 34M194 62h16c0 22-10 32-24 34" fill="none" stroke="#ffc527" stroke-width="7" stroke-linecap="round"/>
+                <path d="M152 120h16v22h-16zM136 142h48l6 18h-60z" fill="#d99400"/>
+                <path d="M136 56v26c0 15 7 27 16 31" fill="none" stroke="#fff3c4" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+                <path d="M160 68l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#fff8dc"/>
+              </g>
+              <!-- bid paddles -->
+              <g class="paddle-l"><rect x="55" y="118" width="7" height="52" rx="3" fill="#8a4a1c"/><circle cx="58.500" cy="104" r="21" fill="#ff6a00" stroke="#fff" stroke-width="3"/><text x="58.500" y="111" text-anchor="middle">07</text></g>
+              <g class="paddle-r"><rect x="258" y="118" width="7" height="52" rx="3" fill="#8a4a1c"/><circle cx="261.500" cy="104" r="21" fill="#12a826" stroke="#fff" stroke-width="3"/><text x="261.500" y="111" text-anchor="middle">18</text></g>
+              <g class="coin c1"><circle cx="96" cy="50" r="10" fill="#ffd45a"/><text x="96" y="55" text-anchor="middle" class="rs">₹</text></g>
+              <g class="coin c2"><circle cx="228" cy="38" r="13" fill="#ffd45a"/><text x="228" y="43" text-anchor="middle" class="rs">₹</text></g>
+              <g class="coin c3"><circle cx="246" cy="164" r="8" fill="#ffd45a"/></g>
+            </svg>
+          <% else %>
+            <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">
+              <!-- half turf, half court -->
+              <path d="M54 134h106v66H0z" fill="#146a37"/><path d="M160 134h106l54 66H160z" fill="#c2571a"/>
+              <path d="M70 146h44l-22 54H42z" fill="#c49a5c"/><path d="M160 144h124l14 16H160M160 134v66" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>
+              <!-- net between the two sports -->
+              <path d="M160 58v116" stroke="#e9eef5" stroke-width="5" stroke-linecap="round"/>
+              <g stroke="#fff" stroke-width=".8" opacity=".6"><% 6.times do |n| %><path d="M146 <%= 64 + n * 10 %>h28"/><% end %><path d="M146 62v54M153 62v54M167 62v54M174 62v54"/></g>
+              <path d="M144 62h32" stroke="#fff" stroke-width="4"/>
+              <!-- cricket: stumps, batter and the red ball -->
+              <g stroke="#ffd27a" stroke-width="4" stroke-linecap="round"><path d="M30 140v40M39 140v40M48 140v40"/><path d="M28 139h22" stroke="#ff6a00"/></g>
+              <g stroke="#f4f7ff" stroke-width="9" stroke-linecap="round" fill="none"><circle cx="78" cy="88" r="11" fill="#f4f7ff" stroke="none"/><path d="M76 102l-4 34-10 34M72 136l18 32M77 108l20 20"/></g>
+              <g class="swing"><path d="M97 128l30 26" stroke="#e8c28a" stroke-width="11" stroke-linecap="round"/><path d="M92 123l8 7" stroke="#8a4a1c" stroke-width="5" stroke-linecap="round"/></g>
+              <g class="six"><circle r="8" fill="#e0143c"/><path d="M-5-5l10 10" stroke="#fff" stroke-width="1.4"/></g>
+              <!-- volleyball: the spike -->
+              <g class="jump j2" stroke="#ffc527" stroke-width="9" stroke-linecap="round" fill="none"><circle cx="232" cy="88" r="10" fill="#ffc527" stroke="none"/><path d="M232 102l2 32-12 24M234 134l16 20M232 106l-28-30M232 106l-16-36"/></g>
+              <g class="volley"><g class="spin"><circle r="15" fill="#fff"/><path d="M0-15q11 8 4 17M4 2q-9 8-17 1M4 2q10 3 9 9" fill="none" stroke="#1763c6" stroke-width="2.4"/></g></g>
+            </svg>
+          <% end %>
+        </span>
+        <span class="arena-body">
+          <small><%= a[:tag] %></small>
+          <b><%= a[:name] %></b>
+          <span class="arena-line"><%= a[:line] %></span>
+          <span class="arena-chips"><% a[:chips].each do |chip| %><i><%= chip %></i><% end %></span>
+          <span class="arena-go"><span class="go-long"><%= a[:cta] %></span><span class="go-short"><%= a[:go] %></span><em aria-hidden="true">→</em></span>
+        </span>
+      <% end %>
     <% end %>
-  </div>
-  <h2>How Cricket Tycoon League works</h2>
-  <ol class="steps">
-    <li><b>Franchise auction</b>₹120 Crore purse. Your franchise wins earn 50 points each.</li>
-    <li><b>Player auction</b>Build 18 to 25 players, with two Right to Match cards.</li>
-    <li><b>Weekend XI</b>Saturday or Sunday, pick who plays next week.</li>
-    <li><b>Climb the table</b>Track every run and wicket, and chase the caps.</li>
-  </ol>
+  </nav>
+
+  <section class="land-how">
+    <h2>How Cricket Tycoon League works</h2>
+    <ol>
+      <li><b>Franchise auction</b>₹120 Crore purse. Your franchise wins earn <%= Ctl::Rules.current['franchise_win'] %> points each.</li>
+      <li><b>Player auction</b>Build 18 to 25 players, with two Right to Match cards.</li>
+      <li><b>Weekend XI</b>Saturday or Sunday, pick who plays next week.</li>
+      <li><b>Climb the table</b>Track every run and wicket, and chase the caps.</li>
+    </ol>
+  </section>
 </div>
+<script>
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* shared night sky: stars, slow searchlights and fireworks */
+  const c = document.getElementById('sky'), x = c.getContext('2d');
+  let W, H, stars = [], sparks = [], next = 1500;
+  const size = () => {
+    const d = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    stars = Array.from({ length: Math.min(160, W * H / 6000) }, () => ({ x: Math.random() * W, y: Math.random() * H, p: Math.random() * 7 }));
+  };
+  const burst = () => {
+    const bx = W * (.12 + Math.random() * .76), by = H * (.08 + Math.random() * .3), color = ['#ffc527', '#ff6a00', '#1ed633', '#6fc3ff'][Math.random() * 4 | 0];
+    for (let i = 0; i < 44; i++) { const a = i / 44 * 6.283, v = .6 + Math.random() * 2.2; sparks.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: color }); }
+  };
+  function frame(ms) {
+    const t = ms / 1000; x.clearRect(0, 0, W, H);
+    [[0, 1], [W, -1]].forEach(([px, s]) => {
+      const a = Math.PI / 2 - s * (.55 + .25 * Math.sin(t * .4 + s));
+      const g = x.createRadialGradient(px, -20, 0, px, -20, H);
+      g.addColorStop(0, '#ffd9a02e'); g.addColorStop(1, '#ffd9a000'); x.fillStyle = g;
+      x.beginPath(); x.moveTo(px, -20); x.arc(px, -20, H, a - .09, a + .09); x.fill();
+    });
+    x.fillStyle = '#fff';
+    stars.forEach(s => { x.globalAlpha = still ? .4 : .2 + .5 * Math.abs(Math.sin(t + s.p)); x.fillRect(s.x, s.y, 1.6, 1.6); });
+    if (!still && ms > next) { burst(); next = ms + 2600; }
+    sparks = sparks.filter(s => s.life > 0);
+    sparks.forEach(s => { s.x += s.vx; s.y += s.vy; s.vy += .018; s.life -= .011; x.globalAlpha = Math.max(0, s.life); x.fillStyle = s.c; x.fillRect(s.x, s.y, 3, 3); });
+    x.globalAlpha = 1;
+    if (!still) requestAnimationFrame(frame);
+  }
+  size(); addEventListener('resize', () => { size(); if (still) frame(0); });
+  still ? frame(0) : requestAnimationFrame(frame);
+
+  /* narrow cards on a phone show the middle of each scene instead of cutting its sides off */
+  const phone = matchMedia('(max-width: 899px)');
+  const crop = () => document.querySelectorAll('.scene').forEach(s => {
+    const svg = s.firstElementChild;
+    svg.setAttribute('viewBox', phone.matches ? s.dataset.box : '0 0 320 200');
+    svg.setAttribute('preserveAspectRatio', phone.matches ? 'xMidYMid meet' : 'xMidYMid slice');
+  });
+  crop(); phone.addEventListener('change', crop);
+
+  /* cards tilt towards the mouse (not on touch screens) */
+  if (still || !matchMedia('(hover: hover)').matches) return;
+  document.querySelectorAll('.arena-card').forEach(card => {
+    card.onpointermove = e => {
+      const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--rx', `${(.5 - py) * 7}deg`); card.style.setProperty('--ry', `${(px - .5) * 9}deg`);
+      card.style.setProperty('--gx', `${px * 100}%`); card.style.setProperty('--gy', `${py * 100}%`);
+    };
+    card.onpointerleave = () => ['--rx', '--ry'].forEach(v => card.style.removeProperty(v));
+  });
+})();
+</script>

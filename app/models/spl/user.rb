@@ -6,6 +6,7 @@ module Spl
            :recoverable, :rememberable, :validatable
 
     
+    has_many :passkeys, class_name: 'Spl::Passkey', foreign_key: :spl_user_id, dependent: :delete_all
     has_one :fantasy_team, class_name: 'Spl::FantasyTeam', foreign_key: 'spl_user_id', dependent: :destroy
     # has_many :fantasy_teams, class_name: 'Spl::FantasyTeam', foreign_key: 'spl_user_id'
     has_many :auction_players, through: :fantasy_team
@@ -14,10 +15,6 @@ module Spl
     
     after_create :create_default_fantasy_team
 
-
-    def otp_verified?
-      SplOtp.where(email:).exists?
-    end
 
     def calculate_total_points
       return 0 unless fantasy_team&.playing11.present?

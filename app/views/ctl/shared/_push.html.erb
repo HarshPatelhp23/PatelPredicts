@@ -1,0 +1,52 @@
+<%# registers the service worker and keeps this device subscribed %>
+<div class="push-bar" id="push-bar" hidden>
+  <span>🔔 Get alerts for buys, XI and points</span>
+  <button type="button" class="small" data-push-on>Turn on</button>
+  <button type="button" class="small quiet" id="push-later" aria-label="Not now">×</button>
+</div>
+<script>
+(() => {
+  const KEY = '<%= Ctl::Push.public_key %>';
+  const $ = s => document.querySelector(s), all = s => document.querySelectorAll(s);
+  const state = text => { const el = $('#push-state'); if (el) el.textContent = text; };
+  const bytes = s => Uint8Array.from(atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const enc = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': $('meta[name=csrf-token]')?.content || '' }, body: JSON.stringify(body || {}) });
+  const later = () => { try { return localStorage.getItem('pp-push-later'); } catch (e) { return null; } };
+
+  if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) {
+    state('This browser cannot show notifications. Use Chrome on Android, or add the app to your Home Screen on iPhone.');
+    all('[data-push-on],[data-push-test]').forEach(b => b.hidden = true);
+    return;
+  }
+
+  async function subscribe() {
+    const reg = await navigator.serviceWorker.register('/ctl-sw.js', { scope: '/ctl' });
+    if (!reg.active) await new Promise(done => { const w = reg.installing || reg.waiting; w.addEventListener('statechange', () => w.state === 'activated' && done()); });
+    const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(KEY) });
+    const r = await post('/ctl/push', { endpoint: sub.endpoint, p256dh: enc(sub.getKey('p256dh')), auth: enc(sub.getKey('auth')) });
+    if (!r.ok) throw new Error('The server could not save this device');
+    state('Notifications are on for this device.');
+    $('#push-bar').hidden = true;
+  }
+
+  all('[data-push-on]').forEach(b => b.onclick = async () => {
+    try {
+      if (await Notification.requestPermission() !== 'granted') return cricToast('Notifications are blocked. Allow them in your browser settings.', 'warning');
+      await subscribe();
+      cricToast('Notifications are on', 'success');
+    } catch (e) { cricToast(e.message, 'error'); }
+  });
+  all('[data-push-test]').forEach(b => b.onclick = async () => {
+    const r = await post('/ctl/push/test');
+    cricToast(r.ok ? 'Test sent. It should arrive in a few seconds.' : (await r.json().catch(() => ({}))).error || 'Could not send', r.ok ? 'success' : 'warning');
+  });
+  $('#push-later').onclick = () => { $('#push-bar').hidden = true; try { localStorage.setItem('pp-push-later', '1'); } catch (e) {} };
+
+  if (Notification.permission === 'granted') subscribe().catch(e => state(e.message));
+  else {
+    state(Notification.permission === 'denied' ? 'Blocked. Allow notifications for this site in your browser settings.' : 'Off on this device.');
+    $('#push-bar').hidden = Notification.permission === 'denied' || !!later() || !!$('#push-state');
+  }
+})();
+</script>

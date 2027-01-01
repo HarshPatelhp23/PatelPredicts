@@ -1,0 +1,92 @@
+<%# Every SPL sign-in screen shares this ground: cricket on one half, volleyball on the other. Pass title. %>
+<div class="gate spl-gate">
+  <canvas id="arena" aria-hidden="true"></canvas>
+
+  <section class="gate-hero">
+    <%= link_to image_tag('pp_logo_full.png', alt: 'Patel-Predicts', class: 'gate-logo'), root_path %>
+    <h1 class="gate-title"><span>Sugam</span><span>Premier</span><span>League</span></h1>
+    <p class="spl-sports"><span><b aria-hidden="true">🏏</b> Cricket</span><span><b aria-hidden="true">🏐</b> Volleyball</span></p>
+    <div class="board-led" aria-hidden="true">
+      <small id="spl-call">Cricket</small>
+      <b id="spl-score">0 / 0</b>
+      <i id="spl-shout">Play</i>
+    </div>
+    <p class="gate-line">Two sports, one trophy cabinet.</p>
+  </section>
+
+  <section class="ticket" aria-label="<%= title %>">
+    <div class="ticket-stub"><span>Player pass</span><b>SPL</b><span>Season <%= Time.current.year + (Time.current.month >= 9 ? 1 : 0) %></span></div>
+    <div class="ticket-body fields">
+      <h2><%= title %></h2>
+      <%= yield %>
+    </div>
+  </section>
+</div>
+<script>
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const c = document.getElementById('arena'), x = c.getContext('2d');
+  let W, H, stars = [];
+  const size = () => {
+    const d = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+    stars = Array.from({ length: Math.min(120, W * H / 7000) }, () => ({ x: Math.random() * W, y: Math.random() * H * .6, p: Math.random() * 7 }));
+  };
+  const line = (color, w, ...p) => { x.strokeStyle = color; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.stroke(); };
+  const disc = (a, b, r, color) => { x.fillStyle = color; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); };
+  function frame(ms) {
+    // on wide screens the sign-in card covers the right half, so the play happens on the left
+    const t = ms / 1000, ground = H * (W >= 900 ? .86 : .8), A = W >= 900 ? W / 2 : W, mid = A / 2;
+    const sky = x.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0d1b3d'); sky.addColorStop(1, '#0a1530');
+    x.fillStyle = sky; x.fillRect(0, 0, W, H);
+    stars.forEach(s => { x.globalAlpha = still ? .4 : .2 + .5 * Math.abs(Math.sin(t + s.p)); x.fillStyle = '#fff'; x.fillRect(s.x, s.y, 1.6, 1.6); }); x.globalAlpha = 1;
+    [[0, 1], [W, -1]].forEach(([px, s]) => {
+      const a = Math.PI / 2 - s * (.55 + .2 * Math.sin(t * .5 + s));
+      const g = x.createRadialGradient(px, 0, 0, px, 0, H); g.addColorStop(0, '#dbe6ff33'); g.addColorStop(1, '#dbe6ff00');
+      x.fillStyle = g; x.beginPath(); x.moveTo(px, 0); x.arc(px, 0, H, a - .11, a + .11); x.fill();
+    });
+    // left half is turf with the pitch, right half is the volleyball court
+    x.fillStyle = '#146a37'; x.fillRect(0, ground, mid, H - ground);
+    x.fillStyle = '#b4531c'; x.fillRect(mid, ground, W - mid, H - ground);
+    x.fillStyle = '#c49a5c'; x.fillRect(A * .08, ground + 8, A * .32, 14);
+    line('#ffffffaa', 2, mid + A * .05, ground + 10, W - 16, ground + 10);
+    // net
+    const top = ground - Math.min(120, H * .17);
+    line('#e9eef5', 4, mid, ground + 14, mid, top);
+    for (let y = top; y < top + 46; y += 9) line('#ffffff66', 1, mid - 26, y, mid + 26, y);
+    for (let k = -26; k <= 26; k += 13) line('#ffffff66', 1, mid + k, top, mid + k, top + 45);
+    // cricket: the bat swings and sends the ball up
+    const p = still ? .3 : (t % 2.6) / 2.6, bx = A * .14, swing = p < .12 ? p / .12 : 1;
+    [0, 9, 18].forEach(k => line('#ffd27a', 4, bx - 26 + k, ground + 8, bx - 26 + k, ground - 34));
+    const ang = .9 - swing * 2.2;
+    line('#e8c28a', 11, bx + 14, ground - 30, bx + 14 + Math.sin(ang) * 44, ground - 30 + Math.cos(ang) * 44);
+    const cx = bx + 20 + p * (mid - bx - 70), cy = ground - 26 - Math.sin(p * Math.PI) * H * .14;
+    disc(cx, cy, 8, '#e0143c'); line('#fff', 1.2, cx - 5, cy - 5, cx + 5, cy + 5);
+    // volleyball: a rally back and forth over the net
+    const q = still ? .25 : (t % 2) / 2, side = still ? 0 : Math.floor(t / 2) % 2;
+    const from = A * .9, to = A * .62, vx = side ? to + (from - to) * q : from + (to - from) * q, vy = ground - 30 - Math.sin(q * Math.PI) * H * .2;
+    x.save(); x.translate(vx, vy); x.rotate(t * 4); disc(0, 0, 13, '#fff');
+    x.strokeStyle = '#1763c6'; x.lineWidth = 2; [0, 2.1, 4.2].forEach(a => { x.beginPath(); x.arc(Math.cos(a) * 9, Math.sin(a) * 9, 9, a + 2, a + 4.2); x.stroke(); }); x.restore();
+    if (!still) requestAnimationFrame(frame);
+  }
+  size(); addEventListener('resize', () => { size(); if (still) frame(0); });
+  still ? frame(0) : requestAnimationFrame(frame);
+
+  /* the board takes turns between the two sports */
+  if (still) return;
+  const $ = id => document.getElementById(id);
+  let runs = 0, wickets = 0, home = 0, away = 0, step = 0;
+  setInterval(() => {
+    const cricket = Math.floor(step++ / 6) % 2 === 0;
+    $('spl-call').textContent = cricket ? 'Cricket' : 'Volleyball';
+    if (cricket) {
+      const hit = [1, 2, 4, 6, 'W'][Math.random() * 5 | 0];
+      if (hit === 'W') wickets = (wickets + 1) % 10; else runs = (runs + hit) % 200;
+      $('spl-score').textContent = `${runs} / ${wickets}`; $('spl-shout').textContent = hit === 'W' ? 'Out!' : hit === 6 ? 'Six!' : hit === 4 ? 'Four!' : 'Run';
+    } else {
+      Math.random() < .5 ? home++ : away++;
+      if (home > 25 || away > 25) home = away = 0;
+      $('spl-score').textContent = `${home} : ${away}`; $('spl-shout').textContent = ['Spike!', 'Block!', 'Ace!'][step % 3];
+    }
+  }, 900);
+})();
+</script>

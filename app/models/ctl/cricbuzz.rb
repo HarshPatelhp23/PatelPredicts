@@ -7,7 +7,7 @@ module Ctl
     class Error < StandardError; end
 
     def self.redis = @redis ||= Redis.new(url: ENV.fetch('REDIS_URL', 'redis://localhost:6379/1'))
-    def self.limit = ENV.fetch('CTL_API_LIMIT', 200).to_i
+    def self.limit = ENV.fetch('CTL_API_LIMIT', 22200).to_i
     def self.month_key = "ctl:api:#{Time.now.utc.strftime('%Y-%m')}"
     def self.used = redis.get(month_key).to_i
     def self.usage = "#{used}/#{limit} API calls used this month"
@@ -60,7 +60,7 @@ module Ctl
     end
 
     def self.series
-      ENV['CTL_SERIES_ID'].presence || raise(Error, 'Set CTL_SERIES_ID (find it with: rake ctl:series)')
+      Rails.application.credentials.fetch(:CTL_SERIES_ID) || ENV['CTL_SERIES_ID'].presence || raise(Error, 'Set CTL_SERIES_ID (find it with: rake ctl:series)')
     end
   end
 end

@@ -9,7 +9,7 @@ module Ctl
     def initialize(players, rows, xi_ids)
       by_player = rows.group_by(&:player_id)
       @lines = players.map do |p|
-        history = by_player.fetch(p.id, []).map(&:points)
+        history = by_player.fetch(p.id, []).map { Ctl::Rules.tidy(_1.points) }
         last = history.last(3)
         Line.new(player: p, matches: history.size, total: history.sum, history: history.last(8),
                  form: last.empty? ? 0.0 : (last.sum.to_f / last.size).round(1), in_xi: xi_ids.include?(p.id))

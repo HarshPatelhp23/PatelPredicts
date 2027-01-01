@@ -1,0 +1,39 @@
+<% lots = current_pool.lots.includes(:player, :owner).to_a
+   sold = lots.select { _1.status == 'sold' }; live = lots.find { _1.status == 'live' }; unsold = lots.select { _1.status == 'unsold' }
+   mine = sold.select { _1.ctl_user_id == @team&.id }.sort_by { [Ctl::ROLE_ORDER.index(_1.player.role) || 9, _1.player.name] }
+   free = Ctl::Player.where.not(id: sold.map(&:player_id) + [live&.player_id].compact).order(:name)
+   team_options = @owners.map { [_1.team_name, _1.id] } %>
+<% if live %>
+  <div class="panel"><h2>Stuck on <%= live.player.name %>?</h2><%= button_to 'Cancel this live lot', ctl_desk_task_path('live_cancel', tab: @tab), class: 'quiet' %></div>
+<% end %>
+<div class="chips pickers"><% @owners.each do |o| %><%= link_to o.team_name, ctl_desk_path(tab: @tab, team: o.id), class: ('on' if o.id == @team&.id) %><% end %></div>
+<% if @team %>
+  <div class="panel"><h2><%= @team.team_name %></h2>
+    <p><%= mine.size %> players, <%= mine.count { _1.player.foreigner } %> overseas, <%= Ctl::Squad.crore(@team.remaining) %> left</p>
+    <% mine.each do |lot| %>
+      <details class="row"><summary><b><%= lot.player.name %></b><span><%= Ctl::Squad.crore(lot.price) %></span></summary>
+        <%= form_tag ctl_desk_task_path('lot_update', tab: @tab, team: @team.id), class: 'fields' do %>
+          <%= hidden_field_tag :lot_id, lot.id, id: nil %>
+          <label>Team<%= select_tag :team_id, options_for_select(team_options, lot.ctl_user_id), id: nil %></label>
+          <label>Price in ₹ crore<%= number_field_tag :price, lot.price / 100.0, step: 0.01, min: 0, required: true, id: nil %></label>
+          <label class="check"><%= check_box_tag :force, '1', false, id: nil %> Ignore purse and squad limits</label>
+          <button>Save change</button>
+        <% end %>
+        <%= button_to 'Release this player', ctl_desk_task_path('lot_release', tab: @tab, team: @team.id, lot_id: lot.id), class: 'quiet', form: { onsubmit: "return confirm('Release this player and refund the price?')" } %>
+      </details>
+    <% end %>
+  </div>
+  <div class="panel"><h2>Add a player to <%= @team.team_name %></h2>
+    <%= form_tag ctl_desk_task_path('player_add', tab: @tab, team: @team.id), class: 'fields' do %>
+      <%= hidden_field_tag :team_id, @team.id, id: nil %>
+      <%= select_tag :player_id, options_for_select(free.map { ["#{_1.name} (#{_1.team_name}, #{_1.role.humanize.downcase}#{', overseas' if _1.foreigner})", _1.id] }), 'aria-label': 'Player', id: nil %>
+      <%= number_field_tag :price, nil, step: 0.01, min: 0, required: true, placeholder: 'Price in ₹ crore', id: nil %>
+      <label class="check"><%= check_box_tag :force, '1', false, id: nil %> Ignore purse and squad limits</label>
+      <button>Add to squad</button>
+    <% end %>
+  </div>
+<% end %>
+<div class="panel"><h2>Unsold players (<%= unsold.size %>)</h2>
+  <% unsold.each do |lot| %><div class="line"><div class="avatar"><%= lot.player.name.first %></div><div><b><%= lot.player.name %></b></div><%= button_to 'Back to pool', ctl_desk_task_path('unsold_return', tab: @tab, player_id: lot.player_id), class: 'quiet small' %></div><% end %>
+  <% if unsold.any? %><%= button_to 'Return all to the pool', ctl_desk_task_path('unsold_return', tab: @tab), class: 'quiet' %><% end %>
+</div>

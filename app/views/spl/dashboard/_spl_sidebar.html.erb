@@ -82,17 +82,9 @@
       Auction Room
     <% end %>
 
-    <% if Time.now < Time.new(2026, 5, 14) %>
-      <%= link_to hotpicks_path, class: "sidebar-nav-item", data: { no_loader: true } do %>
-        <div class="snav-icon" style="background:rgba(239,68,68,0.12);color:#f87171">🔥</div>
-        Auction HotPicks
-      <% end %>
-    <% else %>
-      <div class="sidebar-nav-item" style="opacity:0.45;cursor:default;pointer-events:none">
-        <div class="snav-icon" style="background:rgba(255,255,255,0.05)">🔥</div>
-        Auction HotPicks
-        <span class="snav-soon">Soon</span>
-      </div>
+    <%= link_to hotpicks_path, class: "sidebar-nav-item", data: { no_loader: true } do %>
+      <div class="snav-icon" style="background:rgba(239,68,68,0.12);color:#f87171">🔥</div>
+      Auction HotPicks
     <% end %>
 
   </nav>
