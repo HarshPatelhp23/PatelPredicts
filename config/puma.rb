@@ -28,7 +28,11 @@ pidfile ENV.fetch('PIDFILE', 'tmp/pids/server.pid')
 
 # One process by default: a 512 MB server (Render's free plan) cannot hold several copies of the app.
 # On a bigger server, set WEB_CONCURRENCY to 2 or more.
-worker_count = ENV.fetch('WEB_CONCURRENCY', 1).to_i
+# Without Redis the live auction only reaches people connected to the same process.
+# (Puma reads this file before the app loads, so it checks REDIS_URL itself.)
+redis = ENV['REDIS_URL'].to_s
+no_redis = ENV['RAILS_ENV'] == 'production' && (redis.empty? || redis.match?(/localhost|127\.0\.0\.1/))
+worker_count = no_redis ? 1 : ENV.fetch('WEB_CONCURRENCY', 1).to_i
 if worker_count > 1
   workers worker_count
   preload_app!

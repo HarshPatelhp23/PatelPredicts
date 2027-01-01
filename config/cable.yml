@@ -5,7 +5,13 @@ development:
 test:
   adapter: test
 
+# Without a Redis server (Render's free plan), live updates go through the web process itself.
+# That works as long as there is one web process.
 production:
+<% if RedisSetup.available? %>
   adapter: redis
-  url: <%= ENV.fetch("REDIS_URL") { "redis://localhost:6379/1" } %>
+  url: <%= ENV['REDIS_URL'] %>
   channel_prefix: patelpredicts_production
+<% else %>
+  adapter: async
+<% end %>

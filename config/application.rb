@@ -8,6 +8,17 @@ require 'rails/all'
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+# A server without Redis leaves REDIS_URL unset (an address on "localhost" counts as unset too).
+# On your own computer Redis is used as before.
+module RedisSetup
+  def self.available?
+    return true unless Rails.env.production?
+
+    url = ENV['REDIS_URL'].to_s
+    !url.empty? && !url.match?(/localhost|127\.0\.0\.1/)
+  end
+end
+
 module LiveAuction
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.

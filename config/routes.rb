@@ -6,7 +6,7 @@ Rails.application.routes.draw do
   mount ActionCable.server, at: '/cable'
   devise_for :admin_users, ActiveAdmin::Devise.config
   # job dashboard: signed-in admins only
-  authenticate(:admin_user) { mount Sidekiq::Web => '/sidekiq' }
+  authenticate(:admin_user) { mount Sidekiq::Web => '/sidekiq' } if RedisSetup.available?
   devise_for :users, controllers: {
     registrations: 'users/registrations',
     sessions: 'users/sessions'
