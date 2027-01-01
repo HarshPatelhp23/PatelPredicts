@@ -8,7 +8,7 @@
   <style>
     body {
       padding-top: 2rem;
-      background-color: #f0f6ff; /* Updated background color */
+      background-color: #fff3eb; /* Updated background color */
       font-family: 'Arial', sans-serif; /* Updated font */
       color: #333; /* Updated text color */
     }
@@ -37,7 +37,7 @@
     .back-button {
       padding: 0.75rem 2rem;
       font-size: 1.2rem;
-      background-color: #007bff; /* Button color */
+      background-color: #d65900; /* Button color */
       border: none;
       border-radius: 5px;
       color: #fff;
@@ -45,7 +45,7 @@
       transition: background-color 0.3s ease;
     }
     .back-button:hover {
-      background-color: #0056b3; /* Hover color */
+      background-color: #963e00; /* Hover color */
     }
 
     /* Media Query for Small Devices */
@@ -59,6 +59,8 @@
       }
     }
   </style>
+  <%= render 'layouts/brand_head' %>
+  <%= stylesheet_link_tag 'brand' %>
 </head>
 <body>
   <main class="container">

@@ -16,7 +16,7 @@
     }
     
     body {
-      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      background: linear-gradient(135deg, #f5f7fa 0%, #dfcabc 100%);
       min-height: 100vh;
       align-items: left;
       justify-content: center;
@@ -49,7 +49,7 @@
     
     .cricket-bg {
       flex: 1;
-      background: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+      background: linear-gradient(135deg, #ff832b 0%, #cc5500 100%);
       position: relative;
       overflow: hidden;
       display: flex;
@@ -136,8 +136,8 @@
     }
     
     .form-group input:focus {
-      border-color: #0083b0;
-      box-shadow: 0 0 0 3px rgba(0, 131, 176, 0.1);
+      border-color: #cc5500;
+      box-shadow: 0 0 0 3px rgba(204, 85, 0, 0.1);
       outline: none;
     }
     
@@ -165,7 +165,7 @@
     }
     
     .btn-signup {
-      background: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+      background: linear-gradient(135deg, #ff832b 0%, #cc5500 100%);
       color: white;
       border: none;
       padding: 15px;
@@ -176,13 +176,13 @@
       width: 100%;
       transition: all 0.3s ease;
       margin-top: 10px;
-      box-shadow: 0 5px 15px rgba(0, 131, 176, 0.3);
+      box-shadow: 0 5px 15px rgba(204, 85, 0, 0.3);
       position: relative;
     }
     
     .btn-signup:hover:not(:disabled) {
       transform: translateY(-3px);
-      box-shadow: 0 8px 20px rgba(0, 131, 176, 0.4);
+      box-shadow: 0 8px 20px rgba(204, 85, 0, 0.4);
     }
     
     .btn-signup:disabled {
@@ -199,7 +199,7 @@
     }
     
     .login-link a {
-      color: #0083b0;
+      color: #cc5500;
       font-weight: 600;
       text-decoration: none;
     }
@@ -240,7 +240,7 @@
     }
     
     .upload-container:hover {
-      border-color: #0083b0;
+      border-color: #cc5500;
       transform: scale(1.05);
     }
     
@@ -601,7 +601,7 @@
     }
     
     .strong {
-      background: #52c41a;
+      background: #1ac82f;
       width: 100% !important;
     }
     
@@ -722,7 +722,7 @@
     }
     
     .modal-button {
-      background: #0083b0;
+      background: #cc5500;
       color: white;
       border: none;
       padding: 10px 25px;
@@ -733,7 +733,7 @@
     }
     
     .modal-button:hover {
-      background: #00b4db;
+      background: #ff832b;
     }
     
     @media (max-width: 768px) {
@@ -845,6 +845,8 @@
       }
     }
   </style>
+  <%= render 'layouts/brand_head' %>
+  <%= stylesheet_link_tag 'brand' %>
 </head>
 <body>
   <div class="signup-container">
@@ -852,7 +854,7 @@
       <div class="signup-form">
         <div class="logo-container">
           <div class="logo">
-            <i class="fas fa-chart-line logo-icon"></i>
+            <%= image_tag 'pp_mark.png', alt: 'Patel-Predicts', style: 'width:90px;height:auto' %>
           </div>
           <h1>Patel-Predicts</h1>
         </div>
@@ -1075,7 +1077,7 @@
             // Show file info
             const fileSize = (file.size / (1024 * 1024)).toFixed(2);
             fileInfo.textContent = `${file.name} (${fileSize} MB)`;
-            fileInfo.style.color = '#52c41a';
+            fileInfo.style.color = '#1ac82f';
             
             // Enable submit button
             enableSubmitButton();
@@ -1136,10 +1138,10 @@
         successDiv.className = 'file-info';
         successDiv.id = 'successMessage';
         successDiv.innerHTML = `
-          <i class="fas fa-check-circle" style="color: #52c41a; margin-right: 5px;"></i>
+          <i class="fas fa-check-circle" style="color: #1ac82f; margin-right: 5px;"></i>
           Profile picture uploaded successfully! Sign Up button is now enabled.
         `;
-        successDiv.style.color = '#52c41a';
+        successDiv.style.color = '#1ac82f';
         successDiv.style.fontWeight = '600';
         successDiv.style.animation = 'fadeInUp 0.5s ease-out';
         
@@ -1203,7 +1205,7 @@
       // Enable submit button
       function enableSubmitButton() {
         submitButton.disabled = false;
-        submitButton.style.background = 'linear-gradient(135deg, #00b4db 0%, #0083b0 100%)';
+        submitButton.style.background = 'linear-gradient(135deg, #ff832b 0%, #cc5500 100%)';
         submitButton.style.cursor = 'pointer';
         
         // Update button text with checkmark

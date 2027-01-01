@@ -15,7 +15,7 @@
 
       body {
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-        background: #0f0f23;
+        background: #12110f;
         min-height: 100vh;
         color: white;
         overflow-x: hidden;
@@ -28,7 +28,7 @@
         left: 0;
         right: 0;
         bottom: 0;
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        background: linear-gradient(135deg, #1e1c19 0%, #24221f 50%, #37332f 100%);
         z-index: -1;
       }
 
@@ -39,7 +39,7 @@
         left: -50%;
         width: 200%;
         height: 200%;
-        background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(219, 98, 12, 0.1) 0%, transparent 70%);
         animation: pulse 8s ease-in-out infinite;
       }
 
@@ -104,7 +104,7 @@
       .segment-indicator {
         position: absolute;
         height: calc(100% - 8px);
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #db620c 0%, #745b36 100%);
         border-radius: 10px;
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         z-index: 1;
@@ -282,7 +282,7 @@
         top: 0;
         bottom: 0;
         width: 2px;
-        background: linear-gradient(180deg, rgba(102, 126, 234, 0.5) 0%, rgba(102, 126, 234, 0) 100%);
+        background: linear-gradient(180deg, rgba(219, 98, 12, 0.5) 0%, rgba(219, 98, 12, 0) 100%);
       }
 
       .timeline-item {
@@ -315,7 +315,7 @@
         width: 32px;
         height: 32px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #db620c 0%, #745b36 100%);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -324,7 +324,7 @@
         flex-shrink: 0;
         position: relative;
         z-index: 2;
-        border: 3px solid #0f0f23;
+        border: 3px solid #12110f;
       }
 
       .timeline-content {
@@ -350,7 +350,7 @@
         height: 50px;
         border-radius: 50%;
         object-fit: cover;
-        border: 2px solid rgba(102, 126, 234, 0.5);
+        border: 2px solid rgba(219, 98, 12, 0.5);
       }
 
       .timeline-info {
@@ -383,7 +383,7 @@
       .timeline-stat-value {
         font-size: 1.5rem;
         font-weight: 900;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #db620c 0%, #745b36 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -413,7 +413,7 @@
 
       /* Back Button */
       .back-button {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #db620c 0%, #745b36 100%);
         color: white;
         padding: 1rem 3rem;
         border-radius: 50px;
@@ -421,14 +421,14 @@
         text-decoration: none;
         display: inline-block;
         margin: 2rem auto;
-        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        box-shadow: 0 8px 25px rgba(219, 98, 12, 0.4);
         transition: all 0.3s ease;
         border: none;
       }
 
       .back-button:active {
         transform: translateY(2px);
-        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        box-shadow: 0 4px 15px rgba(219, 98, 12, 0.3);
       }
 
       .button-container {
@@ -467,15 +467,17 @@
         .timeline-content:hover {
           background: rgba(255, 255, 255, 0.06);
           transform: translateX(10px);
-          border-color: rgba(102, 126, 234, 0.3);
+          border-color: rgba(219, 98, 12, 0.3);
         }
 
         .back-button:hover {
           transform: translateY(-2px);
-          box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+          box-shadow: 0 12px 35px rgba(219, 98, 12, 0.5);
         }
       }
     </style>
+  <%= render 'layouts/brand_head' %>
+  <%= stylesheet_link_tag 'brand' %>
 </head>
 <body>
   <div class="bg-animated"></div>

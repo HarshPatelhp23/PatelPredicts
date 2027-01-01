@@ -1,0 +1,304 @@
+<% admin = current_ctl_user.admin? %>
+<header class="head">
+  <div><%= ctl_logo 'pp_mark', 'mark only-small', '' %>
+    <div><h1>Auction room</h1><span id="status" class="live">Connecting</span></div></div>
+  <div>
+    <button id="snd" class="quiet small" type="button">Turn sound on</button>
+  </div>
+</header>
+
+<% unless admin || current_ctl_user.photo.attached? %>
+  <%= form_with url: ctl_room_photo_path, multipart: true, class: 'panel fields', style: 'margin-bottom:14px' do |f| %>
+    <label for="photo">Add your photo to take your seat at the table</label>
+    <%= f.file_field :photo, accept: 'image/jpeg,image/png,image/webp', required: true %><%= f.submit 'Take my seat' %>
+  <% end %>
+<% end %>
+
+<section data-tab="room" class="floor">
+  <div class="stack"><div id="table" class="arena"></div></div>
+  <div class="stack side">
+    <% if admin %>
+      <div class="seg" role="tablist"><button type="button" data-mode="franchise">Franchise auction</button><button type="button" data-mode="player">Player auction</button></div>
+      <div class="panel fields" data-panel="franchise">
+        <h3>1. Pick the franchise</h3><div id="fr-list" class="tiles"></div>
+        <h3>2. Pick the winning owner</h3><div id="fr-owners" class="chips pickers"></div>
+        <h3>3. Final price</h3>
+        <input id="fr-price" type="number" step="0.05" min="1" inputmode="decimal" placeholder="Price in ₹ crore" aria-label="Franchise price in crore">
+        <p id="fr-note">Base price is ₹1 Cr.</p>
+        <button id="fr-sold" class="go" type="button" disabled>Sold</button>
+      </div>
+      <div class="stack" data-panel="player">
+      <div class="panel"><div class="wheelbox"><canvas id="wheel" width="680" height="680" aria-label="Player wheel"></canvas></div>
+        <button data-do="spin" type="button" style="margin-top:14px">Spin for next player</button></div>
+      </div>
+    <% end %>
+    <div class="panel" id="live" aria-live="polite" <%= 'data-panel=player'.html_safe if admin %>></div>
+    <% if admin %>
+      <div class="panel fields" data-panel="player">
+        <h2>Close this lot</h2>
+        <select id="owner" aria-label="Winning owner"></select>
+        <input id="price" type="number" step="0.05" min="0" inputmode="decimal" placeholder="Price in ₹ crore" aria-label="Price in crore">
+        <label class="check"><input id="rtm" type="checkbox"> Franchise owner uses RTM (+₹50 lakh)</label>
+        <div class="pair"><button class="go" data-do="sell" type="button">Sold</button><button class="quiet" data-do="unsold" type="button">Unsold</button></div>
+        <button class="quiet" data-do="undo" type="button">Undo last sale</button>
+      </div>
+    <% end %>
+  </div>
+</section>
+<section data-tab="teams" hidden><div id="teams" class="grid"></div></section>
+<section data-tab="log" hidden><div id="log" class="panel"></div></section>
+<div id="overlay" class="overlay" hidden></div>
+
+<script>
+(() => {
+const ADMIN = <%= admin %>, ME = <%= current_ctl_user.id %>, MARK = '<%= asset_path('pp_mark.png') %>';
+const $ = s => document.querySelector(s), all = s => document.querySelectorAll(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const cr = l => `₹${(l / 100).toFixed(2)} Cr`;
+const initials = n => esc(String(n).split(' ').map(w => w[0]).slice(0, 2).join(''));
+const pic = (src, name) => src ? `<img src="${esc(src)}" alt="${esc(name)}">` : initials(name);
+const roles = { wicket_keeper: 'Keeper', batsman: 'Batter', all_rounder: 'All-rounder', bowler: 'Bowler' };
+const SPIN_MS = matchMedia('(prefers-reduced-motion: reduce)').matches ? 400 : 6500;
+// desktop seat positions (%): your seat is front and centre. Phones use two rows of five down the sides.
+const DESK = [[50, 86], [31, 84], [13, 74], [13, 27], [31, 15], [50, 13], [69, 15], [87, 27], [87, 74], [69, 84]];
+const PHONE = [[14, 90], [14, 71], [14, 50], [14, 29], [14, 10], [86, 10], [86, 29], [86, 50], [86, 71], [86, 90]];
+let audio, last = 0, latest, spinning = false, shownSale = null;
+
+const stats = o => Object.entries(o || {}).map(([k, v]) => `<div><b>${esc(v)}</b>${esc(k)}</div>`).join('');
+const tags = p => `<span class="tag orange">${esc(p.role)}</span><span class="tag">${esc(p.team)}</span>${p.overseas ? '<span class="tag green">Overseas</span>' : ''}`;
+
+function render(s) {
+  const p = s.live;
+  $('#live').innerHTML = p
+    ? `<div class="player"><div class="portrait">${pic(p.photo, p.name)}</div><div><h2>${esc(p.name)}</h2>${tags(p)}</div>
+        ${stats(p.stats) ? `<h3 style="grid-column:1/-1">IPL career</h3><div class="stats">${stats(p.stats)}</div>` : '<p style="grid-column:1/-1">No IPL record yet</p>'}</div>`
+    : `<h2>Waiting for the next player</h2><p>${s.remaining} in the pool, ${s.unsold} unsold</p>`;
+  table(s);
+  $('#teams').innerHTML = s.owners.map(o => `<article class="panel owner">
+    <div class="top"><div class="avatar">${pic(o.photo, o.name)}</div><div><h2>${esc(o.team)}</h2><p>${esc(o.name)}${o.franchise ? `, ${esc(o.franchise)} for ${cr(o.franchise_price)}` : ''}</p></div></div>
+    <div class="num" style="margin-top:12px">${cr(o.left)}</div><div class="meter"><i style="width:${o.left / 120}%"></i></div>
+    <span class="tag">${o.squad.length}/25 players, min 18</span><span class="tag">${o.overseas}/8 overseas</span><span class="tag orange">${o.rtm} RTM left</span>
+    <details data-owner="${o.id}"><summary class="more">Show squad</summary>${o.squad.map(x => `<div class="line"><div class="avatar">${pic(x.photo, x.name)}</div><div><b>${esc(x.name)}</b><p>${roles[x.role] || ''}${x.overseas ? ', overseas' : ''}</p></div><b>${cr(x.price)}</b></div>`).join('') || '<p>No players yet</p>'}</details></article>`).join('')
+    || '<p>No owners have joined yet.</p>';
+  $('#log').innerHTML = s.sold.map(x => `<div class="line"><div class="avatar">${pic(x.photo, x.name)}</div><div><b>${esc(x.name)}</b><p>${esc(x.team)}${x.rtm ? ', by RTM' : ''}</p></div><b>${cr(x.price)}</b></div>`).join('') || '<p>No sales yet.</p>';
+  const sel = $('#owner');
+  if (sel) { const v = sel.value; sel.innerHTML = s.owners.map(o => `<option value="${o.id}">${esc(o.team)} (${cr(o.left)})</option>`).join(''); if (v) sel.value = v; }
+}
+
+function table(s) {
+  const me = Math.max(0, s.owners.findIndex(o => o.id === ME));
+  const p = s.live;
+  const centre = p
+    ? `<div class="card">${p.photo ? pic(p.photo, p.name) : `<div class="portrait" style="height:100%">${initials(p.name)}</div>`}</div><b>${esc(p.name)}</b><small>On the block</small>`
+    : `<img class="idle" src="${MARK}" alt=""><b>Cricket Tycoon League</b><small>${s.remaining} players left</small>`;
+  const seats = DESK.map(([x, y], i) => {
+    const o = s.owners.length && i < s.owners.length ? s.owners[(me + i) % s.owners.length] : null;
+    const at = `--x:${x}%;--y:${y}%;--mx:${PHONE[i][0]}%;--my:${PHONE[i][1]}%`;
+    const body = `<span class="suit"></span><span class="shirt"></span>`;
+    if (!o) return `<div class="seat open" style="${at}"><span class="person"></span><span class="plate"><b>Open seat</b></span></div>`;
+    return `<button type="button" class="seat ${o.id === ME ? 'me' : ''}" data-id="${o.id}" style="${at}">
+      <span class="person">${body}<span class="head-img">${pic(o.photo, o.name)}</span>${o.logo ? `<img class="crest" src="${esc(o.logo)}" alt="${esc(o.franchise)}">` : ''}<span class="paddle">SOLD</span></span>
+      <span class="plate"><b>${esc(o.team)}</b><em>${cr(o.left)}</em><small>${o.squad.length}/25, ${o.rtm} RTM</small></span></button>`;
+  }).join('');
+  $('#table').innerHTML = `<div class="wood"><div class="cloth"></div></div>${seats}<div class="lot">${centre}</div>`;
+}
+
+let closeTimer;
+function overlay(html, ms) {
+  const box = $('#overlay');
+  clearTimeout(closeTimer);
+  box.innerHTML = `<div class="box">${html}</div>`; box.hidden = false;
+  box.onclick = ms ? () => box.hidden = true : null;
+  if (ms) closeTimer = setTimeout(() => box.hidden = true, ms);
+}
+$('#table').onclick = e => {
+  const o = latest.owners.find(x => x.id == e.target.closest('[data-id]')?.dataset.id);
+  if (o) overlay(`<h2>${esc(o.team)}</h2><p>${esc(o.name)}, ${cr(o.left)} left</p><div class="panel" style="width:100%;text-align:left">${o.squad.map(x => `<div class="line"><div class="avatar">${pic(x.photo, x.name)}</div><div><b>${esc(x.name)}</b></div><b>${cr(x.price)}</b></div>`).join('') || '<p>No players yet</p>'}</div><p>Tap to close</p>`, 60000);
+};
+
+function tone(f, d) {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(audio.destination); o.start(); o.stop(t + d);
+}
+function say(text) {
+  if (!audio || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; speechSynthesis.speak(u);
+}
+
+function reveal() {
+  render(latest);
+  const p = latest.live;
+  if (!p) return $('#overlay').hidden = true;
+  overlay(`<div class="portrait">${pic(p.photo, p.name)}</div><h1>${esc(p.name)}</h1><div>${tags(p)}</div><div class="stats">${stats(p.stats)}</div>`, 4500);
+  say(`Next up, ${p.name}`);
+}
+
+function sold(e) {
+  const owner = latest.owners.find(o => o.team === e.team), lot = latest.sold.find(x => x.name === e.name);
+  overlay(`<svg class="gavel" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-40 50 40)"><rect x="24" y="22" width="44" height="26" rx="5" fill="#8a4a1c"/><rect x="30" y="22" width="6" height="26" fill="#ffc527"/><rect x="56" y="22" width="6" height="26" fill="#ffc527"/><rect x="42" y="48" width="8" height="46" rx="4" fill="#6b3514"/></g></svg>
+    <div class="stamp">SOLD</div>${lot?.photo ? `<div class="portrait" style="width:130px"><img src="${esc(lot.photo)}" alt=""></div>` : ''}
+    <h1>${esc(e.name)}</h1><h2>${esc(e.team)}</h2><div class="num" style="color:var(--accent)">${cr(e.price)}</div>${e.rtm ? '<span class="tag green">Right to match</span>' : ''}`, 4500);
+  const seat = owner && document.querySelector(`.seat[data-id="${owner.id}"]`);
+  seat?.classList.add('won'); shownSale = owner?.id;
+  setTimeout(() => { shownSale = null; seat?.classList.remove('won'); }, 10000);
+  [0, 220].forEach(t => setTimeout(() => tone(110, .25), 350 + t));
+  setTimeout(() => say(`Sold! ${e.name} goes to ${e.team} for ${e.price / 100} crore rupees`), 1100);
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('span');
+    c.className = 'confetti'; c.style.background = ['#ff6a00', '#ffffff', '#1ed633', '#ffc527'][i % 4];
+    c.style.left = Math.random() * 100 + 'vw'; c.style.animationDelay = .4 + Math.random() + 's';
+    document.body.append(c); setTimeout(() => c.remove(), 4800);
+  }
+}
+
+/* ---------- wheel: auctioneer only ---------- */
+const images = {};
+const image = src => { if (!images[src]) { images[src] = new Image(); images[src].src = src; images[src].onload = () => ADMIN && paint(); } return images[src]; };
+let wheel = { names: [], faces: [], rot: 0 };
+function draw(names, faces) { wheel = { names, faces, rot: 0 }; paint(); }
+function paint() {
+  const x = $('#wheel').getContext('2d'), { names, faces, rot } = wheel, n = names.length || 1, a = 2 * Math.PI / n;
+  const disc = (r, color) => { x.fillStyle = color; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); };
+  x.clearRect(0, 0, 680, 680); x.save(); x.translate(340, 340); disc(340, '#ffc527'); disc(326, '#000');
+  x.save(); x.rotate(rot - Math.PI / 2);
+  names.forEach((name, i) => {
+    x.save(); x.rotate(i * a);
+    x.fillStyle = i === n - 1 && n % 2 ? '#0b5c18' : ['#ff6a00', '#18181f'][i % 2];
+    x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 316, -a / 2, a / 2); x.fill();
+    x.fillStyle = '#fff'; x.font = '800 21px Manrope, sans-serif'; x.textAlign = 'right'; x.fillText(name, 232, 8, 140);
+    const img = faces[i] && image(faces[i]);
+    if (img?.complete && img.naturalWidth) {
+      x.translate(276, 0); x.rotate(Math.PI / 2); x.beginPath(); x.arc(0, 0, 34, 0, 7); x.clip();
+      const k = 68 / Math.min(img.naturalWidth, img.naturalHeight);
+      x.drawImage(img, -img.naturalWidth * k / 2, -34, img.naturalWidth * k, img.naturalHeight * k);
+    }
+    x.restore();
+  });
+  x.restore();
+  disc(72, '#ffc527'); disc(64, '#000');
+  const mark = image(MARK);
+  if (mark.complete && mark.naturalWidth) x.drawImage(mark, -56, -56 * mark.naturalHeight / mark.naturalWidth, 112, 112 * mark.naturalHeight / mark.naturalWidth);
+  x.restore();
+}
+
+function spin(e) {
+  spinning = true;
+  location.hash = '';
+  if (!ADMIN) {
+    // owners never see the wheel: they wait while the auctioneer spins, then meet the player
+    overlay('<div class="ball"></div><h1>Next player coming up</h1><p>The auctioneer is spinning</p>');
+    return setTimeout(() => { spinning = false; reveal(); }, SPIN_MS);
+  }
+  draw(e.names, e.faces);
+  $('#live').innerHTML = '<h2>Spinning</h2>';
+  $('#wheel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const a = 2 * Math.PI / e.names.length, end = 12 * Math.PI - e.index * a, start = performance.now();
+  let seg = 0;
+  (function step(ms) {
+    const p = Math.max(0, Math.min(1, (ms - start) / SPIN_MS));
+    wheel.rot = end * (1 - (1 - p) ** 4); paint();
+    const now = Math.floor(wheel.rot / a + .5);
+    if (now !== seg) { seg = now; tone(700 + 500 * p, .05); navigator.vibrate?.(8); }
+    if (p < 1) return requestAnimationFrame(step);
+    setTimeout(() => { spinning = false; reveal(); }, 700);
+  })(start);
+}
+
+function apply(s) {
+  if (s.at < last) return;
+  last = s.at; latest = s;
+  if (s.event?.type === 'spin') return spin(s.event);
+  if (spinning) return;
+  const open = [...all('#teams details[open]')].map(d => d.dataset.owner);
+  render(s);
+  open.forEach(id => $(`#teams details[data-owner="${id}"]`)?.setAttribute('open', ''));
+  if (ADMIN && !s.live) draw(s.pool, s.faces);
+  if (ADMIN) franchisePanel(s);
+  if (s.event?.type === 'franchise') soldFranchise(s.event);
+  if (s.event?.type === 'sold') sold(s.event);
+  else if (shownSale) $(`.seat[data-id="${shownSale}"]`)?.classList.add('won');
+}
+
+function soldFranchise(e) {
+  overlay(`<div class="stamp">SOLD</div>${e.logo ? `<img class="big-crest" src="${esc(e.logo)}" alt="">` : ''}<h1>${esc(e.name)}</h1><h2>${esc(e.team)}</h2><div class="num" style="color:var(--accent)">${cr(e.price)}</div>`, 4500);
+  [0, 220].forEach(t => setTimeout(() => tone(110, .25), t));
+  setTimeout(() => say(`Sold! ${e.name} goes to ${e.team} for ${e.price / 100} crore rupees`), 900);
+}
+
+/* franchise auction: franchise, then owner, then sold */
+let pickCode, pickOwner, mode;
+function setMode(m) {
+  mode = m;
+  all('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== m);
+  all('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+}
+function franchisePanel(s) {
+  if (!mode) setMode(!s.live && s.franchises.filter(f => f.owner).length < Math.min(10, s.owners.length) ? 'franchise' : 'player');
+  if (s.franchises.find(f => f.code === pickCode)?.owner) pickCode = null;
+  if (s.owners.find(o => o.id === pickOwner)?.franchise) pickOwner = null;
+  $('#fr-list').innerHTML = s.franchises.map(f => `<button type="button" data-code="${f.code}" class="${f.code === pickCode ? 'on' : ''}" ${f.owner ? 'disabled' : ''} title="${esc(f.name)}">${f.logo ? `<img src="${esc(f.logo)}" alt="">` : ''}<b>${f.code}</b><small>${f.owner ? esc(f.owner) : 'Available'}</small></button>`).join('');
+  $('#fr-owners').innerHTML = s.owners.filter(o => !o.franchise).map(o => `<button type="button" data-owner="${o.id}" class="${o.id === pickOwner ? 'on' : ''}">${esc(o.team)}</button>`).join('') || '<p>Every owner has a franchise.</p>';
+  if (s.tenth_price) {
+    $('#fr-price').value = s.tenth_price / 100; $('#fr-price').readOnly = true;
+    $('#fr-note').textContent = 'Last franchise: fixed at the average of the first nine.';
+  }
+  ready();
+}
+const ready = () => { $('#fr-sold').disabled = !(pickCode && pickOwner && Number($('#fr-price').value) >= 1); };
+if (ADMIN) {
+  all('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  $('#fr-list').onclick = e => { const b = e.target.closest('[data-code]'); if (b) { pickCode = b.dataset.code; franchisePanel(latest); } };
+  $('#fr-owners').onclick = e => { const b = e.target.closest('[data-owner]'); if (b) { pickOwner = Number(b.dataset.owner); franchisePanel(latest); } };
+  $('#fr-price').oninput = ready;
+  $('#fr-sold').onclick = async () => {
+    $('#fr-sold').disabled = true;
+    if (await post('franchise', { code: pickCode, owner_id: pickOwner, price: $('#fr-price').value })) { pickCode = pickOwner = null; if (!latest.tenth_price) $('#fr-price').value = ''; }
+    ready();
+  };
+}
+
+async function post(action, data) {
+  try {
+    const r = await fetch(`/ctl/room/${action}`, { method: 'POST', body: new URLSearchParams(data), headers: { 'X-CSRF-Token': $('meta[name=csrf-token]')?.content, Accept: 'application/json' } });
+    if (r.ok) return true;
+    alert((await r.json().catch(() => ({}))).error || 'That did not work. Reload and try again.');
+  } catch { alert('No connection. Check the tunnel and try again.'); }
+  return false;
+}
+
+function connect() {
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/cable`);
+  ws.onopen = () => ws.send(JSON.stringify({ command: 'subscribe', identifier: JSON.stringify({ channel: 'CtlRoomChannel' }) }));
+  ws.onmessage = m => {
+    const d = JSON.parse(m.data);
+    if (d.type === 'confirm_subscription') { $('#status').textContent = 'Live'; $('#status').classList.add('ok'); }
+    if (!d.type && d.message) apply(d.message);
+  };
+  ws.onclose = () => { $('#status').textContent = 'Reconnecting'; $('#status').classList.remove('ok'); setTimeout(connect, 2000); };
+}
+
+function tab() {
+  const now = ['teams', 'log'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'room';
+  all('[data-tab]').forEach(t => t.hidden = t.dataset.tab !== now);
+  all('.nav a[data-key]').forEach(n => n.classList.toggle('on', n.dataset.key === now));
+  $('#nav')?.classList.remove('open');
+}
+addEventListener('hashchange', tab);
+
+$('#snd').onclick = e => { audio = new AudioContext(); say('Welcome to the auction room'); e.target.hidden = true; };
+all('[data-do]').forEach(b => b.onclick = async () => {
+  b.disabled = true;
+  const ok = await post(b.dataset.do, { owner_id: $('#owner')?.value, price: $('#price')?.value, rtm: $('#rtm')?.checked ? '1' : '0' });
+  if (ok && b.dataset.do === 'sell') { $('#price').value = ''; $('#rtm').checked = false; }
+  b.disabled = false;
+});
+
+tab();
+apply(<%= raw json_escape(@state.to_json) %>);
+if (ADMIN && latest.live) draw(latest.pool, latest.faces);
+connect();
+})();
+</script>

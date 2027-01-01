@@ -326,7 +326,7 @@
         <h2 class="loser-title">Tough Luck!</h2>
         <p class="victory-message">You finished in the <span style="color:#f5576c; font-weight:700;">Bottom Zone</span></p>
         <div class="rank-display-large">
-          <span class="rank-number-large" style="background: linear-gradient(135deg,#f5576c,#f093fb); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">
+          <span class="rank-number-large" style="background: linear-gradient(135deg,#f5576c,#f7a426); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">
             <%= @current_rank %>
           </span>
           <span class="rank-suffix-large">
@@ -347,15 +347,15 @@
 <style>
   /* CSS Variables for Easy Theming */
   :root {
-    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    --success-gradient: linear-gradient(135deg, #48c6ef 0%, #6f86d6 100%);
-    --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --primary-gradient: linear-gradient(135deg, #db620c 0%, #745b36 100%);
+    --success-gradient: linear-gradient(135deg, #f7a56b 0%, #e1650c 100%);
+    --warning-gradient: linear-gradient(135deg, #f7a426 0%, #f5576c 100%);
     --gold-gradient: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
-    --dark-bg: #0f0f23;
-    --card-bg: #1a1a2e;
-    --card-bg-light: #242438;
+    --dark-bg: #12110f;
+    --card-bg: #1e1c19;
+    --card-bg-light: #282522;
     --text-primary: #ffffff;
-    --text-secondary: #b3b3cc;
+    --text-secondary: #b8b4b1;
     --border-color: rgba(255, 255, 255, 0.1);
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
     --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.2);
@@ -383,7 +383,7 @@
   .fantasy-cricket-app {
     min-height: 100vh;
     padding-bottom: 40px;
-    background: linear-gradient(180deg, #0f0f23 0%, #1a1a2e 100%);
+    background: linear-gradient(180deg, #12110f 0%, #1e1c19 100%);
   }
 
   /* Header Section */
@@ -546,7 +546,7 @@
     border-radius: var(--radius-sm);
     border: none;
     background: rgba(255, 255, 255, 0.95);
-    color: #667eea;
+    color: #db620c;
     font-weight: 600;
     font-size: 14px;
     cursor: pointer;
@@ -622,12 +622,12 @@
 
   .stat-icon-purple {
     background: var(--primary-gradient);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 4px 12px rgba(219, 98, 12, 0.3);
   }
 
   .stat-icon-blue {
     background: var(--success-gradient);
-    box-shadow: 0 4px 12px rgba(72, 198, 239, 0.3);
+    box-shadow: 0 4px 12px rgba(247, 165, 107, 0.3);
   }
 
   .stat-content {
@@ -640,7 +640,7 @@
     font-weight: 700;
     line-height: 1;
     margin-bottom: 4px;
-    background: linear-gradient(135deg, #ffffff 0%, #b3b3cc 100%);
+    background: linear-gradient(135deg, #ffffff 0%, #b8b4b1 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -731,7 +731,7 @@
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    border: 2px solid #667eea;
+    border: 2px solid #db620c;
     animation: pulse-ring 2s infinite;
   }
 
@@ -889,8 +889,8 @@
   }
 
   .row-winner {
-    background: linear-gradient(90deg, rgba(72, 198, 239, 0.05) 0%, transparent 100%);
-    border-left: 3px solid #48c6ef;
+    background: linear-gradient(90deg, rgba(247, 165, 107, 0.05) 0%, transparent 100%);
+    border-left: 3px solid #f7a56b;
   }
 
   .row-loser {
@@ -936,8 +936,8 @@
   }
 
   .tag-success {
-    background: rgba(72, 198, 239, 0.15);
-    color: #48c6ef;
+    background: rgba(247, 165, 107, 0.15);
+    color: #f7a56b;
   }
 
   .tag-danger {
@@ -1048,20 +1048,20 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: rgba(102, 126, 234, 0.1);
-    color: #667eea;
+    background: rgba(219, 98, 12, 0.1);
+    color: #db620c;
     text-decoration: none;
     transition: var(--transition);
     font-size: 12px;
   }
 
   .btn-view-compact:active {
-    background: rgba(102, 126, 234, 0.2);
+    background: rgba(219, 98, 12, 0.2);
     transform: scale(0.95);
   }
 
   .btn-view-compact:hover {
-    color: #667eea;
+    color: #db620c;
   }
 
   /* Mobile Specific Optimizations */
@@ -1257,7 +1257,7 @@
   }
 
   .winning-zone {
-    color: #48c6ef;
+    color: #f7a56b;
     font-weight: 700;
   }
 
@@ -1314,7 +1314,7 @@
   }
 
   .btn-share-victory {
-    background: #25D366;
+    background: #25d43a;
     color: white;
     display: flex;
     align-items: center;
@@ -1511,7 +1511,7 @@
     justify-content: center;
     font-size: 28px;
     color: white;
-    box-shadow: 0 0 0 12px rgba(102, 126, 234, 0.2), 0 0 0 24px rgba(102, 126, 234, 0.1);
+    box-shadow: 0 0 0 12px rgba(219, 98, 12, 0.2), 0 0 0 24px rgba(219, 98, 12, 0.1);
     animation: tap-pulse 1.8s infinite;
   }
 
@@ -1542,12 +1542,12 @@
   }
 
   .tap-screen-win {
-    background: linear-gradient(135deg, rgba(102,126,234,0.15) 0%, rgba(118,75,162,0.15) 100%);
-    border: 1px dashed rgba(102,126,234,0.4);
+    background: linear-gradient(135deg, rgba(219,98,12,0.15) 0%, rgba(116,91,54,0.15) 100%);
+    border: 1px dashed rgba(219,98,12,0.4);
   }
 
   .tap-screen-lose {
-    background: linear-gradient(135deg, rgba(245,87,108,0.15) 0%, rgba(240,147,251,0.15) 100%);
+    background: linear-gradient(135deg, rgba(245,87,108,0.15) 0%, rgba(247,164,38,0.15) 100%);
     border: 1px dashed rgba(245,87,108,0.4);
   }
 
@@ -1567,7 +1567,7 @@
     font-size: 32px;
     color: white;
     margin: 0 auto 20px;
-    box-shadow: 0 0 0 16px rgba(102,126,234,0.12), 0 0 0 32px rgba(102,126,234,0.06);
+    box-shadow: 0 0 0 16px rgba(219,98,12,0.12), 0 0 0 32px rgba(219,98,12,0.06);
     animation: tap-pulse 1.6s ease-in-out infinite;
   }
 
@@ -1637,14 +1637,14 @@
   .loser-title {
     font-size: 28px;
     margin: 0 0 12px 0;
-    background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+    background: linear-gradient(135deg, #f5576c 0%, #f7a426 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   .loser-continue-btn {
-    background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%) !important;
+    background: linear-gradient(135deg, #f5576c 0%, #f7a426 100%) !important;
   }
 </style>
 

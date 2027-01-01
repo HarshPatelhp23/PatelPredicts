@@ -1,10 +1,10 @@
 <% 
   # Determine role styling
   role_colors = {
-    'wicket_keeper' => {bg: '#3b82f6', light: '#60a5fa'},
-    'batsman' => {bg: '#8b5cf6', light: '#a78bfa'},
+    'wicket_keeper' => {bg: '#da610a', light: '#f8822e'},
+    'batsman' => {bg: '#ae6c09', light: '#de890a'},
     'all_rounder' => {bg: '#f59e0b', light: '#fbbf24'},
-    'bowler' => {bg: '#10b981', light: '#34d399'}
+    'bowler' => {bg: '#10bd24', light: '#26d83b'}
   }
   role_color = role_colors[player.role] || {bg: '#6b7280', light: '#9ca3af'}
   
@@ -356,7 +356,7 @@
 /* Matches Section */
 .matches-section {
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.5));
-  border-top: 2px solid rgba(76, 175, 80, 0.3);
+  border-top: 2px solid rgba(76, 175, 87, 0.3);
 }
 
 .matches-toggle {
@@ -375,7 +375,7 @@
 }
 
 .matches-toggle:active {
-  background: rgba(76, 175, 80, 0.2);
+  background: rgba(76, 175, 87, 0.2);
 }
 
 .matches-info {
@@ -399,7 +399,7 @@
   transform: translate(-50%, -50%);
   width: 10px;
   height: 10px;
-  background: #4CAF50;
+  background: #4caf57;
   border-radius: 50%;
   z-index: 2;
 }
@@ -411,7 +411,7 @@
   transform: translate(-50%, -50%);
   width: 16px;
   height: 16px;
-  border: 2px solid #4CAF50;
+  border: 2px solid #4caf57;
   border-radius: 50%;
   animation: pulse-animation 1.5s ease-out infinite;
   z-index: 1;
@@ -469,7 +469,7 @@
   width: 56px;
   height: 56px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.2));
+  background: linear-gradient(135deg, rgba(174, 108, 9, 0.2), rgba(193, 120, 10, 0.2));
   border: 2px solid var(--border-subtle);
   display: flex;
   align-items: center;
@@ -542,7 +542,7 @@
   background: rgba(255, 255, 255, 0.03);
   border-radius: 10px;
   margin-bottom: 8px;
-  border-left: 3px solid #4CAF50;
+  border-left: 3px solid #4caf57;
 }
 
 .match-item-mobile:last-child {
@@ -554,7 +554,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #4CAF50, #45a049);
+  background: linear-gradient(135deg, #4caf57, #45a04f);
   border-radius: 10px;
   padding: 8px;
   min-width: 50px;
@@ -599,7 +599,7 @@
 
 .team-mobile .player-team {
   font-weight: 700;
-  color: #4CAF50;
+  color: #4caf57;
 }
 
 .team-logo-mini {
@@ -659,9 +659,9 @@
 }
 
 .status-badge-mobile.playing {
-  background: rgba(16, 185, 129, 0.2);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: rgba(16, 189, 36, 0.2);
+  color: #26d83b;
+  border: 1px solid rgba(16, 189, 36, 0.3);
 }
 
 .status-badge-mobile.bench {
@@ -715,8 +715,8 @@
 }
 
 .checkbox-container-mobile input:checked ~ .checkmark {
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
-  border-color: #3b82f6;
+  background: linear-gradient(135deg, #da610a, #b25009);
+  border-color: #da610a;
 }
 
 .checkbox-container-mobile input:checked ~ .checkmark::after {

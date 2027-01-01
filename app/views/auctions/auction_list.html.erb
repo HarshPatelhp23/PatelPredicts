@@ -12,18 +12,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #2c3e50;
-      --secondary: #3498db;
+      --primary: #403c37;
+      --secondary: #ec6a0c;
       --accent: #e74c3c;
-      --success: #2ecc71;
+      --success: #24cf38;
       --warning: #f39c12;
       --light: #ecf0f1;
-      --dark: #2c3e50;
+      --dark: #403c37;
     }
     
     body {
       font-family: 'Poppins', sans-serif;
-      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      background: linear-gradient(135deg, #f5f7fa 0%, #dfcabc 100%);
       min-height: 100vh;
     }
     
@@ -41,12 +41,12 @@
       font-weight: 600;
       transform: translateY(0);
       transition: all 0.3s ease;
-      box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
+      box-shadow: 0 4px 10px rgba(36, 207, 56, 0.3);
     }
     
     .back-button:hover {
       transform: translateY(-3px);
-      box-shadow: 0 7px 15px rgba(46, 204, 113, 0.4);
+      box-shadow: 0 7px 15px rgba(36, 207, 56, 0.4);
     }
     
     .back-button:active {
@@ -68,19 +68,19 @@
     }
     
     .stats-card {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #db620c 0%, #745b36 100%);
       color: white;
       border-radius: 12px;
       padding: 15px;
       margin-bottom: 20px;
-      box-shadow: 0 8px 15px rgba(102, 126, 234, 0.25);
+      box-shadow: 0 8px 15px rgba(219, 98, 12, 0.25);
       transition: all 0.3s ease;
       height: 100%;
     }
     
     .stats-card:hover {
       transform: translateY(-5px);
-      box-shadow: 0 15px 25px rgba(102, 126, 234, 0.3);
+      box-shadow: 0 15px 25px rgba(219, 98, 12, 0.3);
     }
     
     .stats-icon {
@@ -127,9 +127,9 @@
     }
     
     .nav-link.active {
-      background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+      background: linear-gradient(135deg, #ec6a0c 0%, #403c37 100%);
       color: white;
-      box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+      box-shadow: 0 5px 15px rgba(236, 106, 12, 0.3);
     }
     
     .table {
@@ -153,7 +153,7 @@
     }
     
     .table-sold thead {
-      background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+      background: linear-gradient(135deg, #ec6a0c 0%, #403c37 100%);
       color: white;
     }
     
@@ -167,7 +167,7 @@
     }
     
     .player-row:hover {
-      background-color: rgba(52, 152, 219, 0.05);
+      background-color: rgba(236, 106, 12, 0.05);
       transform: scale(1.01);
     }
     
@@ -211,8 +211,8 @@
     }
     
     .team-badge {
-      background-color: rgba(46, 204, 113, 0.1);
-      color: #2ecc71;
+      background-color: rgba(36, 207, 56, 0.1);
+      color: #24cf38;
       padding: 5px 10px;
       border-radius: 20px;
       font-weight: 600;
@@ -229,14 +229,14 @@
     
     .batting-bar {
       height: 100%;
-      background: linear-gradient(to right, #2ecc71, #27ae60);
+      background: linear-gradient(to right, #24cf38, #1faf30);
       border-radius: 5px;
       position: relative;
     }
     
     .bowling-bar {
       height: 100%;
-      background: linear-gradient(to right, #3498db, #2980b9);
+      background: linear-gradient(to right, #ec6a0c, #c8590b);
       border-radius: 5px;
       position: relative;
     }
@@ -296,8 +296,8 @@
     }
     
     .search-input:focus {
-      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
-      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(236, 106, 12, 0.2);
+      border-color: #ec6a0c;
     }
     
     .search-icon {
@@ -366,6 +366,8 @@
       }
     }
   </style>
+  <%= render 'layouts/brand_head' %>
+  <%= stylesheet_link_tag 'brand' %>
 </head>
 <body>
   <div class="container auction-dashboard">
@@ -392,14 +394,14 @@
         </div>
       </div>
       <div class="col-6 col-md-3 mt-4">
-        <div class="stats-card" style="background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);">
+        <div class="stats-card" style="background: linear-gradient(135deg, #1faf30 0%, #a8e063 100%);">
           <i class="fas fa-clock stats-icon"></i>
           <div class="stats-title">Upcoming</div>
           <div class="stats-value" id="upcomingPlayers">0</div>
         </div>
       </div>
       <div class="col-6 col-md-3 mt-4">
-        <div class="stats-card" style="background: linear-gradient(135deg, #4776E6 0%, #8E54E9 100%);">
+        <div class="stats-card" style="background: linear-gradient(135deg, #ca5a0b 0%, #a76809 100%);">
           <i class="fas fa-crown stats-icon"></i>
           <div class="stats-title">Teams</div>
           <div class="stats-value" id="totalTeams">0</div>

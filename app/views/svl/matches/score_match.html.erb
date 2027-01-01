@@ -19,7 +19,7 @@
 /* ─── SVL Scorer — scoped styles ─── */
 .svl-scorer-wrap {
   min-height: 100dvh;
-  background: #0a0f1a;
+  background: #100e0d;
   font-family: 'Nunito', sans-serif;
   color: #f1f5f9;
   display: flex;
@@ -36,7 +36,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 14px 16px 10px;
-  background: rgba(10,15,26,0.95);
+  background: rgba(16,14,13,0.95);
   border-bottom: 1px solid rgba(255,255,255,0.07);
   position: sticky; top: 0; z-index: 50;
   backdrop-filter: blur(12px);
@@ -46,12 +46,12 @@
   width: 36px; height: 36px; border-radius: 50%;
   background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
   display: flex; align-items: center; justify-content: center;
-  color: #94a3b8; cursor: pointer; text-decoration: none;
+  color: #a6a19c; cursor: pointer; text-decoration: none;
   transition: background .15s;
 }
 .svl-topbar-back:hover { background: rgba(255,255,255,0.1); }
 .svl-topbar-title { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: #f59e0b; letter-spacing: .5px; }
-.svl-topbar-sub { font-size: 9px; color: #64748b; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; margin-top: 1px; }
+.svl-topbar-sub { font-size: 9px; color: #78726c; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; margin-top: 1px; }
 .svl-topbar-right { width: 36px; }
 
 /* ── SCREENS ── */
@@ -66,7 +66,7 @@
   display: flex; flex-direction: column; gap: 20px;
 }
 .svl-select-label {
-  font-size: 11px; font-weight: 700; color: #64748b;
+  font-size: 11px; font-weight: 700; color: #78726c;
   letter-spacing: 1.5px; text-transform: uppercase;
   margin-bottom: 8px;
 }
@@ -88,9 +88,9 @@
 }
 .svl-team-btn:active { transform: scale(.97); }
 .svl-team-btn.selected-a {
-  background: rgba(16,185,129,0.12);
-  border-color: #10b981;
-  color: #34d399;
+  background: rgba(16,189,36,0.12);
+  border-color: #10bd24;
+  color: #26d83b;
 }
 .svl-team-btn.selected-b {
   background: rgba(245,158,11,0.12);
@@ -101,7 +101,7 @@
   width: 40px; height: 40px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 700;
-  background: rgba(255,255,255,0.08); color: #94a3b8;
+  background: rgba(255,255,255,0.08); color: #a6a19c;
 }
 .svl-team-av-img {
   background: rgba(255,255,255,0.06) !important;
@@ -116,12 +116,12 @@
   line-height: 1.3; letter-spacing: .2px;
   max-width: 100%; word-break: break-word;
 }
-.svl-team-btn.selected-a .svl-team-av { background: rgba(16,185,129,0.2); color: #34d399; }
+.svl-team-btn.selected-a .svl-team-av { background: rgba(16,189,36,0.2); color: #26d83b; }
 .svl-team-btn.selected-b .svl-team-av { background: rgba(245,158,11,0.2); color: #fbbf24; }
 .svl-team-check {
   position: absolute; top: 8px; right: 8px;
   width: 18px; height: 18px; border-radius: 50%;
-  background: #10b981; color: #fff;
+  background: #10bd24; color: #fff;
   display: none; align-items: center; justify-content: center;
   font-size: 10px; font-weight: 700;
 }
@@ -133,13 +133,13 @@
   font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
   padding: 2px 8px; border-radius: 20px; margin-bottom: 4px;
 }
-.badge-a { background: rgba(16,185,129,0.15); color: #34d399; }
+.badge-a { background: rgba(16,189,36,0.15); color: #26d83b; }
 .badge-b { background: rgba(245,158,11,0.15); color: #fbbf24; }
 
 .svl-divider-vs {
   text-align: center;
   font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700;
-  color: #475569;
+  color: #58544f;
   display: flex; align-items: center; gap: 10px;
 }
 .svl-divider-vs::before, .svl-divider-vs::after {
@@ -150,7 +150,7 @@
   display: flex; flex-direction: column; gap: 8px;
 }
 .svl-match-type-label {
-  font-size: 11px; font-weight: 700; color: #64748b;
+  font-size: 11px; font-weight: 700; color: #78726c;
   letter-spacing: 1.5px; text-transform: uppercase;
 }
 .svl-match-type-grid {
@@ -172,10 +172,10 @@
 .svl-type-icon { font-size: 20px; line-height: 1; }
 .svl-type-name {
   font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 700;
-  color: #94a3b8; letter-spacing: .3px;
+  color: #a6a19c; letter-spacing: .3px;
 }
 .svl-type-btn.active .svl-type-name { color: #fbbf24; }
-.svl-type-sub { font-size: 9px; color: #475569; letter-spacing: .5px; }
+.svl-type-sub { font-size: 9px; color: #58544f; letter-spacing: .5px; }
 .svl-type-btn.active .svl-type-sub { color: rgba(245,158,11,0.6); }
 
 /* Knockout badge on scorer screen */
@@ -195,12 +195,12 @@
 }
 .svl-start-btn {
   width: 100%; padding: 16px;
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(135deg, #10bd24, #059816);
   color: #fff; font-family: 'Rajdhani', sans-serif;
   font-size: 17px; font-weight: 700; letter-spacing: .5px;
   border: none; border-radius: 14px; cursor: pointer;
   transition: all .15s; margin-top: auto;
-  box-shadow: 0 4px 20px rgba(16,185,129,0.3);
+  box-shadow: 0 4px 20px rgba(16,189,36,0.3);
   opacity: .4; pointer-events: none;
 }
 .svl-start-btn.ready { opacity: 1; pointer-events: all; }
@@ -226,7 +226,7 @@
   transition: background .3s;
   position: relative; overflow: hidden;
 }
-.svl-set-pip.done-a { background: #10b981; }
+.svl-set-pip.done-a { background: #10bd24; }
 .svl-set-pip.done-b { background: #f59e0b; }
 .svl-set-pip.active {
   background: rgba(255,255,255,0.15);
@@ -235,7 +235,7 @@
 @keyframes setpulse { 0%,100%{opacity:1} 50%{opacity:.5} }
 .svl-set-label {
   font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 700;
-  color: #64748b; letter-spacing: 1.5px; text-transform: uppercase;
+  color: #78726c; letter-spacing: 1.5px; text-transform: uppercase;
   min-width: 50px; text-align: center;
 }
 
@@ -264,7 +264,7 @@
   letter-spacing: 1px; text-transform: uppercase;
   opacity: .6;
 }
-.team-a .svl-team-name-score { color: #34d399; }
+.team-a .svl-team-name-score { color: #26d83b; }
 .team-b .svl-team-name-score { color: #fbbf24; }
 
 .svl-big-score {
@@ -274,7 +274,7 @@
   transition: transform .1s ease, color .15s;
   will-change: transform;
 }
-.team-a .svl-big-score { color: #34d399; }
+.team-a .svl-big-score { color: #26d83b; }
 .team-b .svl-big-score { color: #fbbf24; }
 
 .svl-big-score.bump {
@@ -287,7 +287,7 @@
 }
 
 .svl-tap-hint {
-  font-size: 10px; color: #475569; letter-spacing: 1px;
+  font-size: 10px; color: #58544f; letter-spacing: 1px;
   text-transform: uppercase; margin-top: 4px;
 }
 
@@ -323,29 +323,29 @@
   background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
   border-radius: 10px; padding: 8px 14px; flex-shrink: 0; min-width: 64px;
 }
-.svl-set-score-chip.won-a { border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.07); }
+.svl-set-score-chip.won-a { border-color: rgba(16,189,36,0.4); background: rgba(16,189,36,0.07); }
 .svl-set-score-chip.won-b { border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.07); }
-.svl-set-chip-label { font-size: 9px; color: #64748b; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.svl-set-chip-label { font-size: 9px; color: #78726c; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
 .svl-set-chip-score { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: #f1f5f9; }
-.svl-set-chip-score span:first-child { color: #34d399; }
-.svl-set-chip-score .sep { color: #475569; margin: 0 2px; font-size: 14px; }
+.svl-set-chip-score span:first-child { color: #26d83b; }
+.svl-set-chip-score .sep { color: #58544f; margin: 0 2px; font-size: 14px; }
 .svl-set-chip-score span:last-child { color: #fbbf24; }
 
 /* Action buttons */
 .svl-actions {
   display: flex; gap: 10px; padding: 12px 16px;
   padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  background: rgba(10,15,26,0.9); border-top: 1px solid rgba(255,255,255,0.07);
+  background: rgba(16,14,13,0.9); border-top: 1px solid rgba(255,255,255,0.07);
   flex-shrink: 0;
 }
 .svl-end-set-btn {
   flex: 1; padding: 14px;
-  background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3);
-  color: #60a5fa; font-family: 'Rajdhani', sans-serif;
+  background: rgba(218,97,10,0.12); border: 1px solid rgba(218,97,10,0.3);
+  color: #f8822e; font-family: 'Rajdhani', sans-serif;
   font-size: 15px; font-weight: 700; letter-spacing: .5px;
   border-radius: 12px; cursor: pointer; transition: all .15s;
 }
-.svl-end-set-btn:active { background: rgba(59,130,246,0.2); transform: scale(.98); }
+.svl-end-set-btn:active { background: rgba(218,97,10,0.2); transform: scale(.98); }
 .svl-end-match-btn {
   flex: 1; padding: 14px;
   background: linear-gradient(135deg, rgba(239,68,68,0.15), rgba(185,28,28,0.1));
@@ -377,7 +377,7 @@
   font-size: 28px; font-weight: 700; color: #f59e0b;
   text-align: center; letter-spacing: .5px;
 }
-.svl-result-sub { font-size: 13px; color: #64748b; text-align: center; }
+.svl-result-sub { font-size: 13px; color: #78726c; text-align: center; }
 
 .svl-result-card {
   width: 100%;
@@ -388,7 +388,7 @@
 .svl-result-card-hdr {
   padding: 12px 16px;
   background: rgba(0,0,0,0.3);
-  font-size: 10px; font-weight: 700; color: #64748b;
+  font-size: 10px; font-weight: 700; color: #78726c;
   letter-spacing: 1.5px; text-transform: uppercase;
 }
 .svl-result-set-row {
@@ -397,15 +397,15 @@
 }
 .svl-result-set-num {
   font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 700;
-  color: #64748b; letter-spacing: 1px; width: 40px; text-transform: uppercase;
+  color: #78726c; letter-spacing: 1px; width: 40px; text-transform: uppercase;
 }
 .svl-result-set-score {
   flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
 }
-.svl-rss-a { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: #34d399; }
+.svl-rss-a { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: #26d83b; }
 .svl-rss-b { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: #fbbf24; }
-.svl-rss-sep { font-family: 'Rajdhani', sans-serif; font-size: 16px; color: #475569; }
-.svl-result-set-winner { font-size: 10px; color: #64748b; width: 60px; text-align: right; }
+.svl-rss-sep { font-family: 'Rajdhani', sans-serif; font-size: 16px; color: #58544f; }
+.svl-result-set-winner { font-size: 10px; color: #78726c; width: 60px; text-align: right; }
 
 .svl-result-totals {
   width: 100%; display: flex; gap: 10px;
@@ -421,18 +421,18 @@
 }
 .svl-rtc-name {
   font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 700;
-  letter-spacing: .5px; color: #94a3b8; margin-bottom: 8px;
+  letter-spacing: .5px; color: #a6a19c; margin-bottom: 8px;
   text-transform: uppercase;
 }
 .svl-result-total-card.winner .svl-rtc-name { color: #fbbf24; }
 .svl-rtc-pts { font-family: 'Rajdhani', sans-serif; font-size: 32px; font-weight: 700; color: #f1f5f9; }
-.svl-rtc-lbl { font-size: 10px; color: #64748b; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
-.svl-rtc-sets { font-size: 12px; color: #64748b; margin-top: 6px; }
+.svl-rtc-lbl { font-size: 10px; color: #78726c; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+.svl-rtc-sets { font-size: 12px; color: #78726c; margin-top: 6px; }
 
 .svl-save-btn {
   width: 100%; padding: 16px;
   background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: #0f172a; font-family: 'Rajdhani', sans-serif;
+  color: #191716; font-family: 'Rajdhani', sans-serif;
   font-size: 17px; font-weight: 700; letter-spacing: .5px;
   border: none; border-radius: 14px; cursor: pointer;
   transition: all .15s; box-shadow: 0 4px 20px rgba(245,158,11,0.3);
@@ -443,10 +443,10 @@
 .svl-discard-btn {
   width: 100%; padding: 14px;
   background: transparent; border: 1px solid rgba(255,255,255,0.1);
-  color: #64748b; font-size: 14px; border-radius: 12px;
+  color: #78726c; font-size: 14px; border-radius: 12px;
   cursor: pointer; transition: all .15s;
 }
-.svl-discard-btn:hover { border-color: rgba(255,255,255,0.2); color: #94a3b8; }
+.svl-discard-btn:hover { border-color: rgba(255,255,255,0.2); color: #a6a19c; }
 
 /* ── Overlay / sheet ── */
 .svl-overlay {
@@ -459,7 +459,7 @@
 .svl-overlay.open { opacity: 1; pointer-events: all; }
 .svl-sheet {
   width: 100%; max-width: 480px;
-  background: #131e2e; border-radius: 24px 24px 0 0;
+  background: #1f1d1b; border-radius: 24px 24px 0 0;
   border-top: 1px solid rgba(255,255,255,0.1);
   padding: 20px 20px 36px;
   transform: translateY(100%); transition: transform .28s cubic-bezier(0.4,0,0.2,1);
@@ -467,7 +467,7 @@
 .svl-overlay.open .svl-sheet { transform: translateY(0); }
 .svl-sheet-handle { width: 36px; height: 4px; background: rgba(255,255,255,0.15); border-radius: 2px; margin: 0 auto 16px; }
 .svl-sheet-title { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: #f1f5f9; margin-bottom: 6px; }
-.svl-sheet-sub { font-size: 13px; color: #64748b; margin-bottom: 20px; }
+.svl-sheet-sub { font-size: 13px; color: #78726c; margin-bottom: 20px; }
 .svl-sheet-btns { display: flex; flex-direction: column; gap: 8px; }
 .svl-sheet-confirm {
   width: 100%; padding: 14px;
@@ -477,15 +477,15 @@
   border: none; border-radius: 12px; cursor: pointer; transition: all .15s;
 }
 .svl-sheet-confirm.blue {
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  background: linear-gradient(135deg, #da610a, #974408);
 }
 .svl-sheet-confirm:active { transform: scale(.98); }
 .svl-sheet-cancel {
   width: 100%; padding: 13px;
   background: transparent; border: 1px solid rgba(255,255,255,0.1);
-  color: #64748b; font-size: 14px; border-radius: 12px; cursor: pointer; transition: all .15s;
+  color: #78726c; font-size: 14px; border-radius: 12px; cursor: pointer; transition: all .15s;
 }
-.svl-sheet-cancel:hover { color: #94a3b8; border-color: rgba(255,255,255,0.2); }
+.svl-sheet-cancel:hover { color: #a6a19c; border-color: rgba(255,255,255,0.2); }
 
 /* Floating score ripple */
 .svl-score-ripple {
@@ -513,8 +513,8 @@
 .svl-toast {
   position: fixed; bottom: 90px; left: 50%;
   transform: translateX(-50%) translateY(20px);
-  background: rgba(15,23,42,0.95); border: 1px solid #10b981;
-  color: #34d399; font-family: 'Rajdhani', sans-serif;
+  background: rgba(25,23,22,0.95); border: 1px solid #10bd24;
+  color: #26d83b; font-family: 'Rajdhani', sans-serif;
   font-size: 14px; font-weight: 600;
   padding: 10px 20px; border-radius: 24px; z-index: 999;
   white-space: nowrap; transition: all .25s ease;
@@ -636,7 +636,7 @@
 
       <!-- Completed set scores -->
       <div class="svl-set-scores" id="set-scores-bar">
-        <div style="font-size:11px;color:#475569;display:flex;align-items:center;padding:0 4px">No completed sets yet</div>
+        <div style="font-size:11px;color:#58544f;display:flex;align-items:center;padding:0 4px">No completed sets yet</div>
       </div>
 
       <!-- Action buttons -->
@@ -817,7 +817,7 @@ function addPoint(side, event) {
   if (side === 'a') {
     scoreA++;
     historyA.push(1);
-    animateScore('score-a', event, '#34d399');
+    animateScore('score-a', event, '#26d83b');
   } else {
     scoreB++;
     historyB.push(1);
@@ -987,7 +987,7 @@ function showResult() {
         <span class="svl-rss-sep">–</span>
         <span class="svl-rss-b">${s.b}</span>
       </div>
-      <div class="svl-result-set-winner" style="color:${s.winner==='a'?'#34d399':s.winner==='b'?'#fbbf24':'#64748b'}">${winnerName}</div>`;
+      <div class="svl-result-set-winner" style="color:${s.winner==='a'?'#26d83b':s.winner==='b'?'#fbbf24':'#78726c'}">${winnerName}</div>`;
     setsList.appendChild(row);
   });
 
@@ -1075,7 +1075,7 @@ function discardMatch() {
   });
   document.getElementById('set-label').textContent = 'SET 1';
   document.getElementById('set-scores-bar').innerHTML =
-    '<div style="font-size:11px;color:#475569;display:flex;align-items:center;padding:0 4px">No completed sets yet</div>';
+    '<div style="font-size:11px;color:#58544f;display:flex;align-items:center;padding:0 4px">No completed sets yet</div>';
   document.getElementById('scorer-subtitle').textContent = 'Sugam Volleyball League';
 
   // Deselect teams
@@ -1089,7 +1089,7 @@ function discardMatch() {
 function renderSetScoresBar() {
   const bar = document.getElementById('set-scores-bar');
   if (!completedSets.length) {
-    bar.innerHTML = '<div style="font-size:11px;color:#475569;display:flex;align-items:center;padding:0 4px">No completed sets yet</div>';
+    bar.innerHTML = '<div style="font-size:11px;color:#58544f;display:flex;align-items:center;padding:0 4px">No completed sets yet</div>';
     return;
   }
   bar.innerHTML = '';

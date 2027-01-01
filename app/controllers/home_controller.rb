@@ -6,7 +6,7 @@ class HomeController < ApplicationController
   before_action :authenticate_user!, except: %i[verify_otp process_otp resend_otp welcome after_login]
 
   def welcome
-    current_user ? (redirect_to after_login_path) : (render 'welcome')
+    render 'welcome', layout: 'ctl' # own layout, shown to everyone
   end
 
   # def after_login

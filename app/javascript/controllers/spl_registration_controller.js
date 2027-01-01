@@ -271,7 +271,7 @@ export default class extends Controller {
       { pct: "25%",  color: "#ef5350",     label: "Weak",   labelColor: "#ef9a9a" },
       { pct: "50%",  color: "#ffa726",     label: "Fair",   labelColor: "#ffcc80" },
       { pct: "75%",  color: "#fdd835",     label: "Good",   labelColor: "#fff176" },
-      { pct: "100%", color: "#43a047",     label: "Strong", labelColor: "#a5d6a7" },
+      { pct: "100%", color: "#1da42d",     label: "Strong", labelColor: "#a4d6aa" },
     ]
     const lvl = pw.length === 0 ? levels[0] : (levels[score] || levels[1])
     this.strengthFillTarget.style.width      = lvl.pct
@@ -344,7 +344,7 @@ export default class extends Controller {
       document.head.appendChild(s)
     }
 
-    const colors = { error: "rgba(198,40,40,0.95)", success: "rgba(27,94,32,0.95)", info: "rgba(13,71,161,0.95)" }
+    const colors = { error: "rgba(198,40,40,0.95)", success: "rgba(17,95,26,0.95)", info: "rgba(124,56,7,0.95)" }
     const toast  = document.createElement("div")
     toast.className  = "spl-toast"
     toast.textContent = message

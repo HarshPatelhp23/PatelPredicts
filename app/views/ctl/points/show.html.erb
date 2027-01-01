@@ -1,0 +1,62 @@
+<header class="head">
+  <div><%= ctl_logo 'pp_mark', 'mark only-small', '' %><h1>Points table</h1></div>
+  <% if current_ctl_user.admin? %>
+    <%= form_tag ctl_points_path, method: :patch, style: 'display:flex;gap:8px;flex-wrap:wrap' do %>
+      <%= text_field_tag :match_id, nil, placeholder: 'Match ID (blank = new)', style: 'width:210px' %><button class="small" style="min-height:48px">Update points</button>
+    <% end %>
+  <% end %>
+</header>
+
+<div class="stack">
+  <div class="panel scroll">
+    <table class="standings">
+      <tr><th>#</th><th>Owner</th><th>Franchise</th><th>Players</th><th>Total</th></tr>
+      <% @table.each_with_index do |row, i| %>
+        <tr class="<%= 'mine' if row[:owner].id == current_ctl_user.id %> <%= 'shown' if row[:owner].id == @owner&.id %>">
+          <td><%= i + 1 %></td>
+          <td><%= link_to ctl_points_path(owner: row[:owner].id), class: 'who' do %>
+            <span class="avatar"><% if row[:owner].photo.attached? %><%= image_tag url_for(row[:owner].photo), alt: '' %><% else %><%= row[:owner].name.first %><% end %></span>
+            <span><%= row[:owner].team_name %><br><small><%= Ctl::FRANCHISES[row[:owner].franchise] || 'No franchise yet' %></small><small class="split">Franchise <%= row[:franchise] %>, players <%= row[:players] %></small></span><% end %></td>
+          <td><%= row[:franchise] %></td><td><%= row[:players] %></td><td class="num" style="font-size:22px"><%= row[:total] %></td>
+        </tr>
+      <% end %>
+    </table>
+  </div>
+
+  <% if @owner %>
+    <h2><%= @owner.team_name %>: season by player</h2>
+    <div class="panel scroll">
+      <table class="season">
+        <tr><th>#</th><th>Player</th><th>Matches</th><th>Runs</th><th>Wickets</th><th>Catches</th><th>Points</th></tr>
+        <% @season.each_with_index do |s, i| %>
+          <tr><td><%= i + 1 %></td><td><span class="who"><%= ctl_face(s[:player].name) %><%= s[:player].name %></span></td>
+            <td><%= s[:matches] %></td><td><%= s[:runs] %></td><td><%= s[:wickets] %></td><td><%= s[:catches] %></td><td><b><%= s[:points] %></b></td></tr>
+        <% end %>
+      </table>
+      <% if @season.empty? %><p style="padding-top:12px">No player scores yet. They appear after a finished match is scored.</p><% end %>
+    </div>
+
+    <h2>Match by match</h2>
+    <% @matches.each_with_index do |(match, rows), i| %>
+      <details class="panel match" <%= 'open' if i.zero? %>>
+        <summary>
+          <div><h3><%= match&.title || rows.first.title %></h3><p><%= match&.played_at&.strftime('%-d %b') %> <%= match&.result %> (match <%= rows.first.match_id %>)</p></div>
+          <div class="num"><%= rows.select(&:counted).sum(&:points) %></div>
+        </summary>
+        <% rows.each do |r| %>
+          <div class="perf <%= 'bench' unless r.counted %>">
+            <% if r.player %><%= ctl_face(r.player.name) %><% else %><%= content_tag(:div, @owner.franchise, class: 'avatar') %><% end %>
+            <div><b><%= r.player&.name || 'Franchise result' %></b><% unless r.counted %><br><small>Not in your XI, not counted</small><% end %></div>
+            <div class="num"><%= r.points %></div>
+            <div class="detail">
+              <% ctl_scoreline(r.stats).each do |line| %><p><%= line %></p><% end %>
+              <div class="chips"><% r.breakdown.each do |label, pts| %><span class="<%= 'neg' if pts.negative? %>"><%= label %><b><%= format('%+d', pts) %></b></span><% end %></div>
+            </div>
+          </div>
+        <% end %>
+      </details>
+    <% end %>
+    <% if @matches.empty? %><p>No matches scored yet.</p><% end %>
+  <% end %>
+  <p>Check your scores and report any error to the organisers before the IPL final ends.</p>
+</div>

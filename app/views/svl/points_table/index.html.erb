@@ -6,17 +6,17 @@
 
 :root {
   --bg:      #07090f;
-  --bg2:     #0d1117;
-  --bg3:     #161b24;
-  --surface: #1a2035;
+  --bg2:     #12110f;
+  --bg3:     #1d1b18;
+  --surface: #23211e;
   --border:  rgba(255,255,255,0.07);
   --border2: rgba(255,255,255,0.12);
   --text:    #e8eaf0;
-  --text2:   #8892a4;
-  --text3:   #4a5568;
+  --text2:   #96918b;
+  --text3:   #58544f;
   --gold:    #f59e0b;
   --gold2:   #fbbf24;
-  --green:   #10b981;
+  --green:   #10bd24;
   --red:     #ef4444;
   --fd: 'Rajdhani', sans-serif;
   --fb: 'Nunito', sans-serif;
@@ -70,9 +70,9 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 .pt-hero::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 80% at 5% 50%,  rgba(16,185,129,0.09) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 80% at 5% 50%,  rgba(16,189,36,0.09) 0%, transparent 65%),
     radial-gradient(ellipse 50% 70% at 95% 20%,  rgba(245,158,11,0.07) 0%, transparent 60%),
-    radial-gradient(ellipse 40% 40% at 50% 100%, rgba(59,130,246,0.05) 0%, transparent 50%);
+    radial-gradient(ellipse 40% 40% at 50% 100%, rgba(218,97,10,0.05) 0%, transparent 50%);
 }
 .pt-hero::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -86,20 +86,20 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 }
 .pt-hero-badge {
   display: inline-flex; align-items: center; gap: 6px;
-  background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25);
+  background: rgba(16,189,36,0.12); border: 1px solid rgba(16,189,36,0.25);
   border-radius: 20px; padding: 4px 12px;
-  font-size: 10px; font-weight: 700; color: #34d399;
+  font-size: 10px; font-weight: 700; color: #26d83b;
   letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px;
 }
-.pt-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; animation: ptpulse 1.2s ease-in-out infinite; }
+.pt-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #26d83b; animation: ptpulse 1.2s ease-in-out infinite; }
 @keyframes ptpulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
 .pt-hero-title { font-family: var(--fh); font-size: 40px; color: #fff; letter-spacing: 2px; line-height: 1; margin-bottom: 4px; }
 .pt-hero-season { font-family: var(--fd); font-size: 12px; color: var(--text2); letter-spacing: .5px; font-weight: 600; }
 
 .pt-hero-ball {
   width: 66px; height: 66px; border-radius: 50%; flex-shrink: 0; margin-top: 4px;
-  background: radial-gradient(circle at 35% 35%, #fff 0%, #c8e6c9 20%, #1a7a4a 60%, #0d4a2a 100%);
-  box-shadow: 0 6px 24px rgba(16,185,129,0.25), inset 0 -3px 10px rgba(0,0,0,0.4);
+  background: radial-gradient(circle at 35% 35%, #fff 0%, #c7e6cb 20%, #167c22 60%, #0d4b14 100%);
+  box-shadow: 0 6px 24px rgba(16,189,36,0.25), inset 0 -3px 10px rgba(0,0,0,0.4);
   animation: ballFloat 3s ease-in-out infinite; position: relative;
 }
 @keyframes ballFloat { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-5px) rotate(8deg)} }
@@ -119,7 +119,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   width: 34px; height: 34px; border-radius: 50%;
   background: linear-gradient(135deg, var(--gold), #d97706);
   display: flex; align-items: center; justify-content: center;
-  font-family: var(--fh); font-size: 14px; color: #0f172a; letter-spacing: 1px; flex-shrink: 0;
+  font-family: var(--fh); font-size: 14px; color: #191716; letter-spacing: 1px; flex-shrink: 0;
 }
 .pt-pp-strip-text {}
 .pt-pp-strip-name { font-family: var(--fd); font-size: 14px; font-weight: 700; color: var(--gold2); letter-spacing: .5px; }
@@ -130,7 +130,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   padding: 3px 8px; border-radius: 20px;
 }
 .pt-pp-auction { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); color: var(--gold2); }
-.pt-pp-tech    { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25); color: #34d399; }
+.pt-pp-tech    { background: rgba(16,189,36,0.12); border: 1px solid rgba(16,189,36,0.25); color: #26d83b; }
 
 /* ══════════════════════════
    PODIUM
@@ -230,8 +230,8 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 }
 .pt-filter-chip:hover { background: var(--surface); border-color: var(--border2); color: var(--text); }
 .pt-filter-chip.active {
-  background: rgba(16,185,129,0.12);
-  border-color: rgba(16,185,129,0.4); color: #34d399;
+  background: rgba(16,189,36,0.12);
+  border-color: rgba(16,189,36,0.4); color: #26d83b;
 }
 .pt-filter-chip-av {
   width: 20px; height: 20px;
@@ -302,8 +302,8 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 .pt-team-row.rank-2 { background: rgba(192,192,192,0.015); }
 .pt-team-row.rank-2::before { background: #C0C0C0; opacity: .6; }
 .pt-team-row.rank-3::before { background: #CD7F32; opacity: .6; }
-.pt-team-row.filtered { background: rgba(16,185,129,0.04); }
-.pt-team-row.filtered::before { background: #10b981; }
+.pt-team-row.filtered { background: rgba(16,189,36,0.04); }
+.pt-team-row.filtered::before { background: #10bd24; }
 
 /* Rank */
 .pt-rank { font-family: var(--fh); font-size: 16px; color: var(--text3); text-align: center; letter-spacing: 1px; line-height: 1; }
@@ -341,7 +341,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   font-family: var(--fd); font-size: 13px; font-weight: 600;
   color: var(--text2); text-align: center; line-height: 1;
 }
-.pt-cell.pos  { color: #34d399; }
+.pt-cell.pos  { color: #26d83b; }
 .pt-cell.neg  { color: #f87171; }
 .pt-cell.zero { color: var(--text3); }
 
@@ -372,9 +372,9 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 .pt-filter-banner {
   display: flex; align-items: center; justify-content: space-between;
   padding: 10px 14px;
-  background: rgba(16,185,129,0.07); border-bottom: 1px solid rgba(16,185,129,0.15);
+  background: rgba(16,189,36,0.07); border-bottom: 1px solid rgba(16,189,36,0.15);
 }
-.pt-filter-banner-text { font-family: var(--fd); font-size: 13px; font-weight: 700; color: #34d399; letter-spacing: .3px; }
+.pt-filter-banner-text { font-family: var(--fd); font-size: 13px; font-weight: 700; color: #26d83b; letter-spacing: .3px; }
 .pt-filter-clear {
   font-size: 11px; color: var(--text3); text-decoration: none;
   background: rgba(255,255,255,0.06); border: 1px solid var(--border);
@@ -411,7 +411,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   letter-spacing: 1px; text-transform: uppercase;
 }
 .pt-match-diff-val { font-weight: 700; }
-.pt-match-diff-val.pos { color: #34d399; }
+.pt-match-diff-val.pos { color: #26d83b; }
 .pt-match-diff-val.neg { color: #f87171; }
 .pt-match-diff-val.zero { color: var(--text3); }
 .pt-match-date {
@@ -426,7 +426,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   font-family: var(--fd); font-size: 13px; font-weight: 700;
   color: var(--text); letter-spacing: .2px; flex: 1;
 }
-.pt-match-team-name.winner { color: #34d399; }
+.pt-match-team-name.winner { color: #26d83b; }
 .pt-match-team-name.highlight { color: var(--gold2); }
 .pt-match-sets { display: flex; gap: 3px; align-items: center; }
 .pt-match-set-chip {
@@ -434,7 +434,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   background: rgba(255,255,255,0.05); border: 1px solid var(--border);
   border-radius: 5px; padding: 2px 6px; color: var(--text2); white-space: nowrap;
 }
-.pt-match-set-chip.win { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: #34d399; }
+.pt-match-set-chip.win { background: rgba(16,189,36,0.1); border-color: rgba(16,189,36,0.3); color: #26d83b; }
 .pt-match-total { font-family: var(--fh); font-size: 15px; color: var(--gold2); letter-spacing: 1px; flex-shrink: 0; text-align: right; }
 .pt-match-divider { height: 1px; background: var(--border); margin: 1px 0; }
 
@@ -443,7 +443,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 ══════════════════════════ */
 .pt-footer {
   margin: 24px 14px 32px;
-  background: linear-gradient(135deg, rgba(245,158,11,0.06) 0%, rgba(16,185,129,0.04) 100%);
+  background: linear-gradient(135deg, rgba(245,158,11,0.06) 0%, rgba(16,189,36,0.04) 100%);
   border: 1px solid rgba(245,158,11,0.15);
   border-radius: 18px; padding: 20px 18px;
   display: flex; flex-direction: column; align-items: center; gap: 12px;
@@ -454,7 +454,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   width: 44px; height: 44px; border-radius: 50%;
   background: linear-gradient(135deg, var(--gold), #d97706);
   display: flex; align-items: center; justify-content: center;
-  font-family: var(--fh); font-size: 18px; color: #0f172a; letter-spacing: 1px;
+  font-family: var(--fh); font-size: 18px; color: #191716; letter-spacing: 1px;
   box-shadow: 0 4px 16px rgba(245,158,11,0.3);
 }
 .pt-footer-brand { font-family: var(--fh); font-size: 22px; color: var(--gold2); letter-spacing: 1.5px; }
@@ -465,7 +465,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   padding: 4px 12px; border-radius: 20px;
 }
 .pt-footer-role.auction { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3); color: var(--gold2); }
-.pt-footer-role.tech    { background: rgba(16,185,129,0.1);  border: 1px solid rgba(16,185,129,0.25); color: #34d399; }
+.pt-footer-role.tech    { background: rgba(16,189,36,0.1);  border: 1px solid rgba(16,189,36,0.25); color: #26d83b; }
 .pt-footer-divider { width: 100%; height: 1px; background: var(--border); }
 .pt-footer-copy { font-size: 10px; color: var(--text3); }
 
@@ -534,8 +534,8 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 }
 .pt-ko-winner-badge {
   font-size: 8px; font-weight: 800; letter-spacing: 1.5px;
-  background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3);
-  color: #34d399; padding: 2px 7px; border-radius: 20px;
+  background: rgba(16,189,36,0.15); border: 1px solid rgba(16,189,36,0.3);
+  color: #26d83b; padding: 2px 7px; border-radius: 20px;
 }
 
 /* Score middle column */
@@ -551,7 +551,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   font-family: var(--fh); font-size: 22px; letter-spacing: 1px;
 }
 .pt-ko-ss { color: var(--text2); }
-.pt-ko-ss.win { color: #34d399; }
+.pt-ko-ss.win { color: #26d83b; }
 .pt-ko-ss-sep { color: var(--text3); font-size: 16px; }
 .pt-ko-score-pts {
   font-family: var(--fd); font-size: 11px; font-weight: 600; color: var(--text3);
@@ -565,7 +565,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   background: rgba(255,255,255,0.05); border: 1px solid var(--border);
   border-radius: 4px; padding: 1px 5px; color: var(--text2);
 }
-.pt-ko-set-chip.win { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: #34d399; }
+.pt-ko-set-chip.win { background: rgba(16,189,36,0.1); border-color: rgba(16,189,36,0.3); color: #26d83b; }
 .pt-ko-set-sep { font-size: 9px; color: var(--text3); }
 
 /* Desktop adjustments */
@@ -659,7 +659,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   transition: background .15s;
 }
 .ko-flow-step:last-child { border-right: none; }
-.ko-flow-step.stage-done   { background: rgba(16,185,129,0.05); }
+.ko-flow-step.stage-done   { background: rgba(16,189,36,0.05); }
 .ko-flow-step.stage-live   { background: rgba(245,158,11,0.07); }
 .ko-flow-step.stage-locked { opacity: .45; }
 .ko-flow-icon  { font-size: 16px; line-height: 1; }
@@ -667,13 +667,13 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   font-family: var(--fd); font-size: 10px; font-weight: 700;
   letter-spacing: .8px; text-transform: uppercase; color: var(--text2);
 }
-.ko-flow-step.stage-done .ko-flow-name  { color: #34d399; }
+.ko-flow-step.stage-done .ko-flow-name  { color: #26d83b; }
 .ko-flow-step.stage-live .ko-flow-name  { color: var(--gold2); }
 .ko-flow-badge {
   font-size: 8px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
   padding: 2px 6px; border-radius: 10px;
 }
-.badge-ko-done { background: rgba(16,185,129,0.15); color: #34d399; }
+.badge-ko-done { background: rgba(16,189,36,0.15); color: #26d83b; }
 .badge-ko-live {
   background: rgba(245,158,11,0.18); color: var(--gold2);
   animation: ptpulse 1.2s ease-in-out infinite;
@@ -742,21 +742,21 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   letter-spacing: 1.5px; text-transform: uppercase;
 }
 .ko-stage-lbl::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
-.ko-stage-lbl.lbl-semi  { color: #c4b5fd; }
+.ko-stage-lbl.lbl-semi  { color: #fab142; }
 .ko-stage-lbl.lbl-final { color: var(--gold2); }
 
 /* ── MATCH CARD ── */
 .ko2-cards { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 10px; }
 .ko2-card {
-  background: #141e2e; border: 1px solid var(--border);
+  background: #201d1b; border: 1px solid var(--border);
   border-radius: 16px; overflow: hidden; position: relative;
 }
 .ko2-card::before {
   content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
 }
-.ko2-card.semi::before  { background: #a78bfa; }
+.ko2-card.semi::before  { background: #de890a; }
 .ko2-card.final::before { background: var(--gold); }
-.ko2-card.played        { border-color: rgba(16,185,129,0.2); }
+.ko2-card.played        { border-color: rgba(16,189,36,0.2); }
 .ko2-card.played.final  { border-color: rgba(245,158,11,0.2); }
 
 .ko2-card-head {
@@ -767,7 +767,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 .badge-ko-semi  {
   font-size: 8px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
   padding: 3px 9px; border-radius: 20px;
-  background: rgba(167,139,250,0.15); border: 1px solid rgba(167,139,250,0.3); color: #c4b5fd;
+  background: rgba(222,137,10,0.15); border: 1px solid rgba(222,137,10,0.3); color: #fab142;
 }
 .badge-ko-final {
   font-size: 8px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
@@ -812,7 +812,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 .ko2-winner-tag {
   font-size: 8px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
   padding: 2px 8px; border-radius: 20px;
-  background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #34d399;
+  background: rgba(16,189,36,0.15); border: 1px solid rgba(16,189,36,0.3); color: #26d83b;
 }
 .ko2-final-winner-tag {
   background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.4); color: var(--gold2);
@@ -828,7 +828,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   font-family: var(--fh); font-size: 28px; letter-spacing: 1px;
 }
 .ko2-ss { color: var(--text2); }
-.ko2-ss.win { color: #34d399; }
+.ko2-ss.win { color: #26d83b; }
 .ko2-ss-sep { color: var(--text3); font-size: 18px; }
 .ko2-pts {
   font-family: var(--fd); font-size: 11px; font-weight: 600; color: var(--text2);
@@ -841,7 +841,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
   border-radius: 4px; padding: 1px 5px; color: var(--text2);
 }
-.ko2-chip.win { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: #34d399; }
+.ko2-chip.win { background: rgba(16,189,36,0.1); border-color: rgba(16,189,36,0.3); color: #26d83b; }
 .ko2-chip-sep { font-size: 9px; color: var(--text3); }
 
 /* ── LEGEND ── */
@@ -983,11 +983,11 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 .pt-mx-cta-card {
   display: block; text-decoration: none; color: inherit;
   background: var(--bg3);
-  border: 1px solid rgba(96,165,250,0.2);
+  border: 1px solid rgba(248,130,46,0.2);
   border-radius: 18px; overflow: hidden; position: relative;
   transition: border-color .2s, transform .15s;
 }
-.pt-mx-cta-card:hover { border-color: rgba(96,165,250,0.45); transform: translateY(-1px); }
+.pt-mx-cta-card:hover { border-color: rgba(248,130,46,0.45); transform: translateY(-1px); }
 .pt-mx-cta-card:active { transform: scale(0.99); }
 
 /* Animated background */
@@ -1005,12 +1005,12 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 }
 .pt-mx-orb-1 {
   width: 120px; height: 120px; top: -40px; right: -20px;
-  background: radial-gradient(circle, rgba(96,165,250,0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(248,130,46,0.12) 0%, transparent 70%);
   animation: ptMxOrb1 4s ease-in-out infinite alternate;
 }
 .pt-mx-orb-2 {
   width: 80px; height: 80px; bottom: -20px; left: 20px;
-  background: radial-gradient(circle, rgba(167,139,250,0.1) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(222,137,10,0.1) 0%, transparent 70%);
   animation: ptMxOrb1 5s ease-in-out infinite alternate-reverse;
 }
 @keyframes ptMxOrb1 { from{opacity:.6;transform:scale(1)} to{opacity:1;transform:scale(1.15)} }
@@ -1023,12 +1023,12 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 }
 .pt-mx-cta-icon {
   width: 52px; height: 52px; border-radius: 15px; flex-shrink: 0;
-  background: rgba(96,165,250,0.12); border: 1px solid rgba(96,165,250,0.2);
+  background: rgba(248,130,46,0.12); border: 1px solid rgba(248,130,46,0.2);
   display: flex; align-items: center; justify-content: center;
-  color: #93c5fd;
+  color: #fdaf78;
   transition: background .15s;
 }
-.pt-mx-cta-card:hover .pt-mx-cta-icon { background: rgba(96,165,250,0.2); }
+.pt-mx-cta-card:hover .pt-mx-cta-icon { background: rgba(248,130,46,0.2); }
 .pt-mx-cta-text { flex: 1; }
 .pt-mx-cta-title {
   font-family: var(--fd); font-size: 16px; font-weight: 700;
@@ -1036,7 +1036,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 }
 .pt-mx-cta-sub { font-size: 11px; color: var(--text2); margin-top: 3px; }
 .pt-mx-cta-arrow {
-  color: #60a5fa; flex-shrink: 0;
+  color: #f8822e; flex-shrink: 0;
   transition: transform .15s;
 }
 .pt-mx-cta-card:hover .pt-mx-cta-arrow { transform: translateX(3px); }
@@ -1080,11 +1080,11 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   transition: all .12s; white-space: nowrap;
 }
 .pt-mx-season-chip.active {
-  background: rgba(96,165,250,0.1); border-color: rgba(96,165,250,0.35); color: #93c5fd;
+  background: rgba(248,130,46,0.1); border-color: rgba(248,130,46,0.35); color: #fdaf78;
 }
 .pt-mx-season-dot {
   width: 6px; height: 6px; border-radius: 50%;
-  background: #60a5fa; animation: ptpulse 1.4s ease-in-out infinite;
+  background: #f8822e; animation: ptpulse 1.4s ease-in-out infinite;
 }
 
 /* Type quick-link buttons */
@@ -1142,7 +1142,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   <!-- Patel-Predicts marketing strip -->
   <div class="pt-pp-strip">
     <div class="pt-pp-strip-left">
-      <div class="pt-pp-logo-circle">PP</div>
+      <div class="pt-pp-logo-circle"><%= image_tag 'pp_mark.png', alt: 'Patel-Predicts', style: 'width:90%' %></div>
       <div class="pt-pp-strip-text">
         <div class="pt-pp-strip-name">Patel-Predicts</div>
         <div class="pt-pp-strip-sub">Official Partner · SVL <%= @season&.name %></div>
@@ -1172,7 +1172,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
       <% slug = t.name.to_s.downcase.gsub(/\s+/, '_') %> 
       <% is_pod_sponsored = t.name.to_s.downcase.include?('shakuni') %>
       <div class="pt-pod-item">
-        <div class="pt-pod-rank-lbl" style="color:<%= idx == 0 ? '#FFD700' : '#64748b' %>">#<%= idx + 1 %></div>
+        <div class="pt-pod-rank-lbl" style="color:<%= idx == 0 ? '#FFD700' : '#78726c' %>">#<%= idx + 1 %></div>
         <div class="pt-pod-img-wrap">
           <% if idx == 0 %><div class="pt-pod-crown">👑</div><% end %>
           <div class="pt-pod-av" style="width:<%= sz %>px;height:<%= sz %>px;background:<%= tc %>;border-color:<%= bc %>;border-width:3px;border-style:solid;<%= is_pod_sponsored ? 'box-shadow:0 0 0 3px #f59e0b,0 6px 24px rgba(245,158,11,0.4)' : '' %>">
@@ -1210,7 +1210,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
     <div class="pt-stat-lbl">Matches</div>
   </div>
   <div class="pt-stat-pill">
-    <div class="pt-stat-val" style="color:#34d399"><%= @teams.max_by(&:points)&.points || 0 %></div>
+    <div class="pt-stat-val" style="color:#26d83b"><%= @teams.max_by(&:points)&.points || 0 %></div>
     <div class="pt-stat-lbl">Top Pts</div>
   </div>
   <div class="pt-stat-pill">
@@ -1218,7 +1218,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
     <div class="pt-stat-lbl">Best SD</div>
   </div>
   <div class="pt-stat-pill">
-    <div class="pt-stat-val" style="color:#60a5fa"><%= @teams.sum(&:no_of_matches_played) / 2 rescue 0 %></div>
+    <div class="pt-stat-val" style="color:#f8822e"><%= @teams.sum(&:no_of_matches_played) / 2 rescue 0 %></div>
     <div class="pt-stat-lbl">Played</div>
   </div>
 </div>
@@ -1346,7 +1346,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 
           <!-- Stats -->
           <div class="pt-cell"><%= played %></div>
-          <div class="pt-cell" style="color:#34d399"><%= won %></div>
+          <div class="pt-cell" style="color:#26d83b"><%= won %></div>
           <div class="pt-cell" style="color:#f87171"><%= lost %></div>
           <div class="pt-cell <%= pd_cls %>"><%= pd > 0 ? "+#{pd}" : pd %></div>
           <div class="pt-cell <%= sd_cls %>"><%= sd > 0 ? "+#{sd}" : sd %></div>
@@ -1380,14 +1380,14 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
         <div class="pt-mx-cta-bg">
           <!-- Animated net lines -->
           <svg class="pt-mx-cta-net" viewBox="0 0 340 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <line x1="0" y1="90" x2="340" y2="90" stroke="#60a5fa" stroke-width="1.2"/>
-            <line x1="0" y1="45" x2="340" y2="45" stroke="#60a5fa" stroke-width=".5"/>
-            <line x1="0" y1="135" x2="340" y2="135" stroke="#60a5fa" stroke-width=".5"/>
-            <line x1="68" y1="0" x2="68" y2="180" stroke="#60a5fa" stroke-width=".5"/>
-            <line x1="136" y1="0" x2="136" y2="180" stroke="#60a5fa" stroke-width=".5"/>
-            <line x1="170" y1="0" x2="170" y2="180" stroke="#60a5fa" stroke-width=".8"/>
-            <line x1="204" y1="0" x2="204" y2="180" stroke="#60a5fa" stroke-width=".5"/>
-            <line x1="272" y1="0" x2="272" y2="180" stroke="#60a5fa" stroke-width=".5"/>
+            <line x1="0" y1="90" x2="340" y2="90" stroke="#f8822e" stroke-width="1.2"/>
+            <line x1="0" y1="45" x2="340" y2="45" stroke="#f8822e" stroke-width=".5"/>
+            <line x1="0" y1="135" x2="340" y2="135" stroke="#f8822e" stroke-width=".5"/>
+            <line x1="68" y1="0" x2="68" y2="180" stroke="#f8822e" stroke-width=".5"/>
+            <line x1="136" y1="0" x2="136" y2="180" stroke="#f8822e" stroke-width=".5"/>
+            <line x1="170" y1="0" x2="170" y2="180" stroke="#f8822e" stroke-width=".8"/>
+            <line x1="204" y1="0" x2="204" y2="180" stroke="#f8822e" stroke-width=".5"/>
+            <line x1="272" y1="0" x2="272" y2="180" stroke="#f8822e" stroke-width=".5"/>
           </svg>
           <!-- Glow orbs -->
           <div class="pt-mx-orb pt-mx-orb-1"></div>
@@ -1412,17 +1412,17 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
           %>
           <div class="pt-mx-cta-stats">
             <div class="pt-mx-stat-chip">
-              <span class="pt-mx-stat-val" style="color:#60a5fa"><%= total_played %></span>
+              <span class="pt-mx-stat-val" style="color:#f8822e"><%= total_played %></span>
               <span class="pt-mx-stat-lbl">Total</span>
             </div>
             <div class="pt-mx-stat-sep"></div>
             <div class="pt-mx-stat-chip">
-              <span class="pt-mx-stat-val" style="color:#34d399"><%= league_played %></span>
+              <span class="pt-mx-stat-val" style="color:#26d83b"><%= league_played %></span>
               <span class="pt-mx-stat-lbl">League</span>
             </div>
             <div class="pt-mx-stat-sep"></div>
             <div class="pt-mx-stat-chip">
-              <span class="pt-mx-stat-val" style="color:#a78bfa"><%= [total_played - league_played, 0].max %></span>
+              <span class="pt-mx-stat-val" style="color:#de890a"><%= [total_played - league_played, 0].max %></span>
               <span class="pt-mx-stat-lbl">Knockout</span>
             </div>
           </div>
@@ -1443,10 +1443,10 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
       <!-- Type quick-links -->
       <div class="pt-mx-type-row">
         <%= link_to svl_matches_path(season_id: @season&.id, match_type: 'league'), class: "pt-mx-type-btn", data: { turbo: false } do %>
-          <span style="color:#34d399">🏐</span> League
+          <span style="color:#26d83b">🏐</span> League
         <% end %>
         <%= link_to svl_matches_path(season_id: @season&.id, match_type: 'semi_final'), class: "pt-mx-type-btn", data: { turbo: false } do %>
-          <span style="color:#a78bfa">⚡</span> Semi-Final
+          <span style="color:#de890a">⚡</span> Semi-Final
         <% end %>
         <%= link_to svl_matches_path(season_id: @season&.id, match_type: 'final'), class: "pt-mx-type-btn", data: { turbo: false } do %>
           <span style="color:#fbbf24">🏆</span> Final
@@ -1460,7 +1460,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 
 <!-- ════ KNOCKOUT BRACKET ════ -->
 <% if (@league_matches && @league_matches.count > 5) || @semi_matches.present? || @final_matches.present?  %>
-<div class="pt-knockout-wrap" style="border-top: 2px solid rgba(167,139,250,0.15); background: linear-gradient(180deg, rgba(167,139,250,0.03) 0%, transparent 60%); padding-bottom: 8px;">
+<div class="pt-knockout-wrap" style="border-top: 2px solid rgba(222,137,10,0.15); background: linear-gradient(180deg, rgba(222,137,10,0.03) 0%, transparent 60%); padding-bottom: 8px;">
 
   <!-- Stage flow bar -->
   <%
@@ -1497,7 +1497,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 
   <!-- Section header -->
   <div class="pt-section-hdr" style="padding-top:16px">
-    <div class="pt-section-title" style="color:#c4b5fd">
+    <div class="pt-section-title" style="color:#fab142">
       ⚡ Knockout Stage
     </div>
     <div style="font-size:9px;color:var(--text3)">Points table unaffected</div>
@@ -1575,7 +1575,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
                   <span class="ko2-ss"><%= match.losing_team_sets %></span>
                 </div>
                 <div class="ko2-pts">
-                  <span style="color:#34d399"><%= match.winning_team_points %></span>
+                  <span style="color:#26d83b"><%= match.winning_team_points %></span>
                   <span style="color:var(--text3);margin:0 2px">·</span>
                   <span><%= match.losing_team_points %></span>
                 </div>
@@ -1657,7 +1657,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
                   <span class="ko2-ss"><%= match.losing_team_sets %></span>
                 </div>
                 <div class="ko2-pts">
-                  <span style="color:#34d399"><%= match.winning_team_points %></span>
+                  <span style="color:#26d83b"><%= match.winning_team_points %></span>
                   <span style="color:var(--text3);margin:0 2px">·</span>
                   <span><%= match.losing_team_points %></span>
                 </div>
@@ -1737,7 +1737,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
       <span><strong>#1</strong> advances directly to the Final — no semi needed</span>
     </div>
     <div class="ko2-legend-row">
-      <div class="ko2-legend-dot" style="background:#a78bfa"></div>
+      <div class="ko2-legend-dot" style="background:#de890a"></div>
       <span><strong>#2 vs #3</strong> play a semi-final — winner reaches the Final</span>
     </div>
     <div class="ko2-legend-row">

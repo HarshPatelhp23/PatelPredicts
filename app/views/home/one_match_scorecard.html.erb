@@ -9,15 +9,15 @@
   <style>
     /* CSS Variables */
     :root {
-      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      --success-gradient: linear-gradient(135deg, #48c6ef 0%, #6f86d6 100%);
-      --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --primary-gradient: linear-gradient(135deg, #db620c 0%, #745b36 100%);
+      --success-gradient: linear-gradient(135deg, #f7a56b 0%, #e1650c 100%);
+      --warning-gradient: linear-gradient(135deg, #f7a426 0%, #f5576c 100%);
       --gold-gradient: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
-      --dark-bg: #0f0f23;
-      --card-bg: #1a1a2e;
-      --card-bg-light: #242438;
+      --dark-bg: #12110f;
+      --card-bg: #1e1c19;
+      --card-bg-light: #282522;
       --text-primary: #ffffff;
-      --text-secondary: #b3b3cc;
+      --text-secondary: #b8b4b1;
       --border-color: rgba(255, 255, 255, 0.1);
       --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
       --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.2);
@@ -44,7 +44,7 @@
     .scorecard-app {
       min-height: 100vh;
       padding-bottom: 40px;
-      background: linear-gradient(180deg, #0f0f23 0%, #1a1a2e 100%);
+      background: linear-gradient(180deg, #12110f 0%, #1e1c19 100%);
     }
 
     /* Header Section */
@@ -131,7 +131,7 @@
       height: 70px;
       border-radius: 50%;
       background: var(--card-bg-light);
-      border: 3px solid rgba(102, 126, 234, 0.3);
+      border: 3px solid rgba(219, 98, 12, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -341,12 +341,12 @@
 
     .rank-position.gold {
       background: var(--gold-gradient);
-      color: #1a1a2e;
+      color: #1e1c19;
     }
 
     .rank-position.silver {
       background: linear-gradient(135deg, #c0c0c0 0%, #a8a8a8 100%);
-      color: #1a1a2e;
+      color: #1e1c19;
     }
 
     .rank-position.bronze {
@@ -399,15 +399,15 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      background: rgba(102, 126, 234, 0.1);
-      color: #667eea;
+      background: rgba(219, 98, 12, 0.1);
+      color: #db620c;
       text-decoration: none;
       transition: var(--transition);
       font-size: 12px;
     }
 
     .btn-view-user:active {
-      background: rgba(102, 126, 234, 0.2);
+      background: rgba(219, 98, 12, 0.2);
       transform: scale(0.95);
     }
 
@@ -525,9 +525,9 @@
       border-radius: 12px;
       font-size: 11px;
       font-weight: 600;
-      background: rgba(102, 126, 234, 0.15);
-      color: #667eea;
-      border: 1px solid rgba(102, 126, 234, 0.3);
+      background: rgba(219, 98, 12, 0.15);
+      color: #db620c;
+      border: 1px solid rgba(219, 98, 12, 0.3);
     }
 
     .player-card-footer {
@@ -587,7 +587,7 @@
     }
 
     .stat-category-header i {
-      color: #667eea;
+      color: #db620c;
     }
 
     .stat-category-body {
@@ -641,7 +641,7 @@
     .stat-player-value {
       font-size: 14px;
       font-weight: 700;
-      color: #667eea;
+      color: #db620c;
     }
 
     .no-data-message {
@@ -791,6 +791,8 @@
       }
     }
   </style>
+  <%= render 'layouts/brand_head' %>
+  <%= stylesheet_link_tag 'brand' %>
 </head>
 <body>
   <div class="scorecard-app">

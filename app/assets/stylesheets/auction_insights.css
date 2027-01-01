@@ -1,8 +1,8 @@
 :root {
-  --primary-color: #1a3a8f;
+  --primary-color: #6b3006;
   --secondary-color: #e63946;
   --accent-color: #ffb703;
-  --success-color: #28a745;
+  --success-color: #1ea82e;
   --warning-color: #ffc107;
   --light-bg: #f8f9fa;
   --dark-bg: #212529;
@@ -24,15 +24,15 @@
 }
 
 [data-theme="dark"] {
-  --bg-primary: #1a1a2e;
-  --bg-secondary: #16213e;
+  --bg-primary: #1e1c19;
+  --bg-secondary: #24221f;
   --text-primary: #eaeaea;
   --text-secondary: #a8a8a8;
-  --card-bg: #0f3460;
-  --stat-bg: #16213e;
-  --border-color: #2d3748;
-  --search-bg: #16213e;
-  --primary-color: #4a90e2;
+  --card-bg: #37332f;
+  --stat-bg: #24221f;
+  --border-color: #3a3531;
+  --search-bg: #24221f;
+  --primary-color: #e7670c;
   --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
@@ -87,7 +87,7 @@
 
 /* Header Styles */
 .page-header {
-  background: linear-gradient(135deg, var(--primary-color), #2a4fa8);
+  background: linear-gradient(135deg, var(--primary-color), #8a3e07);
   color: white;
   padding: 20px 0;
   margin-bottom: 30px;
@@ -197,7 +197,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 20px;
-  background: linear-gradient(135deg, var(--primary-color), #2a4fa8);
+  background: linear-gradient(135deg, var(--primary-color), #8a3e07);
   color: white;
 }
 

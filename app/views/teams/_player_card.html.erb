@@ -60,9 +60,9 @@
       
       <!-- Pulse Animation Element -->
       <div class="position-absolute" style="left: 30px; top: 50%; transform: translateY(-50%);">
-        <div class="match-pulse-dot" style="width: 12px; height: 12px; border-radius: 50%; background-color: #4CAF50; position: relative;">
+        <div class="match-pulse-dot" style="width: 12px; height: 12px; border-radius: 50%; background-color: #4caf57; position: relative;">
           <div class="match-pulse-ring" style="position: absolute; top: -4px; left: -4px; height: 20px; width: 20px; border-radius: 50%; 
-                                              border: 2px solid #4CAF50; animation: pulse 1.5s infinite; opacity: 0.6;"></div>
+                                              border: 2px solid #4caf57; animation: pulse 1.5s infinite; opacity: 0.6;"></div>
         </div>
       </div>
 
@@ -118,7 +118,7 @@
     <!-- Enhanced Collapsible Match Details -->
     <div class="collapse" id="matchDetails<%= player.id %>">
       <div class="match-details-container" 
-           style="background: linear-gradient(135deg, #1a1a2e, #16213e); color: white; border-top: 1px solid rgba(255,255,255,0.1);">
+           style="background: linear-gradient(135deg, #1e1c19, #24221f); color: white; border-top: 1px solid rgba(255,255,255,0.1);">
         
         <% if @current_week_matches.any? %>
         <!-- Next Week Matches -->
@@ -154,7 +154,7 @@
                 away_team_abbr = away_team&.split(" ")&.map(&:first)&.join
                 
                 # Random color for demonstration - in real implementation, use team colors
-                color = ["#4CAF50", "#2196F3", "#FF5722", "#9C27B0", "#FFEB3B"].sample
+                color = ["#4caf57", "#ee6a0d", "#FF5722", "#885507", "#FFEB3B"].sample
               %>
               
               <div class="match-item position-relative py-3 px-3" 
@@ -257,4 +257,4 @@
               method: :put,
               remote: true,
               class: "btn btn-sm text-white",
-              style: "background: #{player.bench? ? '#28a745' : '#dc3545'}; border-color: transparent;" %>
+              style: "background: #{player.bench? ? '#1ea82e' : '#dc3545'}; border-color: transparent;" %>

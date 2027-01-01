@@ -11,15 +11,15 @@
   
   <style>
     :root {
-      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      --gold-gradient: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
-      --bg-darker: #080813;
-      --bg-card: #1a1a2e;
-      --bg-card-hover: #252540;
+      --primary-gradient: linear-gradient(135deg, #db620c 0%, #745b36 100%);
+      --gold-gradient: linear-gradient(135deg, #ffd89b 0%, #833b07 100%);
+      --bg-darker: #0a0908;
+      --bg-card: #1e1c19;
+      --bg-card-hover: #2b2724;
       --text-primary: #ffffff;
-      --text-secondary: #a0a0c0;
-      --text-muted: #6b6b8f;
-      --accent-purple: #8b5cf6;
+      --text-secondary: #a6a29d;
+      --text-muted: #736d68;
+      --accent-purple: #ae6c09;
       --accent-yellow: #fbbf24;
       --border-subtle: rgba(255, 255, 255, 0.08);
       --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
@@ -41,9 +41,9 @@
       position: fixed;
       top: -50%; left: -50%;
       width: 200%; height: 200%;
-      background: radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
-                  radial-gradient(circle at 80% 80%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
-                  radial-gradient(circle at 40% 20%, rgba(6, 182, 212, 0.1) 0%, transparent 50%);
+      background: radial-gradient(circle at 20% 50%, rgba(174, 108, 9, 0.15) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(193, 120, 10, 0.15) 0%, transparent 50%),
+                  radial-gradient(circle at 40% 20%, rgba(249, 137, 56, 0.1) 0%, transparent 50%);
       animation: backgroundShift 20s ease-in-out infinite;
       pointer-events: none;
       z-index: 0;
@@ -65,7 +65,7 @@
 
     /* ===================== HEADER ===================== */
     .app-header {
-      background: rgba(26, 26, 46, 0.95);
+      background: rgba(30, 28, 25, 0.95);
       border-bottom: 1px solid var(--border-subtle);
       padding: 1rem 1.25rem;
       position: sticky; top: 0; z-index: 100;
@@ -93,7 +93,7 @@
     .page-title-container { text-align: center; }
     .page-title {
       font-size: 1.75rem; font-weight: 800;
-      background: linear-gradient(135deg, #ffffff 0%, #a0a0c0 100%);
+      background: linear-gradient(135deg, #ffffff 0%, #a6a29d 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
       letter-spacing: -0.02em; margin-bottom: 0.25rem;
     }
@@ -145,7 +145,7 @@
     .avatar-1 { background: linear-gradient(135deg,#f59e0b,#fbbf24); border-color: #fbbf24; box-shadow: 0 0 16px rgba(251,191,36,0.5); }
     .avatar-2 { background: linear-gradient(135deg,#6b7280,#9ca3af); border-color: #9ca3af; box-shadow: 0 0 8px rgba(156,163,175,0.3); }
     .avatar-3 { background: linear-gradient(135deg,#ea580c,#f97316); border-color: #f97316; box-shadow: 0 0 8px rgba(249,115,22,0.3); }
-    .avatar-4 { background: linear-gradient(135deg,#667eea,#764ba2); border-color: #8b5cf6; box-shadow: 0 0 8px rgba(139,92,246,0.3); }
+    .avatar-4 { background: linear-gradient(135deg,#db620c,#745b36); border-color: #ae6c09; box-shadow: 0 0 8px rgba(174,108,9,0.3); }
 
     .crown {
       position: absolute; top: -12px; left: 50%;
@@ -192,7 +192,7 @@
     .podium-block[data-rank="1"] { order: 2; background: linear-gradient(180deg,#fbbf24,#d97706); animation-delay: 0.05s; }
     .podium-block[data-rank="2"] { order: 1; background: linear-gradient(180deg,#c0c0c0,#6b7280); animation-delay: 0.15s; }
     .podium-block[data-rank="3"] { order: 3; background: linear-gradient(180deg,#f97316,#c2410c); animation-delay: 0.25s; }
-    .podium-block[data-rank="4"] { order: 4; background: linear-gradient(180deg,#8b5cf6,#6d28d9); animation-delay: 0.35s; }
+    .podium-block[data-rank="4"] { order: 4; background: linear-gradient(180deg,#ae6c09,#7d4d07); animation-delay: 0.35s; }
 
     .podium-block[data-rank="1"]::after {
       content: ''; position: absolute; top: 0; left: -100%;
@@ -225,7 +225,7 @@
       background: var(--bg-card); border: 1px solid var(--border-subtle);
       border-radius: 16px; padding: 1rem; text-align: center; transition: all 0.3s ease;
     }
-    .stat-card:hover { transform: translateY(-2px); border-color: var(--accent-purple); box-shadow: 0 8px 24px rgba(139,92,246,0.2); }
+    .stat-card:hover { transform: translateY(-2px); border-color: var(--accent-purple); box-shadow: 0 8px 24px rgba(174,108,9,0.2); }
     .stat-icon {
       width: 32px; height: 32px; border-radius: 10px;
       background: var(--primary-gradient);
@@ -277,7 +277,7 @@
       background: var(--primary-gradient);
       display: flex; align-items: center; justify-content: center;
       font-size: 1.5rem; font-weight: 800; color: white; flex-shrink: 0;
-      box-shadow: 0 4px 16px rgba(139,92,246,0.4); position: relative; overflow: hidden;
+      box-shadow: 0 4px 16px rgba(174,108,9,0.4); position: relative; overflow: hidden;
     }
     .podium-card-1 .team-avatar { width: 72px; height: 72px; font-size: 2rem; border-radius: 20px; }
     .team-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
@@ -305,22 +305,22 @@
       padding: 0.375rem 0.75rem; border-radius: 20px;
       font-size: 0.8rem; font-weight: 700; font-family: 'Space Mono', monospace; margin-top: 0.75rem;
     }
-    .points-ahead  { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #10b981; }
+    .points-ahead  { background: rgba(16,189,36,0.15); border: 1px solid rgba(16,189,36,0.3); color: #10bd24; }
     .points-behind { background: rgba(239,68,68,0.15);  border: 1px solid rgba(239,68,68,0.3);  color: #ff6b6b; }
     .you-tag {
       display: inline-flex; align-items: center;
       padding: 0.25rem 0.625rem; background: var(--accent-purple); color: white;
       border-radius: 12px; font-size: 0.75rem; font-weight: 700;
       text-transform: uppercase; letter-spacing: 0.05em; margin-left: 0.5rem;
-      box-shadow: 0 2px 8px rgba(139,92,246,0.4);
+      box-shadow: 0 2px 8px rgba(174,108,9,0.4);
     }
 
     /* ===================== BENCH POINTS BADGE ===================== */
     .bench-pts {
       display: inline-flex; align-items: center; gap: 0.3rem;
-      background: rgba(6, 182, 212, 0.12);
-      border: 1px solid rgba(6, 182, 212, 0.25);
-      color: #22d3ee;
+      background: rgba(249, 137, 56, 0.12);
+      border: 1px solid rgba(249, 137, 56, 0.25);
+      color: #f8b17f;
       padding: 0.2rem 0.5rem; border-radius: 8px;
       font-size: 0.7rem; font-weight: 700;
       font-family: 'Space Mono', monospace;
@@ -340,9 +340,9 @@
     /* Inline variant used inside ranking rows */
     .bench-pts-inline {
       display: inline-flex; align-items: center; gap: 0.25rem;
-      background: rgba(6, 182, 212, 0.1);
-      border: 1px solid rgba(6, 182, 212, 0.2);
-      color: #22d3ee;
+      background: rgba(249, 137, 56, 0.1);
+      border: 1px solid rgba(249, 137, 56, 0.2);
+      color: #f8b17f;
       padding: 0.15rem 0.4rem; border-radius: 6px;
       font-size: 0.65rem; font-weight: 700;
       font-family: 'Space Mono', monospace;
@@ -361,11 +361,11 @@
     }
     .ranking-item:last-child { border-bottom: none; }
     .ranking-item:hover { background: var(--bg-card-hover); }
-    .ranking-item.current-user { background: rgba(139,92,246,0.1); border-left: 3px solid var(--accent-purple); position: relative; }
+    .ranking-item.current-user { background: rgba(174,108,9,0.1); border-left: 3px solid var(--accent-purple); position: relative; }
     .ranking-item.current-user::after {
       content: 'YOU'; position: absolute; top: 0.5rem; right: 0.75rem;
       font-size: 0.625rem; font-weight: 800; color: var(--accent-purple);
-      background: rgba(139,92,246,0.15); padding: 0.125rem 0.375rem;
+      background: rgba(174,108,9,0.15); padding: 0.125rem 0.375rem;
       border-radius: 4px; letter-spacing: 0.05em;
     }
     .rank-number {
@@ -375,13 +375,13 @@
       font-weight: 800; font-size: 1rem; font-family: 'Space Mono', monospace;
       color: var(--text-secondary); flex-shrink: 0; margin-right: 1rem;
     }
-    .rank-number.top-4 { background: var(--primary-gradient); color: white; border: none; box-shadow: 0 4px 12px rgba(139,92,246,0.3); }
+    .rank-number.top-4 { background: var(--primary-gradient); color: white; border: none; box-shadow: 0 4px 12px rgba(174,108,9,0.3); }
     .ranking-team-avatar {
       width: 44px; height: 44px; border-radius: 12px;
       background: var(--primary-gradient);
       display: flex; align-items: center; justify-content: center;
       font-size: 1.125rem; font-weight: 800; color: white;
-      flex-shrink: 0; margin-right: 1rem; box-shadow: 0 2px 8px rgba(139,92,246,0.3);
+      flex-shrink: 0; margin-right: 1rem; box-shadow: 0 2px 8px rgba(174,108,9,0.3);
     }
     .ranking-team-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
     .ranking-team-info { flex: 1; min-width: 0; }
@@ -394,7 +394,7 @@
     .ranking-bench-pts {
       display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem;
       margin-top: 0.25rem;
-      color: #22d3ee;
+      color: #f8b17f;
       font-size: 0.65rem; font-weight: 700;
       font-family: 'Space Mono', monospace;
       white-space: nowrap;
@@ -413,9 +413,9 @@
       padding: 1rem 2rem; background: var(--primary-gradient); color: white;
       font-weight: 700; font-size: 1rem; border-radius: 16px;
       text-decoration: none; border: none; cursor: pointer;
-      transition: all 0.3s ease; box-shadow: 0 4px 16px rgba(139,92,246,0.4);
+      transition: all 0.3s ease; box-shadow: 0 4px 16px rgba(174,108,9,0.4);
     }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(139,92,246,0.6); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(174,108,9,0.6); }
 
     /* ===================== ANIMATIONS ===================== */
     @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
@@ -519,6 +519,8 @@
     .text-center { text-align: center; }
     .mt-3 { margin-top: 1.5rem; }
   </style>
+  <%= render 'layouts/brand_head' %>
+  <%= stylesheet_link_tag 'brand' %>
 </head>
 <body>
   <div class="container">

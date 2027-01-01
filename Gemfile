@@ -101,3 +101,6 @@ gem 'prawn'
 gem 'prawn-table'
 gem 'brevo'
 gem 'i18n', '1.14.6'
+# CTL fingerprint / Face ID sign-in
+gem 'webauthn', '~> 3.1'
+gem 'cose', '>= 1.3' # older versions break on OpenSSL 3

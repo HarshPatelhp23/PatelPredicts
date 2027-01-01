@@ -1,0 +1,15 @@
+<div class="auth">
+  <%= ctl_logo 'pp_logo_full', 'logo' %>
+  <div class="panel fields"><h1>Claim your seat</h1>
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { multipart: true, class: 'fields' }) do |f| %>
+      <% if resource.errors.any? %><p class="notice bad"><%= resource.errors.full_messages.to_sentence %></p><% end %>
+      <%= f.text_field :name, placeholder: 'Your name', required: true %>
+      <%= f.text_field :team_name, placeholder: 'Team name', required: true %>
+      <label>Your photo, shown in your seat at the auction table<%= f.file_field :photo, accept: 'image/jpeg,image/png,image/webp', required: true %></label>
+      <%= f.email_field :email, placeholder: 'Email', required: true %>
+      <%= f.password_field :password, placeholder: 'Password (6+ characters)', required: true %>
+      <%= f.password_field :password_confirmation, placeholder: 'Repeat password', required: true %>
+      <%= f.submit 'Create account' %>
+    <% end %>
+  </div>
+</div>

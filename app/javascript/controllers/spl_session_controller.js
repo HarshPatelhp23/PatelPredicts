@@ -315,7 +315,7 @@ export default class extends Controller {
       document.head.appendChild(s)
     }
 
-    const colors = { error: "rgba(198,40,40,0.95)", success: "rgba(27,94,32,0.95)", info: "rgba(13,71,161,0.95)" }
+    const colors = { error: "rgba(198,40,40,0.95)", success: "rgba(17,95,26,0.95)", info: "rgba(124,56,7,0.95)" }
     const toast  = document.createElement("div")
     toast.className   = "spl-toast"
     toast.textContent = message

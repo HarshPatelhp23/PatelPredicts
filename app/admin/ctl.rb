@@ -1,0 +1,91 @@
+# CTL control centre. Filters stay off, so no ransack allow-lists are needed.
+refresh = proc { after_action(only: %i[create update destroy]) { Ctl::State.broadcast } }
+
+ActiveAdmin.register Ctl::User do
+  menu parent: 'CTL', label: 'Owners'
+  config.filters = false
+  permit_params :name, :team_name, :email, :password, :franchise, :franchise_price, :rtm_used, :role, :photo
+  controller do
+    instance_eval(&refresh)
+    def update
+      params[:ctl_user].delete(:password) if params[:ctl_user][:password].blank?
+      super
+    end
+  end
+  index { selectable_column; id_column; %i[name team_name email role franchise franchise_price rtm_used].each { column _1 }; actions }
+  show { attributes_table(:name, :team_name, :email, :role, :franchise, :franchise_price, :rtm_used) }
+  form do |f|
+    f.inputs do
+      f.input :name
+      f.input :team_name
+      f.input :email
+      f.input :password
+      f.input :photo, as: :file
+      f.input :franchise, as: :select, collection: Ctl::FRANCHISES.invert
+      f.input :franchise_price, hint: 'In lakh (100 = ₹1 Cr)'
+      f.input :rtm_used
+      f.input :role, as: :select, collection: Ctl::User::ROLES, include_blank: false, hint: 'Only admins see and spin the wheel'
+    end
+    f.actions
+  end
+end
+
+ActiveAdmin.register Ctl::Player do
+  menu parent: 'CTL', label: 'Players'
+  config.filters = false
+  permit_params :name, :team_name, :role, :foreigner, :cricbuzz_player_id
+  controller { instance_eval(&refresh) }
+  sidebar('Importing players') { para 'Run in a terminal: CTL_SERIES_ID=<id> bin/rails ctl:import_players' }
+end
+
+ActiveAdmin.register Ctl::Lot do
+  menu parent: 'CTL', label: 'Auction lots'
+  config.filters = false
+  actions :all, except: %i[new create]
+  permit_params :status, :ctl_user_id, :price, :rtm
+  controller do
+    instance_eval(&refresh)
+    def destroy
+      resource.undo! # also returns a used RTM
+      redirect_to collection_path, notice: 'Lot removed'
+    end
+  end
+  form do |f|
+    f.inputs do
+      f.input :status, as: :select, collection: %w[live sold unsold], include_blank: false
+      f.input :ctl_user_id, as: :select, collection: Ctl::User.owners.map { [_1.team_name, _1.id] }
+      f.input :price, hint: 'In lakh. Purse and squad limits are not re-checked here.'
+      f.input :rtm
+    end
+    f.actions
+  end
+end
+
+ActiveAdmin.register Ctl::Lineup do
+  menu parent: 'CTL', label: 'Playing XIs'
+  config.filters = false
+  actions :index, :show, :destroy
+end
+
+ActiveAdmin.register Ctl::MatchPoint do
+  menu parent: 'CTL', label: 'Match points'
+  config.filters = false
+  permit_params :ctl_user_id, :player_id, :match_id, :title, :points, :counted
+  action_item(:score, only: :index) { link_to 'Score finished matches', score_admin_ctl_match_points_path, method: :post }
+  collection_action :score, method: :post do
+    redirect_to collection_path, notice: "Scored #{Ctl::Scorer.run} match(es)"
+  rescue StandardError => e
+    redirect_to collection_path, alert: e.message
+  end
+  form do |f|
+    f.inputs do
+      f.input :ctl_user_id, as: :select, collection: Ctl::User.owners.map { [_1.team_name, _1.id] }
+      f.input :player_id, as: :select, collection: Ctl::Player.order(:name).pluck(:name, :id)
+      f.input :match_id
+      f.input :title
+      f.input :points
+      f.input :counted
+    end
+    f.actions
+  end
+end

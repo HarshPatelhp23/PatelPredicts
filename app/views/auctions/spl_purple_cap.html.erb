@@ -5,12 +5,12 @@
 @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg: #0f172a; --bg2: #1e293b; --bg3: #334155;
-  --surface: #1e293b; --surface2: #243044;
-  --purple: #a855f7; --purple2: #c084fc;
-  --purple-dim: rgba(168,85,247,0.15); --purple-dark: #7c3aed;
-  --green: #10b981; --red: #ef4444; --blue: #3b82f6;
-  --text: #f1f5f9; --text2: #94a3b8; --text3: #64748b;
+  --bg: #191716; --bg2: #2b2825; --bg3: #453f3a;
+  --surface: #2b2825; --surface2: #332f2b;
+  --purple: #b57009; --purple2: #e38b06;
+  --purple-dim: rgba(181,112,9,0.15); --purple-dark: #915a08;
+  --green: #10bd24; --red: #ef4444; --blue: #da610a;
+  --text: #f1f5f9; --text2: #a6a19c; --text3: #78726c;
   --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.12);
   --radius: 16px; --radius-sm: 10px;
   --nav-h: 68px; --top-h: 58px;
@@ -43,10 +43,10 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
   width: 38px; height: 38px; border-radius: 50%;
   background: linear-gradient(135deg, var(--purple), var(--purple-dark));
   display: flex; align-items: center; justify-content: center;
-  font-size: 18px; box-shadow: 0 0 16px rgba(168,85,247,0.4);
+  font-size: 18px; box-shadow: 0 0 16px rgba(181,112,9,0.4);
   animation: pcglow 2s ease-in-out infinite alternate;
 }
-@keyframes pcglow { from { box-shadow: 0 0 8px rgba(168,85,247,0.3); } to { box-shadow: 0 0 24px rgba(168,85,247,0.7); } }
+@keyframes pcglow { from { box-shadow: 0 0 8px rgba(181,112,9,0.3); } to { box-shadow: 0 0 24px rgba(181,112,9,0.7); } }
 
 .pc-scroll {
   flex: 1; overflow-y: auto; overflow-x: hidden;
@@ -66,17 +66,17 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
 
 /* Hero */
 .pc-hero {
-  background: linear-gradient(135deg, #2e1065 0%, #4c1d95 40%, #5b21b6 100%);
+  background: linear-gradient(135deg, #282522 0%, #563605 40%, #684105 100%);
   border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
-  position: relative; overflow: hidden; border: 1px solid rgba(168,85,247,0.25);
+  position: relative; overflow: hidden; border: 1px solid rgba(181,112,9,0.25);
 }
 @media (min-width: 960px) { .pc-hero { padding: 28px 32px; margin-bottom: 0; } .pc-hero-title { font-size: 34px !important; } }
 .pc-hero::before {
   content: ''; position: absolute; inset: 0;
-  background: repeating-linear-gradient(45deg, rgba(168,85,247,0.04) 0, rgba(168,85,247,0.04) 1px, transparent 1px, transparent 20px);
+  background: repeating-linear-gradient(45deg, rgba(181,112,9,0.04) 0, rgba(181,112,9,0.04) 1px, transparent 1px, transparent 20px);
   pointer-events: none;
 }
-.pc-hero-glow { position: absolute; right: -30px; top: -30px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(168,85,247,0.35), transparent 70%); pointer-events: none; }
+.pc-hero-glow { position: absolute; right: -30px; top: -30px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(181,112,9,0.35), transparent 70%); pointer-events: none; }
 .pc-hero-content { position: relative; z-index: 1; }
 .pc-hero-label { font-size: 10px; color: rgba(255,255,255,0.5); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
 .pc-hero-title { font-family: var(--fd); font-size: 26px; font-weight: 700; color: #fff; line-height: 1.1; display: flex; align-items: center; gap: 10px; }
@@ -93,7 +93,7 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
   color: var(--text2); white-space: nowrap; cursor: pointer;
   text-decoration: none; transition: all 0.15s; flex-shrink: 0;
 }
-.season-pill.active { background: var(--purple-dim); border-color: rgba(168,85,247,0.45); color: var(--purple2); }
+.season-pill.active { background: var(--purple-dim); border-color: rgba(181,112,9,0.45); color: var(--purple2); }
 .season-pill:active { transform: scale(0.97); }
 @media (min-width: 960px) { .season-pill { font-size: 13px; padding: 8px 18px; } }
 
@@ -106,7 +106,7 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
   border-radius: var(--radius-sm); padding: 14px;
   position: relative; overflow: hidden; transition: all 0.15s;
 }
-.pc-stat-card:hover { border-color: rgba(168,85,247,0.3); transform: translateY(-1px); }
+.pc-stat-card:hover { border-color: rgba(181,112,9,0.3); transform: translateY(-1px); }
 .pc-stat-lbl { font-size: 9px; font-weight: 700; color: var(--text3); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
 .pc-stat-val { font-family: var(--fd); font-size: 20px; font-weight: 700; color: var(--purple2); line-height: 1; margin-bottom: 2px; }
 .pc-stat-sub { font-size: 10px; color: var(--text3); }
@@ -126,8 +126,8 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
 .pc-lb-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 20px; }
 .pc-lb-header {
   display: flex; align-items: center; gap: 10px; padding: 14px 16px;
-  background: linear-gradient(135deg, rgba(168,85,247,0.18) 0%, rgba(109,40,217,0.1) 100%);
-  border-bottom: 1px solid rgba(168,85,247,0.2);
+  background: linear-gradient(135deg, rgba(181,112,9,0.18) 0%, rgba(125,77,7,0.1) 100%);
+  border-bottom: 1px solid rgba(181,112,9,0.2);
 }
 .pc-lb-header-icon { font-size: 20px; }
 .pc-lb-header-title { font-family: var(--fd); font-size: 16px; font-weight: 700; color: var(--text); flex: 1; }
@@ -148,18 +148,18 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
 }
 .pc-player-row:last-child { border-bottom: none; }
 .pc-player-row:hover { background: var(--surface2); }
-.pc-player-row.rank-1 { background: rgba(168,85,247,0.07); border-left: 3px solid var(--purple); }
-.pc-player-row.rank-2 { background: rgba(203,213,225,0.04); border-left: 3px solid #94a3b8; }
-.pc-player-row.rank-3 { background: rgba(109,40,217,0.05); border-left: 3px solid #7c3aed; }
+.pc-player-row.rank-1 { background: rgba(181,112,9,0.07); border-left: 3px solid var(--purple); }
+.pc-player-row.rank-2 { background: rgba(223,209,200,0.04); border-left: 3px solid #a6a19c; }
+.pc-player-row.rank-3 { background: rgba(125,77,7,0.05); border-left: 3px solid #915a08; }
 
 .pc-rank-bubble { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--fd); font-size: 13px; font-weight: 700; flex-shrink: 0; }
-.pc-rank-bubble.r1 { background: linear-gradient(135deg, var(--purple), var(--purple-dark)); color: #fff; box-shadow: 0 2px 8px rgba(168,85,247,0.5); }
-.pc-rank-bubble.r2 { background: linear-gradient(135deg, #94a3b8, #64748b); color: #fff; }
-.pc-rank-bubble.r3 { background: linear-gradient(135deg, #7c3aed, #5b21b6); color: #fff; }
+.pc-rank-bubble.r1 { background: linear-gradient(135deg, var(--purple), var(--purple-dark)); color: #fff; box-shadow: 0 2px 8px rgba(181,112,9,0.5); }
+.pc-rank-bubble.r2 { background: linear-gradient(135deg, #a6a19c, #78726c); color: #fff; }
+.pc-rank-bubble.r3 { background: linear-gradient(135deg, #915a08, #684105); color: #fff; }
 .pc-rank-bubble.rn { background: transparent; border: 1px solid var(--border2); color: var(--text3); font-size: 12px; }
 
 .pc-player-info { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.pc-av { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--fd); font-size: 13px; font-weight: 700; flex-shrink: 0; position: relative; border: 1.5px solid rgba(168,85,247,0.3); }
+.pc-av { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--fd); font-size: 13px; font-weight: 700; flex-shrink: 0; position: relative; border: 1.5px solid rgba(181,112,9,0.3); }
 .pc-av-cap { position: absolute; top: -6px; right: -6px; font-size: 12px; line-height: 1; }
 .pc-p-name { font-family: var(--fd); font-size: 14px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-p-sub { font-size: 9px; color: var(--text3); margin-top: 1px; letter-spacing: 0.5px; text-transform: uppercase; }
@@ -222,7 +222,7 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
             <div class="pc-col-hdr">Maiden</div>
           </div>
 
-          <% av_colors = ['#a855f7','#94a3b8','#7c3aed','#3b82f6','#10b981','#f97316','#ec4899','#06b6d4'] %>
+          <% av_colors = ['#b57009','#a6a19c','#915a08','#da610a','#10bd24','#f97316','#c1780a','#f98938'] %>
           <% @records.each_with_index do |r, i| %>
             <%
               rank_class = i == 0 ? 'rank-1' : i == 1 ? 'rank-2' : i == 2 ? 'rank-3' : ''
@@ -234,7 +234,7 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
             <div class="pc-player-row <%= rank_class %>">
               <div><div class="pc-rank-bubble <%= bubble_class %>"><%= i + 1 %></div></div>
               <div class="pc-player-info">
-                <div class="pc-av" style="background:rgba(168,85,247,0.15);color:<%= av_bg %>">
+                <div class="pc-av" style="background:rgba(181,112,9,0.15);color:<%= av_bg %>">
                   <%= initials %>
                   <% if i == 0 %><span class="pc-av-cap">🎯</span><% end %>
                 </div>
@@ -299,8 +299,8 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
         <% if @records.size >= 3 %>
           <div class="section-label" style="margin-top:8px">Top 3 Bowlers</div>
           <%
-            av_colors2 = ['#a855f7','#94a3b8','#7c3aed','#3b82f6','#10b981','#f97316']
-            podium_order = [{idx:1,sz:52,h:56,bc:'#94a3b8'},{idx:0,sz:64,h:76,bc:'#a855f7'},{idx:2,sz:46,h:40,bc:'#7c3aed'}]
+            av_colors2 = ['#b57009','#a6a19c','#915a08','#da610a','#10bd24','#f97316']
+            podium_order = [{idx:1,sz:52,h:56,bc:'#a6a19c'},{idx:0,sz:64,h:76,bc:'#b57009'},{idx:2,sz:46,h:40,bc:'#915a08'}]
           %>
           <div class="pc-podium-wrap">
             <div class="pc-podium">

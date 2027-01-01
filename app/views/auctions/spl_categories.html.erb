@@ -10,13 +10,13 @@
   <style>
     :root {
       --premium-color: #ff6b35;
-      --valuable-color: #4ecdc4;
-      --solid-color: #45b7d1;
-      --supporting-color: #96ceb4;
-      --dark-bg: #0f1419;
-      --card-bg: #1a1f2e;
+      --valuable-color: #26d63a;
+      --solid-color: #f58f47;
+      --supporting-color: #99cfa0;
+      --dark-bg: #151412;
+      --card-bg: #221f1d;
       --text-light: #ffffff;
-      --text-muted: #8b9cb1;
+      --text-muted: #9f9a94;
       --transition-slow: 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
       --transition-fast: 0.3s ease;
     }
@@ -33,7 +33,7 @@
     }
 
     body {
-      background: linear-gradient(135deg, var(--dark-bg) 0%, #1a2a3a 100%);
+      background: linear-gradient(135deg, var(--dark-bg) 0%, #2b2825 100%);
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: var(--text-light);
       min-height: 100vh;
@@ -245,13 +245,13 @@
       height: 100%;
       background: 
         radial-gradient(circle at 20% 80%, rgba(255, 107, 53, 0.1) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, rgba(78, 205, 196, 0.1) 0%, transparent 50%),
-        radial-gradient(circle at 40% 40%, rgba(69, 183, 209, 0.05) 0%, transparent 50%);
+        radial-gradient(circle at 80% 20%, rgba(38, 214, 58, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(245, 143, 71, 0.05) 0%, transparent 50%);
       z-index: -1;
     }
 
     .page-header {
-      background: linear-gradient(135deg, rgba(26, 58, 143, 0.9) 0%, rgba(42, 79, 168, 0.8) 100%);
+      background: linear-gradient(135deg, rgba(107, 48, 6, 0.9) 0%, rgba(138, 62, 7, 0.8) 100%);
       backdrop-filter: blur(20px);
       padding: 2rem 0;
       margin-bottom: 2rem;
@@ -277,7 +277,7 @@
       position: sticky;
       top: 0;
       z-index: 1000;
-      background: rgba(26, 31, 46, 0.95);
+      background: rgba(34, 31, 29, 0.95);
       backdrop-filter: blur(20px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       padding: 1rem 0;
@@ -453,7 +453,7 @@
       width: 70px;
       height: 70px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--category-color), #2a4fa8);
+      background: linear-gradient(135deg, var(--category-color), #8a3e07);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -697,7 +697,7 @@
     }
 
     .table-header {
-      background: linear-gradient(135deg, var(--primary-color), #2a4fa8);
+      background: linear-gradient(135deg, var(--primary-color), #8a3e07);
       color: white;
       padding: 1.2rem 1.5rem;
     }
@@ -750,7 +750,7 @@
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--category-color), #2a4fa8);
+      background: linear-gradient(135deg, var(--category-color), #8a3e07);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -852,6 +852,8 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
+  <%= render 'layouts/brand_head' %>
+  <%= stylesheet_link_tag 'brand' %>
 </head>
 <body data-no-loader>
   <div class="floating-bg"></div>
@@ -1022,7 +1024,7 @@
                       <tr data-player-name="<%= player[:name]&.downcase || '' %>" data-category="<%= category_id %>">
                         <td>
                           <div class="d-flex align-items-center">
-                            <div class="player-avatar-sm me-2" style="background: linear-gradient(135deg, <%= category[:color] %>, #2a4fa8);">
+                            <div class="player-avatar-sm me-2" style="background: linear-gradient(135deg, <%= category[:color] %>, #8a3e07);">
                               <%= player[:name]&.split&.map(&:first)&.join&.upcase || 'PL' %>
                             </div>
                             <div class="flex-grow-1">

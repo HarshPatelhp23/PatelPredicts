@@ -87,3 +87,10 @@ Rails.application.configure do
   # config.action_cable.disable_request_forgery_protection = true
   config.active_record.dump_schema_after_migration = false
 end
+
+# Play over an ngrok tunnel: allow its host names for pages and for the live auction socket
+Rails.application.configure do
+  ngrok = /[a-z0-9-]+\.ngrok(-free)?\.(app|dev|io)/
+  config.hosts << ngrok
+  config.action_cable.allowed_request_origins = [%r{\Ahttps?://#{ngrok}\z}, %r{\Ahttp://(localhost|127\.0\.0\.1)(:\d+)?\z}]
+end

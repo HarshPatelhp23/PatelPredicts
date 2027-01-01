@@ -5,11 +5,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg: #0f172a; --bg2: #1e293b; --bg3: #334155;
-  --surface: #1e293b; --surface2: #243044;
+  --bg: #191716; --bg2: #2b2825; --bg3: #453f3a;
+  --surface: #2b2825; --surface2: #332f2b;
   --orange: #f97316; --orange2: #fb923c; --orange-dim: rgba(249,115,22,0.15);
-  --gold: #f59e0b; --green: #10b981; --red: #ef4444; --blue: #3b82f6;
-  --text: #f1f5f9; --text2: #94a3b8; --text3: #64748b;
+  --gold: #f59e0b; --green: #10bd24; --red: #ef4444; --blue: #da610a;
+  --text: #f1f5f9; --text2: #a6a19c; --text3: #78726c;
   --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.12);
   --radius: 16px; --radius-sm: 10px;
   --nav-h: 68px; --top-h: 58px;
@@ -221,7 +221,7 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
 .oc-player-row:last-child { border-bottom: none; }
 .oc-player-row:hover { background: var(--surface2); }
 .oc-player-row.rank-1 { background: rgba(249,115,22,0.07); border-left: 3px solid var(--orange); }
-.oc-player-row.rank-2 { background: rgba(203,213,225,0.04); border-left: 3px solid #94a3b8; }
+.oc-player-row.rank-2 { background: rgba(223,209,200,0.04); border-left: 3px solid #a6a19c; }
 .oc-player-row.rank-3 { background: rgba(205,127,50,0.05); border-left: 3px solid #b45309; }
 
 .oc-rank-bubble {
@@ -230,7 +230,7 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
   font-family: var(--fd); font-size: 13px; font-weight: 700; flex-shrink: 0;
 }
 .oc-rank-bubble.r1 { background: linear-gradient(135deg, var(--orange), #c2410c); color: #fff; box-shadow: 0 2px 8px rgba(249,115,22,0.5); }
-.oc-rank-bubble.r2 { background: linear-gradient(135deg, #94a3b8, #64748b); color: #fff; }
+.oc-rank-bubble.r2 { background: linear-gradient(135deg, #a6a19c, #78726c); color: #fff; }
 .oc-rank-bubble.r3 { background: linear-gradient(135deg, #b45309, #92400e); color: #fff; }
 .oc-rank-bubble.rn { background: transparent; border: 1px solid var(--border2); color: var(--text3); font-size: 12px; }
 
@@ -305,7 +305,7 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
             <div class="oc-col-hdr">6s</div>
           </div>
 
-          <% av_colors = ['#f97316','#94a3b8','#b45309','#3b82f6','#8b5cf6','#10b981','#ec4899','#06b6d4'] %>
+          <% av_colors = ['#f97316','#a6a19c','#b45309','#da610a','#ae6c09','#10bd24','#c1780a','#f98938'] %>
           <% @records.each_with_index do |r, i| %>
             <%
               rank_class = i == 0 ? 'rank-1' : i == 1 ? 'rank-2' : i == 2 ? 'rank-3' : ''
@@ -383,8 +383,8 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
           <div class="oc-podium-wrap">
             <div class="oc-podium">
               <%
-                av_colors2 = ['#f97316','#94a3b8','#b45309','#3b82f6','#8b5cf6','#10b981']
-                podium_order = [{idx:1,sz:52,h:56,bc:'#94a3b8'},{idx:0,sz:64,h:76,bc:'#f97316'},{idx:2,sz:46,h:40,bc:'#b45309'}]
+                av_colors2 = ['#f97316','#a6a19c','#b45309','#da610a','#ae6c09','#10bd24']
+                podium_order = [{idx:1,sz:52,h:56,bc:'#a6a19c'},{idx:0,sz:64,h:76,bc:'#f97316'},{idx:2,sz:46,h:40,bc:'#b45309'}]
               %>
               <% podium_order.each do |po| %>
                 <% u = @records[po[:idx]]; next unless u %>

@@ -1,0 +1,35 @@
+<div class="auth">
+  <%= ctl_logo 'pp_logo_full', 'logo' %>
+  <div class="panel fields"><h1>Owner sign in</h1>
+    <button id="pk" type="button">Sign in with fingerprint or Face ID</button>
+    <p id="msg" class="warn" role="status"></p>
+    <div class="or">or use your password</div>
+    <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: 'fields' }) do |f| %>
+      <%= f.email_field :email, placeholder: 'Email', required: true, autocomplete: 'email', 'aria-label': 'Email' %>
+      <span class="peek"><%= f.password_field :password, placeholder: 'Password', required: true, autocomplete: 'current-password', 'aria-label': 'Password' %><button type="button" class="quiet" id="eye">Show</button></span>
+      <p id="caps" class="warn" hidden>Caps Lock is on</p>
+      <label class="check"><%= f.check_box :remember_me %> Keep me signed in for 2 weeks</label>
+      <%= f.submit 'Sign in', class: 'btn' %>
+    <% end %>
+    <p><%= link_to 'Create an owner account', new_ctl_user_registration_path %></p>
+  </div>
+</div>
+<%= render 'ctl/shared/passkey_js' %>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), pw = $('input[type=password]');
+  $('#eye').onclick = () => { const show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; $('#eye').textContent = show ? 'Hide' : 'Show'; };
+  pw.onkeyup = e => $('#caps').hidden = !e.getModifierState?.('CapsLock');
+  $('#pk').onclick = async () => {
+    try {
+      if (!window.PublicKeyCredential) throw new Error('This browser does not support passkeys.');
+      const o = await ppKey.post('<%= challenge_ctl_passkeys_path %>');
+      o.challenge = ppKey.dec(o.challenge);
+      (o.allowCredentials || []).forEach(c => c.id = ppKey.dec(c.id));
+      const c = await navigator.credentials.get({ publicKey: o });
+      const done = await ppKey.post('<%= login_ctl_passkeys_path %>', { credential: ppKey.json(c, ['clientDataJSON', 'authenticatorData', 'signature', 'userHandle']) });
+      location.href = done.to;
+    } catch (e) { $('#msg').textContent = e.name === 'NotAllowedError' ? 'Cancelled. Set up a passkey after your first password sign-in.' : e.message; }
+  };
+})();
+</script>

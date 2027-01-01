@@ -384,7 +384,7 @@
   }
   
   .theme-color {
-    background-color: #6C5CE7;
+    background-color: #ba530a;
   }
   
   .player-image-container {
@@ -392,7 +392,7 @@
     height: 80px;
     border-radius: 50%;
     overflow: hidden;
-    border: 2px solid #6C5CE7;
+    border: 2px solid #ba530a;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
   }
   
@@ -447,7 +447,7 @@
   .stat-value {
     font-size: 1.2rem;
     font-weight: 700;
-    color: #6C5CE7;
+    color: #ba530a;
     margin-bottom: 2px;
   }
   
@@ -495,7 +495,7 @@
   }
   
   .stats-tabs .nav-link.active {
-    background-color: #6C5CE7;
+    background-color: #ba530a;
     color: white;
   }
   
@@ -519,13 +519,13 @@
   }
   
   .match-points.high {
-    background-color: rgba(46, 204, 113, 0.15);
-    color: #27ae60;
+    background-color: rgba(36, 207, 56, 0.15);
+    color: #1faf30;
   }
   
   .match-points.medium {
-    background-color: rgba(52, 152, 219, 0.15);
-    color: #2980b9;
+    background-color: rgba(236, 106, 12, 0.15);
+    color: #c8590b;
   }
   
   .match-points.low {
@@ -642,13 +642,13 @@ document.addEventListener("DOMContentLoaded", function() {
           label: 'Points',
           data: matchPoints,
           backgroundColor: matchPoints.map(point => {
-            if (point >= 15) return 'rgba(46, 204, 113, 0.7)';
-            if (point > 0) return 'rgba(52, 152, 219, 0.7)';
+            if (point >= 15) return 'rgba(36, 207, 56, 0.7)';
+            if (point > 0) return 'rgba(236, 106, 12, 0.7)';
             return 'rgba(231, 76, 60, 0.7)';
           }),
           borderColor: matchPoints.map(point => {
-            if (point >= 15) return 'rgba(46, 204, 113, 1)';
-            if (point > 0) return 'rgba(52, 152, 219, 1)';
+            if (point >= 15) return 'rgba(36, 207, 56, 1)';
+            if (point > 0) return 'rgba(236, 106, 12, 1)';
             return 'rgba(231, 76, 60, 1)';
           }),
           borderWidth: 1
@@ -704,8 +704,8 @@ document.addEventListener("DOMContentLoaded", function() {
             {
               label: 'Points',
               data: matchPoints,
-              borderColor: 'rgba(108, 92, 231, 1)',
-              backgroundColor: 'rgba(108, 92, 231, 0.1)',
+              borderColor: 'rgba(186, 83, 10, 1)',
+              backgroundColor: 'rgba(186, 83, 10, 0.1)',
               borderWidth: 2,
               fill: true,
               tension: 0.3,

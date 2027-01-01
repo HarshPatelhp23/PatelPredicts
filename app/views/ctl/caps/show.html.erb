@@ -1,0 +1,23 @@
+<header class="head"><div><%= ctl_logo 'pp_mark', 'mark only-small', '' %><h1>Cap races</h1></div>
+  <div class="seg"><%= link_to 'Players', ctl_caps_path, class: ('on' if @by == 'players') %><%= link_to 'Owners', ctl_caps_path(by: 'owners'), class: ('on' if @by == 'owners') %></div></header>
+<div class="grid">
+  <% [['Orange cap', 'Most runs', @orange, ''], ['Purple cap', 'Most wickets', @purple, 'purple']].each do |title, sub, rows, tone| %>
+    <section class="panel">
+      <div class="cap"><svg class="cap-badge <%= tone %>" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16a9 8 0 0116-5c2 2 2 4 2 5l2 1v2H3z"/><circle cx="12" cy="6.500" r="1.500"/></svg><div><h2><%= title %></h2><p><%= sub %></p></div></div>
+      <% rows.each_with_index do |row, i| %>
+        <div class="line">
+          <% if @by == 'players' %>
+            <%= ctl_face row.name %>
+            <div><b><%= i + 1 %>. <%= row.name %></b><p><%= @owner_of[row.id] || 'Not owned' %>, <%= row.matches %> mat, <%= tone.empty? ? "SR #{row.strike_rate}, #{row.fours}x4 #{row.sixes}x6" : "economy #{row.economy}" %></p></div>
+            <div class="num" style="font-size:22px"><%= tone.empty? ? row.runs : row.wickets %></div>
+          <% else %>
+            <div class="avatar"><%= i + 1 %></div><div><b><%= row.first.team_name %></b><p><%= row.first.name %></p></div>
+            <div class="num" style="font-size:22px"><%= row.last %></div>
+          <% end %>
+        </div>
+      <% end %>
+      <% if rows.empty? %><p style="margin-top:10px">No scored matches yet.</p><% end %>
+    </section>
+  <% end %>
+</div>
+<p style="margin-top:14px"><%= @by == 'players' ? 'Covers every match scored in this app.' : 'Counts only runs and wickets from each owner’s weekly XI.' %></p>

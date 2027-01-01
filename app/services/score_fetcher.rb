@@ -4,10 +4,10 @@ class ScoreFetcher
   require 'responses/scorecard_response'
   attr_accessor :res, :series, :match_ids
 
-  SERIES = "Indian Premier League 2026" # CHANGE IT TO => 'Indian Premier League 2026'
+  SERIES = "Indian Premier League 2027" # CHANGE IT TO => 'Indian Premier League 2026'
   # ct_2025 series_id = '9325'
   # T20_worldcup_2026 = 11253
-  # indian-premier-league-2026 = '9241'
+  # indian-premier-league-2026 = '9249'
   include HTTParty
   base_uri 'https://cricbuzz-cricket.p.rapidapi.com'
 
@@ -75,7 +75,7 @@ class ScoreFetcher
   end
 
   def self.create_ipl_matches_series_reponse
-    end_point = '/series/v1/9241'
+    end_point = '/series/v1/9249'
     response = get(end_point, headers: HEADERS)
     if response.success?
       series_res = JSON.parse(response.body)
@@ -84,7 +84,7 @@ class ScoreFetcher
   end
 
   def self.get_squad_ids
-    end_point = '/series/v1/9241/squads' # 9241 is series_id for ipl -2026
+    end_point = '/series/v1/9249/squads' # 9249is series_id for ipl -2026
     response = get(end_point, headers: HEADERS)
     if response.success?
       squads_data = JSON.parse(response.body)['squads']
@@ -116,7 +116,7 @@ class ScoreFetcher
 
         squad_id = squad['squadId']
         team_name = squad['squadType']
-        end_point = "/series/v1/9241/squads/#{squad_id}"
+        end_point = "/series/v1/9249/squads/#{squad_id}"
 
         response = ScoreFetcher.get(end_point, headers: HEADERS)
 
@@ -139,7 +139,7 @@ class ScoreFetcher
 
         squad_id = squad['squadId']
         team_name = squad['squadType']
-        end_point = "/series/v1/9241/squads/#{squad_id}"
+        end_point = "/series/v1/9249/squads/#{squad_id}"
 
         response = ScoreFetcher.get(end_point, headers: HEADERS)
 

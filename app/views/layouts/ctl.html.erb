@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>try{if(localStorage.getItem('pp-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Patel-Predicts</title>
+  <%= render 'layouts/brand_head' %>
+  <%= csrf_meta_tags %>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,800&family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
+  <%= stylesheet_link_tag 'ctl' %>
+</head>
+<% app_nav = ctl_user_signed_in? && controller_path.start_with?('ctl/') && !devise_controller? %>
+<body class="<%= 'has-nav' if app_nav %>" style="--crest:url('<%= asset_path('pp_mark.png') %>')">
+  <%= render 'ctl/shared/nav' if app_nav %>
+  <main class="main">
+    <% unless app_nav %><button type="button" class="quiet small theme-fab" data-theme-toggle>Light / dark</button><% end %>
+    <% if notice.present? %><p class="notice" role="status"><%= notice %></p><% end %>
+    <% if alert.present? %><p class="notice bad" role="alert"><%= alert %></p><% end %>
+    <%= yield %>
+  </main>
+  <script>
+  document.querySelectorAll('[data-theme-toggle]').forEach(b => b.onclick = () => {
+    const root = document.documentElement, light = root.dataset.theme !== 'light';
+    light ? root.dataset.theme = 'light' : delete root.dataset.theme;
+    try { localStorage.setItem('pp-theme', light ? 'light' : 'dark'); } catch (e) {}
+  });
+  </script>
+</body>
+</html>

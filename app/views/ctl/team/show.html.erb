@@ -1,0 +1,48 @@
+<header class="head"><div><%= ctl_logo 'pp_mark', 'mark only-small', '' %><div><h1>My XI</h1><p>Week of <%= ctl_week @week %></p></div></div>
+  <span class="tag <%= @open ? 'green' : 'orange' %>"><%= @open ? (@sent ? 'Saved, you can still change it' : 'Window open: submit by Sunday night') : 'Locked: window opens Saturday' %></span></header>
+<div class="stack">
+  <div class="panel sticky">
+    <div class="num"><span id="n">0</span>/11</div>
+    <div class="rules">
+      <% [['batsman', 2, 'min'], ['wicket_keeper', 1, 'min'], ['all_rounder', 1, 'min'], ['bowler', 3, 'min'], ['overseas', 4, 'max']].each do |key, limit, kind| %>
+        <div class="rule" data-rule="<%= key %>" data-limit="<%= limit %>" data-kind="<%= kind %>"><%= ctl_icon key %><b>0</b><%= CtlHelper::ICONS[key][0] %>, <%= kind %> <%= limit %></div>
+      <% end %>
+    </div>
+  </div>
+  <% unless @open %><p>Send your XI on Saturday or Sunday. It plays from Monday to Sunday, and carries on until you change it.</p><% end %>
+  <% if @squad.empty? %><p>Your squad is empty. Players you buy at the auction appear here.</p><% end %>
+  <%= form_tag ctl_team_path, class: 'stack' do %>
+    <% @squad.group_by(&:role).each do |role, players| %>
+      <h2 class="group"><%= ctl_icon role %><%= CtlHelper::ICONS.dig(role, 0) %></h2>
+      <div class="grid">
+        <% players.each do |p| %>
+          <label class="pick"><%= check_box_tag 'player_ids[]', p.id, @xi.include?(p.id), id: nil, disabled: !@open, data: { role: p.role, os: p.foreigner } %>
+            <%= ctl_face(p.name) %>
+            <span style="flex:1;min-width:0"><b><%= p.name %></b><small><%= p.team_name %></small></span>
+            <%= ctl_icon p.role %><%= ctl_icon 'overseas' if p.foreigner %></label>
+        <% end %>
+      </div>
+    <% end %>
+    <% if @open %><button id="go">Save XI for this week</button><% end %>
+  <% end %>
+</div>
+<script>
+(() => {
+  const boxes = [...document.querySelectorAll('[name="player_ids[]"]')];
+  const check = () => {
+    const on = boxes.filter(b => b.checked);
+    const ok = [...document.querySelectorAll('[data-rule]')].map(el => {
+      const { rule, limit, kind } = el.dataset;
+      const n = on.filter(b => rule === 'overseas' ? b.dataset.os === 'true' : b.dataset.role === rule).length;
+      const good = kind === 'max' ? n <= limit : n >= limit;
+      el.querySelector('b').textContent = n;
+      el.classList.toggle('ok', good); el.classList.toggle('bad', !good && kind === 'max');
+      return good;
+    }).every(Boolean);
+    document.querySelector('#n').textContent = on.length;
+    document.querySelector('#go')?.toggleAttribute('disabled', !(ok && on.length === 11));
+  };
+  boxes.forEach(b => b.onchange = () => { navigator.vibrate?.(20); check(); });
+  check();
+})();
+</script>

@@ -4,15 +4,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg: #0f172a; --bg2: #1e293b; --bg3: #334155;
-  --surface: #1e293b; --surface2: #243044;
+  --bg: #191716; --bg2: #2b2825; --bg3: #453f3a;
+  --surface: #2b2825; --surface2: #332f2b;
   --gold: #f59e0b; --gold2: #fbbf24; --gold-dim: rgba(245,158,11,0.15);
-  --green: #10b981; --green2: #34d399; --green-dim: rgba(16,185,129,0.15);
+  --green: #10bd24; --green2: #26d83b; --green-dim: rgba(16,189,36,0.15);
   --red: #ef4444; --red-dim: rgba(239,68,68,0.12);
-  --blue: #3b82f6; --blue-dim: rgba(59,130,246,0.15);
+  --blue: #da610a; --blue-dim: rgba(218,97,10,0.15);
   --orange: #f97316; --orange-dim: rgba(249,115,22,0.14);
-  --purple: #a855f7; --purple-dark: #7c3aed; --purple-dim: rgba(168,85,247,0.14);
-  --text: #f1f5f9; --text2: #94a3b8; --text3: #64748b;
+  --purple: #b57009; --purple-dark: #915a08; --purple-dim: rgba(181,112,9,0.14);
+  --text: #f1f5f9; --text2: #a6a19c; --text3: #78726c;
   --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.12);
   --radius: 16px; --radius-sm: 10px;
   --top-h: 58px;
@@ -44,11 +44,11 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
 .si-sub { font-size: 10px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; }
 .si-topbar-icon {
   width: 36px; height: 36px; border-radius: 50%;
-  background: var(--green-dim); border: 1px solid rgba(16,185,129,0.3);
+  background: var(--green-dim); border: 1px solid rgba(16,189,36,0.3);
   display: flex; align-items: center; justify-content: center; font-size: 18px;
   animation: iconpulse 3s ease-in-out infinite alternate;
 }
-@keyframes iconpulse { from { box-shadow: 0 0 0 rgba(16,185,129,0); } to { box-shadow: 0 0 16px rgba(16,185,129,0.4); } }
+@keyframes iconpulse { from { box-shadow: 0 0 0 rgba(16,189,36,0); } to { box-shadow: 0 0 16px rgba(16,189,36,0.4); } }
 
 /* SEARCH BAR */
 .si-search-wrap { padding: 12px 20px 0; flex-shrink: 0; }
@@ -60,7 +60,7 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
   border-radius: 28px; padding: 10px 16px;
   transition: border-color 0.2s; max-width: 560px;
 }
-.si-search-inner:focus-within { border-color: rgba(16,185,129,0.5); box-shadow: 0 0 0 3px rgba(16,185,129,0.1); }
+.si-search-inner:focus-within { border-color: rgba(16,189,36,0.5); box-shadow: 0 0 0 3px rgba(16,189,36,0.1); }
 .si-search-inner svg { color: var(--text3); flex-shrink: 0; }
 .si-search-input { flex: 1; background: none; border: none; outline: none; color: var(--text); font-family: var(--fb); font-size: 14px; }
 .si-search-input::placeholder { color: var(--text3); }
@@ -83,17 +83,17 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
 
 /* HERO */
 .si-hero {
-  background: linear-gradient(135deg, #0c2340 0%, #0d3321 50%, #0f2d1a 100%);
+  background: linear-gradient(135deg, #252320 0%, #09340e 50%, #082f0d 100%);
   border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
-  position: relative; overflow: hidden; border: 1px solid rgba(16,185,129,0.2);
+  position: relative; overflow: hidden; border: 1px solid rgba(16,189,36,0.2);
 }
 @media (min-width: 960px) { .si-hero { padding: 28px 32px; margin-bottom: 20px; } }
 .si-hero::before {
   content: ''; position: absolute; inset: 0;
-  background: repeating-linear-gradient(45deg, rgba(16,185,129,0.03) 0, rgba(16,185,129,0.03) 1px, transparent 1px, transparent 24px);
+  background: repeating-linear-gradient(45deg, rgba(16,189,36,0.03) 0, rgba(16,189,36,0.03) 1px, transparent 1px, transparent 24px);
   pointer-events: none;
 }
-.si-hero-glow { position: absolute; right: -20px; top: -20px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(16,185,129,0.25), transparent 70%); pointer-events: none; }
+.si-hero-glow { position: absolute; right: -20px; top: -20px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(16,189,36,0.25), transparent 70%); pointer-events: none; }
 .si-hero-label { font-size: 10px; color: rgba(255,255,255,0.45); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
 .si-hero-title { font-family: var(--fd); font-size: 26px; font-weight: 700; color: #fff; line-height: 1.1; display: flex; align-items: center; gap: 10px; }
 @media (min-width: 960px) { .si-hero-title { font-size: 32px; } }
@@ -123,12 +123,12 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
   transition: border-color 0.2s;
 }
 .si-player-card.search-hidden { display: none; }
-.si-player-card:hover { border-color: rgba(16,185,129,0.25); }
+.si-player-card:hover { border-color: rgba(16,189,36,0.25); }
 
 .si-card-header {
   display: flex; align-items: center; gap: 12px;
   padding: 14px 16px;
-  background: linear-gradient(135deg, rgba(16,185,129,0.1) 0%, rgba(5,150,105,0.05) 100%);
+  background: linear-gradient(135deg, rgba(16,189,36,0.1) 0%, rgba(5,152,22,0.05) 100%);
   border-bottom: 1px solid var(--border);
   cursor: pointer; user-select: none;
 }
@@ -154,8 +154,8 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
   border-bottom: 2px solid transparent; letter-spacing: 0.5px;
   transition: all 0.15s; white-space: nowrap; user-select: none;
 }
-.si-stab.active { color: var(--green2); border-bottom-color: var(--green); background: rgba(16,185,129,0.06); }
-.si-stab:hover { background: rgba(16,185,129,0.04); }
+.si-stab.active { color: var(--green2); border-bottom-color: var(--green); background: rgba(16,189,36,0.06); }
+.si-stab:hover { background: rgba(16,189,36,0.04); }
 
 /* Stats pane */
 .si-stats-pane { display: none; padding: 14px; }
@@ -234,9 +234,9 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
     <div id="si-cards">
       <%
         seasons = ['4','5','6','7','8','9', '10']
-        av_colors = ['#10b981','#3b82f6','#f59e0b','#ef4444','#a855f7','#f97316','#06b6d4','#ec4899']
-        av_borders = ['rgba(16,185,129,0.5)','rgba(59,130,246,0.5)','rgba(245,158,11,0.5)','rgba(239,68,68,0.5)','rgba(168,85,247,0.5)','rgba(249,115,22,0.5)','rgba(6,182,212,0.5)','rgba(236,72,153,0.5)']
-        accent_colors = ['rgba(16,185,129,1)','rgba(59,130,246,1)','rgba(245,158,11,1)','rgba(239,68,68,1)','rgba(168,85,247,1)','rgba(249,115,22,1)','rgba(6,182,212,1)','rgba(236,72,153,1)']
+        av_colors = ['#10bd24','#da610a','#f59e0b','#ef4444','#b57009','#f97316','#f98938','#c1780a']
+        av_borders = ['rgba(16,189,36,0.5)','rgba(218,97,10,0.5)','rgba(245,158,11,0.5)','rgba(239,68,68,0.5)','rgba(181,112,9,0.5)','rgba(249,115,22,0.5)','rgba(249,137,56,0.5)','rgba(193,120,10,0.5)']
+        accent_colors = ['rgba(16,189,36,1)','rgba(218,97,10,1)','rgba(245,158,11,1)','rgba(239,68,68,1)','rgba(181,112,9,1)','rgba(249,115,22,1)','rgba(249,137,56,1)','rgba(193,120,10,1)']
       %>
 
       <% @auction_players.each_with_index do |player, pi| %>
@@ -339,7 +339,7 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
                   <% wh2 = [(season_wkts[si].to_f / max_s_wkts * 100), 4].max.round %>
                   <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
                     <div style="font-family:var(--fd);font-size:10px;font-weight:700;color:var(--text2)"><%= season_wkts[si] %></div>
-                    <div style="width:100%;height:<%= wh2 %>%;border-radius:5px 5px 0 0;background:linear-gradient(to top,#7c3aed,var(--purple));min-height:4px;transition:height .6s cubic-bezier(.34,1.56,.64,1)"></div>
+                    <div style="width:100%;height:<%= wh2 %>%;border-radius:5px 5px 0 0;background:linear-gradient(to top,#915a08,var(--purple));min-height:4px;transition:height .6s cubic-bezier(.34,1.56,.64,1)"></div>
                     <div style="font-size:9px;color:var(--text3);font-weight:700">S<%= spl %></div>
                   </div>
                 <% end %>
@@ -350,7 +350,7 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
                 <div class="si-meter-bars">
                   <div class="si-mbar-wrap"><div class="si-mbar-val"><%= total_runs %></div><div class="si-mbar" style="height:<%= bat_h %>%"></div><div class="si-mbar-lbl">Total Runs</div></div>
                   <div class="si-mbar-wrap"><div class="si-mbar-val"><%= avg_sr %></div><div class="si-mbar" style="height:<%= sr_h %>%;background:linear-gradient(to top,var(--orange),var(--gold2))"></div><div class="si-mbar-lbl">Avg SR</div></div>
-                  <div class="si-mbar-wrap"><div class="si-mbar-val"><%= total_wickets %></div><div class="si-mbar" style="height:<%= bowl_h %>%;background:linear-gradient(to top,var(--purple),#c084fc)"></div><div class="si-mbar-lbl">Total Wkts</div></div>
+                  <div class="si-mbar-wrap"><div class="si-mbar-val"><%= total_wickets %></div><div class="si-mbar" style="height:<%= bowl_h %>%;background:linear-gradient(to top,var(--purple),#e38b06)"></div><div class="si-mbar-lbl">Total Wkts</div></div>
                 </div>
               </div>
             </div>
@@ -412,7 +412,7 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
                     %>
                     <div class="si-mbar-wrap"><div class="si-mbar-val"><%= s_runs %></div><div class="si-mbar" style="height:<%= bh %>%"></div><div class="si-mbar-lbl">Runs</div></div>
                     <div class="si-mbar-wrap"><div class="si-mbar-val"><%= s_sr.round(1) %></div><div class="si-mbar" style="height:<%= sh %>%;background:linear-gradient(to top,var(--orange),var(--gold2))"></div><div class="si-mbar-lbl">Avg SR</div></div>
-                    <div class="si-mbar-wrap"><div class="si-mbar-val"><%= s_wkts %></div><div class="si-mbar" style="height:<%= wh %>%;background:linear-gradient(to top,var(--purple),#c084fc)"></div><div class="si-mbar-lbl">Wickets</div></div>
+                    <div class="si-mbar-wrap"><div class="si-mbar-val"><%= s_wkts %></div><div class="si-mbar" style="height:<%= wh %>%;background:linear-gradient(to top,var(--purple),#e38b06)"></div><div class="si-mbar-lbl">Wickets</div></div>
                   </div>
                 </div>
               </div>

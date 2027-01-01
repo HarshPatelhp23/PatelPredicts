@@ -8,19 +8,19 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --spl-green:       #00d4b8;
-  --spl-green-mid:   #00d4b8;
-  --spl-green-light: #00d4b8;
-  --spl-gold:        #00d4b8;
-  --spl-gold-light:  #00d4b8;
+  --spl-green:       #00da19;
+  --spl-green-mid:   #00da19;
+  --spl-green-light: #00da19;
+  --spl-gold:        #00da19;
+  --spl-gold-light:  #00da19;
   --spl-red:         #c62828;
-  --spl-card-bg:     rgba(10, 24, 10, 0.82);
-  --spl-card-border: rgba(67, 160, 71, 0.30);
-  --spl-text:        #e8f5e9;
-  --spl-muted:       rgba(232, 245, 233, 0.55);
+  --spl-card-bg:     rgba(4, 25, 7, 0.82);
+  --spl-card-border: rgba(29, 164, 45, 0.30);
+  --spl-text:        #e7f5e9;
+  --spl-muted:       rgba(231, 245, 233, 0.55);
   --spl-input-bg:    rgba(255, 255, 255, 0.07);
-  --spl-input-border:rgba(67, 160, 71, 0.35);
-  --spl-input-focus: rgba(67, 160, 71, 0.75);
+  --spl-input-border:rgba(29, 164, 45, 0.35);
+  --spl-input-focus: rgba(29, 164, 45, 0.75);
   --radius:          14px;
   --radius-sm:       8px;
   --font-display:    'Rajdhani', sans-serif;
@@ -42,7 +42,7 @@ html, body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: linear-gradient(160deg, #0a1f0a 0%, #0d2b0d 40%, #0a180a 100%);
+  background: linear-gradient(160deg, #062009 0%, #082b0c 40%, #041907 100%);
   overflow: hidden;
   padding-bottom: env(safe-area-inset-bottom, 0);
 }
@@ -153,7 +153,7 @@ html, body {
   padding: 6px 0;
   overflow: hidden;
   white-space: nowrap;
-  border-bottom: 1px solid rgba(67,160,71,0.20);
+  border-bottom: 1px solid rgba(29,164,45,0.20);
 }
 .ticker-text {
   display: inline-block;
@@ -222,13 +222,13 @@ html, body {
   align-items: center;
   justify-content: center;
   margin: 0 auto 0.75rem;
-  border: 2px solid rgba(67,160,71,0.5);
-  box-shadow: 0 4px 20px rgba(43,160,71,0.35);
+  border: 2px solid rgba(29,164,45,0.5);
+  box-shadow: 0 4px 20px rgba(28,161,44,0.35);
   animation: logoPulse 3s ease-in-out infinite;
 }
 @keyframes logoPulse {
-  0%,100% { box-shadow: 0 4px 20px rgba(43,160,71,0.35); }
-  50%      { box-shadow: 0 4px 30px rgba(43,160,71,0.6); }
+  0%,100% { box-shadow: 0 4px 20px rgba(28,161,44,0.35); }
+  50%      { box-shadow: 0 4px 30px rgba(28,161,44,0.6); }
 }
 .logo-icon { font-size: 34px; }
 .app-name {
@@ -326,7 +326,7 @@ html, body {
   margin-bottom: 1rem;
 }
 .flash-alert  { background: rgba(198,40,40,0.15);  border: 1px solid rgba(198,40,40,0.35); color: #ef9a9a; }
-.flash-notice { background: rgba(27,94,32,0.25);   border: 1px solid rgba(67,160,71,0.4);  color: #a5d6a7; }
+.flash-notice { background: rgba(17,95,26,0.25);   border: 1px solid rgba(29,164,45,0.4);  color: #a4d6aa; }
 
 /* ── Inputs ── */
 .field-group { margin-bottom: 1.1rem; }
@@ -334,7 +334,7 @@ html, body {
   display: block;
   font-size: 12px;
   font-weight: 700;
-  color: rgba(232,245,233,0.7);
+  color: rgba(231,245,233,0.7);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-bottom: 6px;
@@ -370,11 +370,11 @@ html, body {
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
   -webkit-appearance: none;
 }
-.spl-input::placeholder { color: rgba(232,245,233,0.3); }
+.spl-input::placeholder { color: rgba(231,245,233,0.3); }
 .spl-input:focus {
   border-color: var(--spl-input-focus);
   background: rgba(255,255,255,0.10);
-  box-shadow: 0 0 0 3px rgba(67,160,71,0.15);
+  box-shadow: 0 0 0 3px rgba(29,164,45,0.15);
 }
 /* Error shake on input */
 .spl-input.error {
@@ -387,7 +387,7 @@ html, body {
   40%,80%  { transform: translateX(4px); }
 }
 .spl-input:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 30px #122212 inset !important;
+  -webkit-box-shadow: 0 0 0 30px #122114 inset !important;
   -webkit-text-fill-color: var(--spl-text) !important;
 }
 
@@ -434,7 +434,7 @@ html, body {
 }
 .otp-box.filled {
   border-color: var(--spl-green-light);
-  background: rgba(67,160,71,0.1);
+  background: rgba(29,164,45,0.1);
 }
 .otp-box.error { border-color: #ef5350; animation: otpShake 0.35s ease; }
 @keyframes otpShake {
@@ -504,11 +504,11 @@ html, body {
   transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  box-shadow: 0 4px 16px rgba(43,160,71,0.4);
+  box-shadow: 0 4px 16px rgba(28,161,44,0.4);
 }
-.btn-primary:active  { transform: scale(0.97); box-shadow: 0 2px 8px rgba(43,160,71,0.3); }
+.btn-primary:active  { transform: scale(0.97); box-shadow: 0 2px 8px rgba(28,161,44,0.3); }
 .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
-.btn-primary.btn-success { background: linear-gradient(135deg, #1565c0, #1e88e5); box-shadow: 0 4px 16px rgba(30,136,229,0.4); }
+.btn-primary.btn-success { background: linear-gradient(135deg, #a74b09, #da620b); box-shadow: 0 4px 16px rgba(218,98,11,0.4); }
 .btn-arrow { flex-shrink: 0; }
 
 .btn-ghost {
@@ -579,7 +579,7 @@ html, body {
 .toggle-tab.active {
   background: var(--spl-green-mid);
   color: #fff;
-  box-shadow: 0 2px 8px rgba(46,125,50,0.4);
+  box-shadow: 0 2px 8px rgba(23,128,35,0.4);
 }
 
 /* ── Remember me ── */

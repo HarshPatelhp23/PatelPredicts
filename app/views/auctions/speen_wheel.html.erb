@@ -211,11 +211,11 @@
 <style>
 /* ===== CSS VARIABLES ===== */
 :root {
-  --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-  --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-  --gold-gradient: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
-  --dark-bg: #0a0e27;
+  --primary-gradient: linear-gradient(135deg, #db620c 0%, #745b36 100%);
+  --secondary-gradient: linear-gradient(135deg, #f7a426 0%, #f5576c 100%);
+  --success-gradient: linear-gradient(135deg, #fe8630 0%, #00fd1e 100%);
+  --gold-gradient: linear-gradient(135deg, #ffd89b 0%, #833b07 100%);
+  --dark-bg: #11100f;
   --card-bg: rgba(255, 255, 255, 0.05);
   --card-border: rgba(255, 255, 255, 0.1);
   --text-primary: #ffffff;
@@ -266,7 +266,7 @@
 .orb-1 {
   width: 500px;
   height: 500px;
-  background: radial-gradient(circle, #667eea 0%, transparent 70%);
+  background: radial-gradient(circle, #db620c 0%, transparent 70%);
   top: -200px;
   left: -200px;
   animation-delay: 0s;
@@ -284,7 +284,7 @@
 .orb-3 {
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, #4facfe 0%, transparent 70%);
+  background: radial-gradient(circle, #fe8630 0%, transparent 70%);
   bottom: -250px;
   left: 30%;
   animation-delay: 14s;
@@ -401,8 +401,8 @@
 
 .stat-badge:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
-  border-color: rgba(102, 126, 234, 0.5);
+  box-shadow: 0 10px 30px rgba(219, 98, 12, 0.3);
+  border-color: rgba(219, 98, 12, 0.5);
 }
 
 .stat-badge i {
@@ -476,7 +476,7 @@
   font-size: 1.4rem;
   font-weight: 800;
   color: white;
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  background: linear-gradient(135deg, #f7a426 0%, #f5576c 100%);
   border: none;
   border-radius: 50px;
   cursor: pointer;
@@ -568,7 +568,7 @@
   left: 0;
   height: 100%;
   width: 70%;
-  background: linear-gradient(90deg, #667eea, #764ba2);
+  background: linear-gradient(90deg, #db620c, #745b36);
   border-radius: 10px;
   transition: width 0.1s ease;
 }
@@ -704,13 +704,13 @@
   height: auto;
   display: block;
   border-radius: 50%;
-  filter: drop-shadow(0 0 30px rgba(102, 126, 234, 0.3));
+  filter: drop-shadow(0 0 30px rgba(219, 98, 12, 0.3));
   transition: filter 0.3s ease;
   cursor: pointer;
 }
 
 #wheelCanvas:hover {
-  filter: drop-shadow(0 0 40px rgba(102, 126, 234, 0.5));
+  filter: drop-shadow(0 0 40px rgba(219, 98, 12, 0.5));
 }
 
 #wheelCanvas.disabled {
@@ -962,7 +962,7 @@
 .player-stats-section {
   margin-top: 30px;
   padding: 25px;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+  background: linear-gradient(135deg, rgba(219, 98, 12, 0.2) 0%, rgba(116, 91, 54, 0.2) 100%);
   border-radius: 20px;
   border: 2px solid rgba(255, 215, 0, 0.2);
 }
@@ -985,7 +985,7 @@
 }
 
 .format-badge {
-  background: linear-gradient(45deg, #f5576c, #f093fb);
+  background: linear-gradient(45deg, #f5576c, #f7a426);
   padding: 6px 18px;
   border-radius: 25px;
   font-size: 0.95rem;
@@ -1012,7 +1012,7 @@
 
 .stat-category:hover {
   transform: translateY(-5px);
-  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 10px 30px rgba(219, 98, 12, 0.3);
   border-color: rgba(255, 215, 0, 0.4);
 }
 
@@ -1106,14 +1106,14 @@
 }
 
 .reset-btn {
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  background: linear-gradient(135deg, #fe8630 0%, #00fd1e 100%);
   color: white;
-  box-shadow: 0 5px 20px rgba(79, 172, 254, 0.3);
+  box-shadow: 0 5px 20px rgba(254, 134, 48, 0.3);
 }
 
 .reset-btn:hover:not(:disabled) {
   transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(79, 172, 254, 0.5);
+  box-shadow: 0 8px 25px rgba(254, 134, 48, 0.5);
 }
 
 /* ===== TIMELINE CONTAINER ===== */
@@ -1200,7 +1200,7 @@
 .recent-item:hover {
   transform: translateX(5px);
   background: rgba(0, 0, 0, 0.3);
-  box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+  box-shadow: 0 5px 20px rgba(219, 98, 12, 0.2);
 }
 
 .recent-item img {
@@ -1273,8 +1273,8 @@
 }
 
 .success-toast {
-  background: linear-gradient(135deg, rgba(79, 172, 254, 0.9) 0%, rgba(0, 242, 254, 0.9) 100%);
-  border-color: #00f2fe;
+  background: linear-gradient(135deg, rgba(254, 134, 48, 0.9) 0%, rgba(0, 253, 30, 0.9) 100%);
+  border-color: #00fd1e;
 }
 
 /* ===== SCROLLBAR STYLING ===== */
@@ -1288,13 +1288,13 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #667eea, #764ba2);
+  background: linear-gradient(180deg, #db620c, #745b36);
   border-radius: 10px;
   border: 2px solid rgba(255, 255, 255, 0.1);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #764ba2, #667eea);
+  background: linear-gradient(180deg, #745b36, #db620c);
 }
 
 /* ===== RESPONSIVE DESIGN ===== */
@@ -1697,8 +1697,8 @@ document.addEventListener('DOMContentLoaded', function() {
     ctx.beginPath();
     ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
     const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
-    gradient.addColorStop(0, 'rgba(102, 126, 234, 0.2)');
-    gradient.addColorStop(1, 'rgba(118, 75, 162, 0.2)');
+    gradient.addColorStop(0, 'rgba(219, 98, 12, 0.2)');
+    gradient.addColorStop(1, 'rgba(116, 91, 54, 0.2)');
     ctx.fillStyle = gradient;
     ctx.fill();
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';

@@ -1,0 +1,29 @@
+<header class="head"><div><%= ctl_logo 'pp_mark', 'mark only-small', '' %><div><h1>Passkey sign-in</h1><p>Use your fingerprint, face or screen lock instead of a password.</p></div></div></header>
+<div class="stack" style="max-width:520px">
+  <div class="panel fields">
+    <input id="label" placeholder="Name this device, e.g. My phone" maxlength="40" aria-label="Device name">
+    <button id="add" type="button">Add this device</button><p id="msg" class="warn" role="status"></p>
+  </div>
+  <div class="panel">
+    <% @passkeys.each do |k| %>
+      <div class="line"><div class="avatar"><%= k.label.first.upcase %></div><div><b><%= k.label %></b><p>Added <%= k.created_at.strftime('%-d %b %Y') %></p></div>
+        <%= button_to 'Remove', ctl_passkey_path(k), method: :delete, class: 'quiet small' %></div>
+    <% end %>
+    <% if @passkeys.empty? %><p>No devices added yet.</p><% end %>
+  </div>
+</div>
+<%= render 'ctl/shared/passkey_js' %>
+<script>
+document.querySelector('#add').onclick = async () => {
+  const msg = document.querySelector('#msg');
+  try {
+    if (!window.PublicKeyCredential) throw new Error('This browser does not support passkeys. Open the https link.');
+    const o = await ppKey.post('<%= options_ctl_passkeys_path %>');
+    o.challenge = ppKey.dec(o.challenge); o.user.id = ppKey.dec(o.user.id);
+    (o.excludeCredentials || []).forEach(c => c.id = ppKey.dec(c.id));
+    const c = await navigator.credentials.create({ publicKey: o });
+    await ppKey.post('<%= ctl_passkeys_path %>', { label: document.querySelector('#label').value, credential: ppKey.json(c, ['clientDataJSON', 'attestationObject']) });
+    location.reload();
+  } catch (e) { msg.textContent = e.name === 'NotAllowedError' ? 'Cancelled.' : e.message; }
+};
+</script>

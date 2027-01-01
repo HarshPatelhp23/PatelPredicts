@@ -35,13 +35,14 @@ class WeeklySchedulePdf
 
   def add_header
     bounding_box([0, cursor], width: bounds.width, height: 60) do
-      fill_color 'E8F4F8'
+      fill_color 'FFF1E5'
       fill_rectangle [0, 60], bounds.width, 60
       fill_color '000000'
+      image Rails.root.join('app/assets/images/pp_logo.png').to_s, at: [10, 52], width: 44
 
       move_down 10
       font('Helvetica', size: 20, style: :bold) do
-        text 'Patel-Predicts', align: :center, color: '1a5490'
+        text 'Patel-Predicts', align: :center, color: 'd95a00'
       end
       
       move_down 3

@@ -78,7 +78,7 @@ body {
   top: 0;
   left: 0;
   width: 100%;
-  background-color: #4caf50;
+  background-color: #4caf57;
   color: #fff;
   text-align: center;
   padding: 10px 0;
@@ -131,13 +131,13 @@ body {
 }
 
 .theme-dark-color {
-  background-color: #0033cc !important;
-  color: #0033cc !important;
+  background-color: #7c3300 !important;
+  color: #7c3300 !important;
 }
 
 .theme-light-color {
-  background-color: #4c70db !important;
-  color: #4c70db !important;
+  background-color: #c1570a !important;
+  color: #c1570a !important;
 }
 
 .theme-btn-color {
@@ -156,7 +156,7 @@ body {
 }
 
 .header {
-  background-color: #4c70db;
+  background-color: #c1570a;
   color: white;
   padding: 20px;
   border-radius: 5px;
@@ -187,14 +187,14 @@ body {
 }
 
 .btn-primary {
-  background-color: #4c70db;
-  border-color: #4c70db;
+  background-color: #c1570a;
+  border-color: #c1570a;
   transition: background-color 0.3s ease;
 }
 
 .btn-primary:hover {
-  background-color: #0056b3;
-  border-color: #0056b3;
+  background-color: #963e00;
+  border-color: #963e00;
 }
 
 /* Additional styling for the table */
@@ -215,7 +215,7 @@ body {
 }
 
 .table-responsive .table th {
-  background-color: #4c70db;
+  background-color: #c1570a;
   color: white;
 }
 
@@ -290,7 +290,7 @@ body {
 }
 
 .after-login-navbar .avatar-text {
-  color: #1877f2; /* Text color for avatar */
+  color: #c95a0b; /* Text color for avatar */
   font-size: 16px;
   font-weight: bold;
 }
@@ -327,7 +327,7 @@ body {
 }
 
 .edit-profile-form input[type="submit"] {
-  background-color: #28a745;
+  background-color: #1ea82e;
   color: #fff;
   padding: 10px 20px;
   border: none;
@@ -337,12 +337,12 @@ body {
 }
 
 .edit-profile-form input[type="submit"]:hover {
-  background-color: #218838;
+  background-color: #188925;
 }
 
 .back-link {
   display: inline-block;
-  color: #4c70db;
+  color: #c1570a;
   text-decoration: none;
   margin-left: 10px;
   margin-top: 10px;
@@ -462,7 +462,7 @@ body {
 
 /* For search input and suggestions */
 .team-performance #player-search {
-  border: 2px solid #4e54c8;
+  border: 2px solid #a04808;
   border-radius: 20px;
   padding: 10px;
   width: 100%;
@@ -486,14 +486,14 @@ body {
 
 /* For player performance card */
 .team-performance .player-performance-card {
-  border: 2px solid #e2e8f0;
+  border: 2px solid #eee6df;
   border-radius: 10px;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   margin-top: 20px;
 }
 
 .team-performance .card-header {
-  background-color: #4e54c8;
+  background-color: #a04808;
   color: #fff;
   padding: 10px 20px;
   border-radius: 8px 8px 0 0;
@@ -587,19 +587,19 @@ body {
 
 /* Team colors */
 .power-performance .bg-csk { background-color: #FFFF3C; }
-.power-performance .bg-dc { background-color: #318CE7; color: white; }
-.power-performance .bg-kkr { background-color: #2E0854; color: white; }
-.power-performance .bg-mi { background-color: rgb(0,75,141); color: white; }
+.power-performance .bg-dc { background-color: #e1650c; color: white; }
+.power-performance .bg-kkr { background-color: #221f1d; color: white; }
+.power-performance .bg-mi { background-color: rgb(79,74,68); color: white; }
 .power-performance .bg-pbks { background-color: #FF033E; color: white; }
-.power-performance .bg-rr { background-color: #EA2659; color: white; }
+.power-performance .bg-rr { background-color: #ad6c09; color: white; }
 .power-performance .bg-rcb { background-color: #D2042D; color: white; }
 .power-performance .bg-srh { background-color: #E95420; color: white; }
-.power-performance .bg-gt { background-color: #36454F; color: white; }
-.power-performance .bg-lsg { background-color: #89CFF0; color: white; }
+.power-performance .bg-gt { background-color: #48423d; color: white; }
+.power-performance .bg-lsg { background-color: #f9b88a; color: white; }
 
 
 .power-performance .bg-afg {
-  background-color: #1f2241;
+  background-color: #272422;
 }
 
 .power-performance .bg-aus {
@@ -607,7 +607,7 @@ body {
 }
 
 .power-performance .bg-ita {
-  background-color: #8CC4F2;
+  background-color: #f8ae78;
 }
 
 .power-performance .bg-zim {
@@ -619,7 +619,7 @@ body {
 }
 
 .power-performance .bg-eng {
-  background-color: #6CB4EE;
+  background-color: #f69651;
 }
 
 .power-performance .bg-sa {
@@ -631,7 +631,7 @@ body {
 }
 
 .power-performance .bg-ind {
-  background-color: #0000FF;
+  background-color: #803600;
 }
 
 .power-performance .bg-nz {
@@ -639,27 +639,27 @@ body {
 }
 
 .power-performance .bg-pak {
-  background-color: #008000;
+  background-color: #007f0f;
 }
 
 .power-performance .bg-ban {
-  background-color: #32CD32;
+  background-color: #24cd38;
 }
 
 .power-performance .bg-rsa {
-  background-color: #3CB371;
+  background-color: #20b732;
 }
 
 .power-performance .bg-sl {
-  background-color: #87CEEB;
+  background-color: #f9b686;
 }
 
 .power-performance .bg-wi {
-  background-color: #800080;
+  background-color: #4b4540;
 }
 
 .power-performance .bg-usa {
-  background-color: #483D8B;
+  background-color: #61412b;
 }
 
 .power-performance .bg-ca {
@@ -667,15 +667,15 @@ body {
 }
 
 .power-performance .bg-ire {
-  background-color: #00FF00;
+  background-color: #00fe1e;
 }
 
 .power-performance .bg-nam {
-  background-color: #2F4F4F;
+  background-color: #305134;
 }
 
 .power-performance .bg-nep {
-  background-color: #708090;
+  background-color: #837d77;
 }
 
 .power-performance .bg-neth {
@@ -691,7 +691,7 @@ body {
 }
 
 .power-performance .bg-scot {
-  background-color: #4B0082;
+  background-color: #34312d;
 }
 
 
@@ -728,7 +728,7 @@ body {
 }
 
 .playing11-bench-view .nav-link.active {
-  background-color: #007bff;
+  background-color: #d65900;
   color: #fff;
 }
 
@@ -751,7 +751,7 @@ body {
 }
 
 .playing11-bench-view  .player-image:hover {
-  border-color: #007bff; /* Change border color on hover */
+  border-color: #d65900; /* Change border color on hover */
 }
 
 .playing11-bench-view .player-card-footer {
@@ -800,15 +800,15 @@ body {
 }
 
 .playing11-bench-view .bg-dc {
-  background-color: #318CE7;
+  background-color: #e1650c;
 }
 
 .playing11-bench-view .bg-kkr {
-  background-color: #2E0854;
+  background-color: #221f1d;
 }
 
 .playing11-bench-view .bg-mi {
-  background-color: rgb(0,75,141)
+  background-color: rgb(79,74,68)
 }
 
 .playing11-bench-view .bg-pbks {
@@ -816,7 +816,7 @@ body {
 }
 
 .playing11-bench-view .bg-rr {
-  background-color: #EA2659;
+  background-color: #ad6c09;
 }
 
 .playing11-bench-view .bg-rcb {
@@ -828,17 +828,17 @@ body {
 }
 
 .playing11-bench-view .bg-gt {
-  background-color: #36454F;
+  background-color: #48423d;
 }
 
 .playing11-bench-view .bg-lsg {
-  background-color: #89CFF0 ;
+  background-color: #f9b88a ;
 }
 
 /*WORLDCUP TEAMS*/
 
 .playing11-bench-view .bg-afg {
-  background-color: #1f2241;
+  background-color: #272422;
 }
 
 .playing11-bench-view .bg-aus {
@@ -850,11 +850,11 @@ body {
 }
 
 .playing11-bench-view .bg-eng {
-  background-color: #6CB4EE;
+  background-color: #f69651;
 }
 
 .playing11-bench-view .bg-ind {
-  background-color: #0000FF;
+  background-color: #803600;
 }
 
 .playing11-bench-view .bg-uae {
@@ -870,27 +870,27 @@ body {
 }
 
 .playing11-bench-view .bg-pak {
-  background-color: #008000;
+  background-color: #007f0f;
 }
 
 .playing11-bench-view .bg-ban {
-  background-color: #32CD32;
+  background-color: #24cd38;
 }
 
 .playing11-bench-view .bg-rsa {
-  background-color: #3CB371;
+  background-color: #20b732;
 }
 
 .playing11-bench-view .bg-sl {
-  background-color: #87CEEB;
+  background-color: #f9b686;
 }
 
 .playing11-bench-view .bg-wi {
-  background-color: #800080;
+  background-color: #4b4540;
 }
 
 .playing11-bench-view .bg-usa {
-  background-color: #483D8B;
+  background-color: #61412b;
 }
 
 .playing11-bench-view .bg-ca {
@@ -898,15 +898,15 @@ body {
 }
 
 .playing11-bench-view .bg-ire {
-  background-color: #00FF00;
+  background-color: #00fe1e;
 }
 
 .playing11-bench-view .bg-nam {
-  background-color: #2F4F4F;
+  background-color: #305134;
 }
 
 .playing11-bench-view .bg-nep {
-  background-color: #708090;
+  background-color: #837d77;
 }
 
 .playing11-bench-view .bg-neth {
@@ -922,7 +922,7 @@ body {
 }
 
 .playing11-bench-view .bg-scot {
-  background-color: #4B0082;
+  background-color: #34312d;
 }
 
 .playing11-bench-view .bg-zim {
@@ -930,11 +930,11 @@ body {
 }
 
 .playing11-bench-view .bg-ita {
-  background-color: #8CC4F2;
+  background-color: #f8ae78;
 }
 
 .points-difference {
-  color: #28a745;
+  color: #1ea82e;
   font-size: 16px;
   font-weight: bold;
   font-style: italic;
@@ -946,7 +946,7 @@ body {
 }
 
 .player-image {
-  border: 2px solid #007bff;
+  border: 2px solid #d65900;
 }
 
 /* Auction-specific styles */
@@ -1098,7 +1098,7 @@ body {
   display: flex;
   align-items: center;
   background-color: #fff;
-  border-left: 5px solid #007bff;
+  border-left: 5px solid #d65900;
   box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
   border-radius: 5px;
   padding: 15px;
@@ -1107,7 +1107,7 @@ body {
 }
 
 .notification-toast.success {
-  border-left-color: #28a745;
+  border-left-color: #1ea82e;
 }
 
 .notification-toast.error {
@@ -1159,7 +1159,7 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+  background: linear-gradient(135deg, #ff832b 0%, #cc5500 100%);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1221,11 +1221,11 @@ body {
             font-weight: 500;
             
             &.team-badge {
-              background: linear-gradient(135deg, #6e48aa 0%, #9d50bb 100%);
+              background: linear-gradient(135deg, #735931 0%, #8e6b37 100%);
             }
             
             &.price-badge {
-              background: linear-gradient(135deg, #4776E6 0%, #8E54E9 100%);
+              background: linear-gradient(135deg, #ca5a0b 0%, #a76809 100%);
             }
             
             &.owner-badge {
@@ -1251,7 +1251,7 @@ body {
         box-shadow: 0 4px 6px rgba(0,0,0,0.05);
         
         &.highlight {
-          background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+          background: linear-gradient(135deg, #f7a426 0%, #f5576c 100%);
           color: white;
         }
         
@@ -1284,7 +1284,7 @@ body {
         position: relative;
         
         &.active {
-          color: #4a00e0;
+          color: #6b4000;
           
           &::after {
             content: '';
@@ -1293,7 +1293,7 @@ body {
             left: 0;
             width: 100%;
             height: 3px;
-            background: linear-gradient(90deg, #8E2DE2 0%, #4A00E0 100%);
+            background: linear-gradient(90deg, #905a08 0%, #6b4000 100%);
             border-radius: 3px 3px 0 0;
           }
         }
@@ -1315,7 +1315,7 @@ body {
     transition: all 0.3s ease;
     
     &.highlight {
-      border-left: 4px solid #4a00e0;
+      border-left: 4px solid #6b4000;
     }
     
     .match-header {
@@ -1329,7 +1329,7 @@ body {
         
         .team {
           &:first-child {
-            color: #4a00e0;
+            color: #6b4000;
           }
         }
         
@@ -1351,7 +1351,7 @@ body {
       gap: 20px;
       
       .points-badge {
-        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        background: linear-gradient(135deg, #f5f7fa 0%, #dfcabc 100%);
         border-radius: 8px;
         padding: 10px 15px;
         min-width: 80px;
@@ -1399,7 +1399,7 @@ body {
       width: 100%;
       margin-top: 15px;
       background: #f9f9f9;
-      color: #4a00e0;
+      color: #6b4000;
     }
     
     &:hover {
@@ -1509,10 +1509,10 @@ html {
 /* Pulse Animation for Important Elements */
 @keyframes pulse-glow {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4);
+    box-shadow: 0 0 0 0 rgba(196, 87, 10, 0.4);
   }
   50% {
-    box-shadow: 0 0 20px 10px rgba(99, 102, 241, 0);
+    box-shadow: 0 0 20px 10px rgba(196, 87, 10, 0);
   }
 }
 
@@ -1915,12 +1915,12 @@ a:focus-visible {
 /* Glow Effect */
 @keyframes glow {
   0%, 100% {
-    box-shadow: 0 0 5px rgba(99, 102, 241, 0.5),
-                0 0 10px rgba(99, 102, 241, 0.3);
+    box-shadow: 0 0 5px rgba(196, 87, 10, 0.5),
+                0 0 10px rgba(196, 87, 10, 0.3);
   }
   50% {
-    box-shadow: 0 0 20px rgba(99, 102, 241, 0.8),
-                0 0 30px rgba(99, 102, 241, 0.5);
+    box-shadow: 0 0 20px rgba(196, 87, 10, 0.8),
+                0 0 30px rgba(196, 87, 10, 0.5);
   }
 }
 
@@ -1970,7 +1970,7 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #db620c 0%, #745b36 100%);
   color: white;
   font-weight: bold;
   font-size: 0.8em;
@@ -2109,7 +2109,7 @@ a:focus-visible {
     color: var(--text2);
   }
   .bn-item.active {
-    background: rgba(16,185,129,0.1);
+    background: rgba(16,189,36,0.1);
     color: var(--green);
   }
   .bn-item:hover {
@@ -2422,7 +2422,7 @@ a:focus-visible {
     left: 0; top: 0;
     width: 52%;
     height: 100%;
-    background: linear-gradient(160deg, #0a1a2e 0%, #0d2918 50%, #0f172a 100%);
+    background: linear-gradient(160deg, #1c1917 0%, #082b0c 50%, #191716 100%);
     border-right: 1px solid rgba(255,255,255,0.06);
     z-index: 0;
   }

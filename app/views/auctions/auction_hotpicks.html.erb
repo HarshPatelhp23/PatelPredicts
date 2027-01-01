@@ -56,7 +56,7 @@
       all_players  = @hotpicks_players.reject { |p| @captains.include?(p.name) }
                                       .sort_by { |p| -p.total_skill }
 
-      av_colors = %w[#7F77DD #1D9E75 #D85A30 #EF9F27 #378ADD #639922 #D4537E #888780]
+      av_colors = %w[#d8600b #1ca12c #D85A30 #EF9F27 #dc630c #639922 #b5710a #888780]
     %>
 
     <!-- ── CAPTAINS SECTION ── -->
@@ -139,12 +139,12 @@
               <div class="cap-stat-lbl">Total Skill</div>
             </div>
             <div class="cap-stat">
-              <div class="cap-stat-icon" style="background:rgba(16,185,129,0.15);color:#34d399">🧠</div>
+              <div class="cap-stat-icon" style="background:rgba(16,189,36,0.15);color:#26d83b">🧠</div>
               <div class="cap-stat-val"><%= [(player.batting + player.bowling) / 2, 95].min %>%</div>
               <div class="cap-stat-lbl">Strategy</div>
             </div>
             <div class="cap-stat">
-              <div class="cap-stat-icon" style="background:rgba(59,130,246,0.15);color:#60a5fa">👥</div>
+              <div class="cap-stat-icon" style="background:rgba(218,97,10,0.15);color:#f8822e">👥</div>
               <div class="cap-stat-val"><%= [player.total_skill / 2, 95].min %>%</div>
               <div class="cap-stat-lbl">Influence</div>
             </div>
@@ -348,22 +348,22 @@
 @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg: #0f172a;
-  --bg2: #1e293b;
-  --bg3: #334155;
-  --surface: #1e293b;
-  --surface2: #243044;
+  --bg: #191716;
+  --bg2: #2b2825;
+  --bg3: #453f3a;
+  --surface: #2b2825;
+  --surface2: #332f2b;
   --gold: #f59e0b;
   --gold2: #fbbf24;
   --gold-dim: rgba(245,158,11,0.15);
-  --green: #10b981;
-  --green-dim: rgba(16,185,129,0.15);
+  --green: #10bd24;
+  --green-dim: rgba(16,189,36,0.15);
   --red: #ef4444;
-  --blue: #3b82f6;
-  --purple: #a855f7;
+  --blue: #da610a;
+  --purple: #b57009;
   --text: #f1f5f9;
-  --text2: #94a3b8;
-  --text3: #64748b;
+  --text2: #a6a19c;
+  --text3: #78726c;
   --border: rgba(255,255,255,0.07);
   --border2: rgba(255,255,255,0.12);
   --radius: 16px;
@@ -372,8 +372,8 @@
   --top-h: 58px;
   --fd: 'Rajdhani', sans-serif;
   --fb: 'Nunito', sans-serif;
-  --bat: #10b981;
-  --bowl: #3b82f6;
+  --bat: #10bd24;
+  --bowl: #da610a;
   --cap: #f59e0b;
 }
 
@@ -421,7 +421,7 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
   width: 36px; height: 36px; border-radius: 50%;
   background: linear-gradient(135deg, var(--gold), #d97706);
   display: flex; align-items: center; justify-content: center;
-  font-family: var(--fd); font-size: 13px; font-weight: 700; color: #0f172a;
+  font-family: var(--fd); font-size: 13px; font-weight: 700; color: #191716;
 }
 
 /* ── FILTER TABS ── */
@@ -440,14 +440,14 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
 }
 .ftab.active {
   background: linear-gradient(135deg, var(--gold), #d97706);
-  border-color: var(--gold); color: #0f172a;
+  border-color: var(--gold); color: #191716;
   box-shadow: 0 4px 12px rgba(245,158,11,0.3);
 }
 /* Retained tab active state — purple accent */
 .ftab[data-tab="retained"].active {
-  background: linear-gradient(135deg, #a855f7, #7c3aed);
+  background: linear-gradient(135deg, #b57009, #915a08);
   border-color: var(--purple);
-  box-shadow: 0 4px 12px rgba(168,85,247,0.35);
+  box-shadow: 0 4px 12px rgba(181,112,9,0.35);
 }
 .ftab:active { transform: scale(0.97); }
 
@@ -518,9 +518,9 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
   border-radius: 10px; border: 1px solid;
 }
 .cap-chip    { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.3); color: var(--gold2); }
-.bat-chip    { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.3); color: #34d399; }
-.bowl-chip   { background: rgba(59,130,246,0.12); border-color: rgba(59,130,246,0.3); color: #60a5fa; }
-.retain-chip { background: rgba(168,85,247,0.12); border-color: rgba(168,85,247,0.3); color: #c084fc; }
+.bat-chip    { background: rgba(16,189,36,0.12); border-color: rgba(16,189,36,0.3); color: #26d83b; }
+.bowl-chip   { background: rgba(218,97,10,0.12); border-color: rgba(218,97,10,0.3); color: #f8822e; }
+.retain-chip { background: rgba(181,112,9,0.12); border-color: rgba(181,112,9,0.3); color: #e38b06; }
 
 .hp-skill-preview {
   display: flex; align-items: center; gap: 5px; margin-top: 5px;
@@ -569,8 +569,8 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
   display: flex; align-items: center; justify-content: flex-end;
   min-width: 30px; transition: width 0.4s ease;
 }
-.bat-bar  { background: linear-gradient(90deg, #059669, var(--bat)); }
-.bowl-bar { background: linear-gradient(90deg, #1d4ed8, var(--bowl)); }
+.bat-bar  { background: linear-gradient(90deg, #059816, var(--bat)); }
+.bowl-bar { background: linear-gradient(90deg, #974408, var(--bowl)); }
 .skill-pct {
   position: absolute; right: -26px;
   font-family: var(--fd); font-size: 11px; font-weight: 700; color: var(--text);
@@ -659,7 +659,7 @@ body { background: var(--bg); font-family: var(--fb); color: var(--text); overfl
 .spl-toast {
   position: fixed; bottom: calc(var(--nav-h) + 12px); left: 50%;
   transform: translateX(-50%) translateY(40px);
-  background: rgba(15,23,42,0.95); border: 1px solid var(--green);
+  background: rgba(25,23,22,0.95); border: 1px solid var(--green);
   color: var(--green); font-family: var(--fd); font-size: 14px; font-weight: 600;
   padding: 10px 20px; border-radius: 24px; z-index: 500;
   white-space: nowrap; transition: transform .3s ease;

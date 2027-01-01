@@ -1,0 +1,37 @@
+<% a = @analysis; top = [@weekly.map { [_1[:counted], _1[:bench]].max }.max.to_i, 1].max; role_top = [@roles.values.max.to_i, 1].max %>
+<header class="head"><div><%= ctl_logo 'pp_mark', 'mark only-small', '' %><div><h1>Squad analysis</h1><p>Only you see this. Form is the average of a player’s last 3 matches.</p></div></div></header>
+<div class="stack">
+  <% if a.lines.sum(&:matches).zero? %><p class="panel">Charts and suggestions appear after your players’ first scored match.</p><% else %>
+    <div class="panel"><h2>Bench players to bring in</h2>
+      <% a.swaps.each do |bench, out| %>
+        <div class="line"><%= ctl_face bench.player.name %><div><b><%= bench.player.name %></b><p>form <%= bench.form %>, ahead of <%= out.player.name %> (<%= out.form %>)</p></div><%= ctl_icon bench.player.role %></div>
+      <% end %>
+      <% if a.swaps.empty? %><p>No one on the bench is out-scoring your XI.</p><% end %>
+      <% if (xi = a.suggested) %>
+        <h3 style="margin:14px 0 6px">Best XI on current form</h3>
+        <div class="chips"><% xi.each do |l| %><span><%= ctl_icon l.player.role %> <%= l.player.name %><b><%= l.form %></b></span><% end %></div>
+        <p style="margin-top:10px"><%= link_to 'Load this XI into My XI', ctl_team_path(pick: xi.map { _1.player.id }.join(',')) %> (saves only in the weekend window)</p>
+      <% end %>
+    </div>
+    <div class="grid">
+      <div class="panel"><h2>Week by week</h2><p>Orange counted for you, grey stayed on the bench.</p>
+        <div class="bars"><% @weekly.each do |w| %><div><span><%= w[:counted] %></span><span style="display:flex;gap:3px;align-items:flex-end;height:130px;width:100%;justify-content:center"><i style="height:<%= (w[:counted].clamp(0, top) * 100.0 / top).round %>%"></i><i class="bench" style="height:<%= (w[:bench].clamp(0, top) * 100.0 / top).round %>%"></i></span><%= w[:week].strftime('%-d %b') %></div><% end %></div>
+      </div>
+      <div class="panel"><h2>Points by role</h2>
+        <% @roles.each do |role, points| %>
+          <div class="hbar"><span><%= ctl_icon role %> <%= CtlHelper::ICONS[role][0] %></span><div class="meter"><i style="width:<%= (points.clamp(0, role_top) * 100.0 / role_top).round %>%"></i></div><b><%= points %></b></div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+  <div class="panel"><h2>Every player</h2>
+    <% a.lines.each do |l| %>
+      <div class="line"><%= ctl_face l.player.name %><div><b><%= l.player.name %></b><p><%= l.in_xi ? 'In XI' : 'Bench' %>, <%= l.matches %> matches, <%= l.total %> pts, form <%= l.form %></p></div>
+        <% if l.history.size > 1 %>
+          <% hi = [l.history.max, 1].max; lo = [l.history.min, 0].min %>
+          <svg class="spark" viewBox="0 0 90 28" aria-label="Points per match"><polyline points="<%= l.history.each_with_index.map { |v, i| "#{(i * 88.0 / (l.history.size - 1) + 1).round(1)},#{(26 - (v - lo) * 24.0 / (hi - lo)).round(1)}" }.join(' ') %>"/></svg>
+        <% end %>
+        <%= ctl_icon l.player.role %></div>
+    <% end %>
+  </div>
+</div>

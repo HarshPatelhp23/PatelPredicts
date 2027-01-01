@@ -6,22 +6,22 @@
 
 :root {
   --bg:      #07090f;
-  --bg2:     #0d1117;
-  --bg3:     #161b24;
-  --surface: #1a2035;
-  --surface2:#1e2640;
+  --bg2:     #12110f;
+  --bg3:     #1d1b18;
+  --surface: #23211e;
+  --surface2:#2a2623;
   --border:  rgba(255,255,255,0.07);
   --border2: rgba(255,255,255,0.12);
   --text:    #e8eaf0;
-  --text2:   #8892a4;
-  --text3:   #4a5568;
+  --text2:   #96918b;
+  --text3:   #58544f;
   --gold:    #f59e0b;
   --gold2:   #fbbf24;
-  --green:   #10b981;
-  --green2:  #34d399;
+  --green:   #10bd24;
+  --green2:  #26d83b;
   --red:     #ef4444;
-  --purple:  #a78bfa;
-  --blue:    #60a5fa;
+  --purple:  #de890a;
+  --blue:    #f8822e;
   --fd: 'Rajdhani', sans-serif;
   --fb: 'Nunito', sans-serif;
   --fh: 'Bebas Neue', sans-serif;
@@ -64,9 +64,9 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 .mx-hero::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(ellipse 80% 60% at 10% 50%, rgba(59,130,246,0.08) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 70% at 90% 20%, rgba(167,139,250,0.07) 0%, transparent 60%),
-    radial-gradient(ellipse 40% 40% at 50% 100%, rgba(16,185,129,0.05) 0%, transparent 50%);
+    radial-gradient(ellipse 80% 60% at 10% 50%, rgba(218,97,10,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 70% at 90% 20%, rgba(222,137,10,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 100%, rgba(16,189,36,0.05) 0%, transparent 50%);
 }
 .mx-hero::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -82,7 +82,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 .mx-hero-left {}
 .mx-hero-eyebrow {
   display: inline-flex; align-items: center; gap: 6px;
-  background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.25);
+  background: rgba(218,97,10,0.12); border: 1px solid rgba(218,97,10,0.25);
   border-radius: 20px; padding: 4px 12px;
   font-size: 10px; font-weight: 700; color: var(--blue);
   letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px;
@@ -95,8 +95,8 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 /* Animated volleyball */
 .mx-hero-ball {
   width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; margin-top: 4px;
-  background: radial-gradient(circle at 35% 35%, #fff 0%, #c8e6c9 20%, #1a7a4a 60%, #0d4a2a 100%);
-  box-shadow: 0 6px 24px rgba(16,185,129,0.2), inset 0 -3px 10px rgba(0,0,0,0.4);
+  background: radial-gradient(circle at 35% 35%, #fff 0%, #c7e6cb 20%, #167c22 60%, #0d4b14 100%);
+  box-shadow: 0 6px 24px rgba(16,189,36,0.2), inset 0 -3px 10px rgba(0,0,0,0.4);
   animation: ballSpin 4s ease-in-out infinite; position: relative;
 }
 @keyframes ballSpin { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-6px) rotate(12deg)} }
@@ -161,9 +161,9 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   transition: all .12s; white-space: nowrap; letter-spacing: .3px;
 }
 .mx-type-chip:hover { border-color: var(--border2); color: var(--text2); }
-.mx-type-chip.active { border-color: var(--blue); color: var(--blue); background: rgba(96,165,250,0.1); }
-.mx-type-chip.active.league { border-color: var(--green2); color: var(--green2); background: rgba(52,211,153,0.1); }
-.mx-type-chip.active.semi   { border-color: var(--purple); color: var(--purple); background: rgba(167,139,250,0.1); }
+.mx-type-chip.active { border-color: var(--blue); color: var(--blue); background: rgba(248,130,46,0.1); }
+.mx-type-chip.active.league { border-color: var(--green2); color: var(--green2); background: rgba(38,216,59,0.1); }
+.mx-type-chip.active.semi   { border-color: var(--purple); color: var(--purple); background: rgba(222,137,10,0.1); }
 .mx-type-chip.active.final  { border-color: var(--gold2);  color: var(--gold2);  background: rgba(251,191,36,0.1); }
 .mx-type-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 
@@ -232,8 +232,8 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   font-size: 8px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
   padding: 3px 10px; border-radius: 20px; white-space: nowrap;
 }
-.badge-league    { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.3); color: var(--green2); }
-.badge-semi      { background: rgba(167,139,250,0.12); border: 1px solid rgba(167,139,250,0.3); color: var(--purple); }
+.badge-league    { background: rgba(38,216,59,0.12); border: 1px solid rgba(38,216,59,0.3); color: var(--green2); }
+.badge-semi      { background: rgba(222,137,10,0.12); border: 1px solid rgba(222,137,10,0.3); color: var(--purple); }
 .badge-final     { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3); color: var(--gold2); }
 .badge-eliminator{ background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #f87171; }
 
@@ -277,7 +277,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 }
 .mx-team-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
 .mx-team-av.winner-av {
-  box-shadow: 0 0 0 2px var(--green2), 0 4px 16px rgba(52,211,153,0.25);
+  box-shadow: 0 0 0 2px var(--green2), 0 4px 16px rgba(38,216,59,0.25);
 }
 .mx-team-av.final-winner-av {
   box-shadow: 0 0 0 2px var(--gold2), 0 4px 16px rgba(251,191,36,0.3);
@@ -295,7 +295,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   font-size: 8px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
   padding: 2px 8px; border-radius: 20px; white-space: nowrap;
 }
-.tag-win   { background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.3); color: var(--green2); }
+.tag-win   { background: rgba(38,216,59,0.12); border: 1px solid rgba(38,216,59,0.3); color: var(--green2); }
 .tag-champ { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35); color: var(--gold2); }
 
 /* Score middle */
@@ -331,7 +331,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   border-radius: 5px; padding: 2px 6px; color: var(--text2);
   transition: all .12s;
 }
-.mx-chip.win { background: rgba(52,211,153,0.1); border-color: rgba(52,211,153,0.3); color: var(--green2); }
+.mx-chip.win { background: rgba(38,216,59,0.1); border-color: rgba(38,216,59,0.3); color: var(--green2); }
 .mx-chip-sep { font-size: 9px; color: var(--text3); }
 
 /* Card footer — diff chips */
@@ -521,7 +521,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
   </a>
   <div class="mx-back-crumb">SVL <span>›</span> Matches</div>
   <% if @selected_season %>
-    <div style="font-family:var(--fd);font-size:11px;font-weight:700;color:var(--blue);background:rgba(96,165,250,0.1);border:1px solid rgba(96,165,250,0.25);border-radius:20px;padding:3px 10px;flex-shrink:0">
+    <div style="font-family:var(--fd);font-size:11px;font-weight:700;color:var(--blue);background:rgba(248,130,46,0.1);border:1px solid rgba(248,130,46,0.25);border-radius:20px;padding:3px 10px;flex-shrink:0">
       <%= @selected_season.name %>
     </div>
   <% end %>
@@ -711,7 +711,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
                   <div class="mx-team-side">
                     <% if wt %>
                       <div class="mx-team-av <%= is_final && played ? 'final-winner-av' : (played ? 'winner-av' : '') %>"
-                           style="background:<%= team_color_for_name(wt.name) rescue '#1a2035' %>">
+                           style="background:<%= team_color_for_name(wt.name) rescue '#23211e' %>">
                         <% img = svl_team_image(wt.name, style: "width:100%;height:100%;object-fit:cover;border-radius:14px", alt: wt.name) rescue nil %>
                         <% if img %><%= img %><% else %><%= team_initials(wt.name) %><% end %>
                       </div>
@@ -764,7 +764,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
                   <!-- Loser / Team B -->
                   <div class="mx-team-side <%= played ? 'loser' : '' %>">
                     <% if lt %>
-                      <div class="mx-team-av" style="background:<%= team_color_for_name(lt.name) rescue '#1a2035' %>">
+                      <div class="mx-team-av" style="background:<%= team_color_for_name(lt.name) rescue '#23211e' %>">
                         <% img = svl_team_image(lt.name, style: "width:100%;height:100%;object-fit:cover;border-radius:14px", alt: lt.name) rescue nil %>
                         <% if img %><%= img %><% else %><%= team_initials(lt.name) %><% end %>
                       </div>
@@ -866,7 +866,7 @@ html, body { background: var(--bg); font-family: var(--fb); color: var(--text); 
 
     <!-- View Points Table link -->
     <%= link_to svl_points_table_path, style: "text-decoration:none;display:block;margin-top:16px" do %>
-      <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2);border-radius:14px;cursor:pointer;transition:all .15s" onmouseover="this.style.background='rgba(52,211,153,0.14)'" onmouseout="this.style.background='rgba(52,211,153,0.08)'">
+      <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(38,216,59,0.08);border:1px solid rgba(38,216,59,0.2);border-radius:14px;cursor:pointer;transition:all .15s" onmouseover="this.style.background='rgba(38,216,59,0.14)'" onmouseout="this.style.background='rgba(38,216,59,0.08)'">
         <span style="font-size:20px">🏆</span>
         <div>
           <div style="font-family:var(--fd);font-size:14px;font-weight:700;color:var(--green2)">Points Table</div>

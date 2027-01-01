@@ -7,10 +7,10 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <style>
     :root {
-      --primary-color: #3498db;
-      --secondary-color: #2ecc71;
+      --primary-color: #ec6a0c;
+      --secondary-color: #24cf38;
       --accent-color: #f39c12;
-      --dark-color: #2c3e50;
+      --dark-color: #403c37;
       --light-color: #ecf0f1;
       --danger-color: #e74c3c;
       --text-light: #ffffff;
@@ -360,13 +360,13 @@
     
     @keyframes pulse {
       0% {
-        box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4);
+        box-shadow: 0 0 0 0 rgba(36, 207, 56, 0.4);
       }
       70% {
-        box-shadow: 0 0 0 10px rgba(46, 204, 113, 0);
+        box-shadow: 0 0 0 10px rgba(36, 207, 56, 0);
       }
       100% {
-        box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+        box-shadow: 0 0 0 0 rgba(36, 207, 56, 0);
       }
     }
     
@@ -424,6 +424,8 @@
       }
     }
   </style>
+  <%= render 'layouts/brand_head' %>
+  <%= stylesheet_link_tag 'brand' %>
 </head>
 <body>
   <div class="container mt-5 players-of-match">

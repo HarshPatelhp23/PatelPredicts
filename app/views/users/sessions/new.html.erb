@@ -16,7 +16,7 @@
     }
     
     body {
-      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      background: linear-gradient(135deg, #f5f7fa 0%, #dfcabc 100%);
       min-height: 100vh;
       align-items: left;
       justify-content: center;
@@ -49,7 +49,7 @@
     
     .cricket-bg {
       flex: 1;
-      background: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+      background: linear-gradient(135deg, #ff832b 0%, #cc5500 100%);
       position: relative;
       overflow: hidden;
       display: flex;
@@ -136,8 +136,8 @@
     }
     
     .form-group input:focus {
-      border-color: #0083b0;
-      box-shadow: 0 0 0 3px rgba(0, 131, 176, 0.1);
+      border-color: #cc5500;
+      box-shadow: 0 0 0 3px rgba(204, 85, 0, 0.1);
       outline: none;
     }
     
@@ -165,7 +165,7 @@
     }
 
     .btn-forgot-password {
-      background: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+      background: linear-gradient(135deg, #ff832b 0%, #cc5500 100%);
       color: white;
       border: none;
       padding: 15px;
@@ -176,13 +176,13 @@
       width: 100%;
       transition: all 0.3s ease;
       margin-top: 10px;
-      box-shadow: 0 5px 15px rgba(0, 131, 176, 0.3);
+      box-shadow: 0 5px 15px rgba(204, 85, 0, 0.3);
       margin-top: 25px;
       text-align: center;
     }
     
     .btn-login {
-      background: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+      background: linear-gradient(135deg, #ff832b 0%, #cc5500 100%);
       color: white;
       border: none;
       padding: 15px;
@@ -193,12 +193,12 @@
       width: 100%;
       transition: all 0.3s ease;
       margin-top: 10px;
-      box-shadow: 0 5px 15px rgba(0, 131, 176, 0.3);
+      box-shadow: 0 5px 15px rgba(204, 85, 0, 0.3);
     }
     
     .btn-login:hover {
       transform: translateY(-3px);
-      box-shadow: 0 8px 20px rgba(0, 131, 176, 0.4);
+      box-shadow: 0 8px 20px rgba(204, 85, 0, 0.4);
     }
     
     .signup-link {
@@ -209,7 +209,7 @@
     }
     
     .signup-link a {
-      color: #0083b0;
+      color: #cc5500;
       font-weight: 600;
       text-decoration: none;
     }
@@ -292,7 +292,7 @@
     }
     
     .strong {
-      background: #52c41a;
+      background: #1ac82f;
       width: 100% !important;
     }
     
@@ -392,7 +392,7 @@
       width: 100%;
       margin-top: 20px;
       padding: 12px;
-      background-color: #00BCD4; /* Using your theme color from the screenshot */
+      background-color: #ff8d3c; /* Using your theme color from the screenshot */
       color: white;
       border: none;
       border-radius: 4px;
@@ -616,7 +616,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #00b4db 0%, #0083b0 100%);
+  background: linear-gradient(135deg, #ff832b 0%, #cc5500 100%);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -679,7 +679,7 @@
   position: absolute;
   width: 120px;
   height: 120px;
-  background: radial-gradient(ellipse at center, rgba(222, 184, 135, 0.6) 0%, rgba(0, 131, 176, 0.2) 80%);
+  background: radial-gradient(ellipse at center, rgba(222, 184, 135, 0.6) 0%, rgba(204, 85, 0, 0.2) 80%);
   border-radius: 50%;
   top: 50%;
   left: 50%;
@@ -993,6 +993,8 @@
   }
 }
   </style>
+  <%= render 'layouts/brand_head' %>
+  <%= stylesheet_link_tag 'brand' %>
 </head>
 <body>
   <div class="login-container">
@@ -1000,7 +1002,7 @@
       <div class="login-form">
         <div class="logo-container">
           <div class="logo">
-            <i class="fas fa-chart-line logo-icon"></i>
+            <%= image_tag 'pp_mark.png', alt: 'Patel-Predicts', style: 'width:90px;height:auto' %>
           </div>
           <h1>Patel-Predicts</h1>
         </div>
@@ -1189,7 +1191,7 @@
   <!-- Cricket Loader -->
 <!-- <div id="cricketLoader" class="loader-container">
   <div class="cricket-logo">
-    <i class="fas fa-chart-line logo-icon"></i>
+    <%= image_tag 'pp_mark.png', alt: 'Patel-Predicts', style: 'width:90px;height:auto' %>
   </div>
   
   <div class="cricket-loader">

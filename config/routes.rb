@@ -11,6 +11,26 @@ Rails.application.routes.draw do
     sessions: 'users/sessions'
   }
 
+  devise_for :ctl_users, class_name: 'Ctl::User', path: 'ctl',
+             controllers: { sessions: 'ctl/sessions', registrations: 'ctl/registrations' }
+  namespace :ctl do
+    root to: 'room#show'
+    resource :team, only: %i[show create], controller: 'team'
+    get 'weeks', to: 'team#weeks'
+    get 'analysis', to: 'team#analysis'
+    get 'caps', to: 'caps#show'
+    resources :passkeys, only: %i[index create destroy] do
+      collection do
+        post :options
+        post :challenge
+        post :login
+      end
+    end
+    resource :points, only: %i[show update], controller: 'points'
+    post 'room/photo', to: 'room#photo'
+    %w[spin sell unsold undo franchise].each { |a| post "room/#{a}", to: "room##{a}" }
+  end
+
   namespace :spl do
     # Dashboard - this should be the root for authenticated users
     get 'dashboard', to: 'dashboard#index'

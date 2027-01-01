@@ -16,7 +16,9 @@
     <%= javascript_include_tag "application", defer: true %>
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="turbo-visit-control" content="reload">
-  </head>
+    <%= render 'layouts/brand_head' %>
+  <%= stylesheet_link_tag 'brand' %>
+</head>
   <body>
     <%= render 'layouts/flash_messages' %>
     <div class="container-fluid">
