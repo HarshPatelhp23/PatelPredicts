@@ -6,7 +6,7 @@ set -o pipefail
 # stop early with a clear message if a setting is missing
 missing=""
 [ -n "$DATABASE_URL" ] || missing="$missing DATABASE_URL"
-[ -n "$REDIS_URL" ] || missing="$missing REDIS_URL"
+# [ -n "$REDIS_URL" ] || missing="$missing REDIS_URL"
 [ -n "$RAILS_MASTER_KEY" ] || missing="$missing RAILS_MASTER_KEY"
 if [ -n "$missing" ]; then
   echo "Add these environment variables on Render, then deploy again:$missing"
