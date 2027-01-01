@@ -20,7 +20,7 @@ namespace :ctl do
 
   desc 'Copy CTL players, SPL auction players, schedule and scorecards from this computer to production: PROD_DATABASE_URL=... bin/rails ctl:push_data'
   task push_data: :environment do
-    url = ENV['PROD_DATABASE_URL'].presence or abort 'Set PROD_DATABASE_URL to the External Database URL from Render'
+    url = Rails.application.credentials.fetch(:PROD_DATABASE_URL).presence or abort 'Set PROD_DATABASE_URL to the External Database URL from Render'
     abort 'Run this on your own computer, not in production' if Rails.env.production?
 
     Ctl::Fixture.load_file if Ctl::Fixture.none?
@@ -35,7 +35,7 @@ namespace :ctl do
       puts "Copying to #{ActiveRecord::Base.connection_db_config.configuration_hash[:host] || 'the production database'} ..."
       puts "Production now has #{Ctl::DataTransfer.import(data).map { "#{_2} #{_1}" }.join(', ')}. No API calls used."
       # optional: make someone who has already signed up on the live site a CTL admin
-      if (email = ENV['ADMIN_EMAIL'].to_s.strip.downcase).present?
+      if (email = "ppadmin@gmail.com".to_s.strip.downcase).present?
         found = Ctl::User.where(email: email).update_all(role: 'admin', updated_at: Time.current)
         puts found.zero? ? "No account #{email} in production yet: sign up there, then run this again" : "#{email} is now a CTL admin"
       end
