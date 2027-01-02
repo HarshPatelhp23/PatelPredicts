@@ -32,7 +32,7 @@ end
 ActiveAdmin.register Ctl::User do
   menu parent: 'CTL', label: 'Owners'
   config.filters = false
-  permit_params :name, :team_name, :email, :password, :franchise, :franchise_price, :rtm_used, :role, :photo, :team_id, :pool_id
+  permit_params :name, :team_name, :email, :password, :franchise, :franchise_price, :rtm_used, :role, :photo, :team_id, :pool_id, :is_admin
   controller do
     instance_eval(&refresh)
     def update
@@ -40,20 +40,26 @@ ActiveAdmin.register Ctl::User do
       super
     end
   end
-  index { selectable_column; id_column; column(:pool) { _1.pool&.name }; %i[name team_name email role franchise franchise_price rtm_used].each { column _1 }; actions }
-  show { attributes_table { row(:pool) { _1.pool&.name }; %i[name team_name email role franchise franchise_price rtm_used].each { row _1 } } }
+  index { selectable_column; id_column; column(:pool) { _1.team&.pool&.name }; %i[name team_name email role is_admin franchise franchise_price rtm_used].each { column _1 }; actions }
+  show { attributes_table { row(:pool) { _1.team&.pool&.name }; %i[name team_name email role is_admin franchise franchise_price rtm_used].each { row _1 } } }
   form do |f|
+    # without this, reasons that are not about one field (pool rules, admin rules) are never shown
+    f.semantic_errors(*f.object.errors.attribute_names)
     f.inputs do
       f.input :name
       f.input :team_name
-      f.input :pool_id, as: :select, collection: Ctl::Pool.order(:id).map { [_1.name, _1.id] }, include_blank: 'No pool', hint: 'Owners only. A team with players or a franchise cannot be moved.'
+      partner = f.object.partner?
+      f.input :pool_id, as: :select, collection: Ctl::Pool.order(:id).map { [_1.name, _1.id] }, include_blank: 'No pool',
+                        selected: f.object.team&.pool_id, input_html: { disabled: partner },
+                        hint: partner ? 'Partners share their owner’s pool. To change it, edit the owner.' : 'Owners only (choosing one for an admin gives them a team). A team with players or a franchise cannot be moved.'
       f.input :email
       f.input :password
       f.input :photo, as: :file
       f.input :franchise, as: :select, collection: Ctl::FRANCHISES.invert
       f.input :franchise_price, hint: 'In lakh (100 = ₹1 Cr)'
       f.input :rtm_used
-      f.input :role, as: :select, collection: Ctl::User::ROLES, include_blank: false, hint: 'Only admins see and spin the wheel'
+      f.input :role, as: :select, collection: Ctl::User::ROLES, include_blank: false, hint: 'For an owner who also runs the league, keep “owner” and tick Is admin'
+      f.input :is_admin, as: :boolean, label: 'Is admin (can run the auction and the admin desk)'
       f.input :team_id, as: :select, collection: Ctl::User.owners.map { [_1.team_name, _1.id] }, hint: 'Partners only: the team they belong to'
     end
     f.actions

@@ -1,5 +1,5 @@
 <% pools = Ctl::Pool.order(:id).to_a
-   teams = Ctl::User.owners.to_a
+   teams = Ctl::User.where(role: %w[owner admin]).order(:id).to_a
    choices = pools.map { [_1.name, _1.id] } %>
 <div class="panel"><h2>New pool</h2>
   <p>Each pool is its own league of up to <%= Ctl::Pool::SIZE %> teams with its own auction and points table. Players and match scores are shared.</p>
@@ -13,7 +13,7 @@
     <p>Pick a pool for each team, then save. A team that already owns players or a franchise has to release them before it can move.</p>
     <%= form_tag ctl_desk_task_path('pool_assign', tab: @tab), class: 'fields' do %>
       <% teams.sort_by { [_1.pool_id ? 1 : 0, _1.pool_id.to_i, _1.id] }.each do |t| %>
-        <label class="pool-row"><span><b><%= t.team_name %></b><small><%= t.name %>, <%= t.email %></small></span>
+        <label class="pool-row"><span><b><%= t.team_name %></b><small><%= t.name %>, <%= t.email %><%= ', admin with no team yet: pick a pool to give them one' if t.role == 'admin' %></small></span>
           <%= select_tag "assign[#{t.id}]", options_for_select(choices, t.pool_id), include_blank: 'No pool', id: nil %></label>
       <% end %>
       <button>Save pools</button>

@@ -1,0 +1,8 @@
+<%= render layout: league[:gate], locals: { title: 'Forgot password' } do %>
+    <p>Enter your registered email and we will send you a 6 digit code to sign in.</p>
+    <%= form_tag pages[:new], class: 'fields' do %>
+      <%= email_field_tag :email, nil, placeholder: 'Email', required: true, autocomplete: 'email', 'aria-label': 'Email' %>
+      <%= submit_tag 'Email me a code', class: 'btn' %>
+    <% end %>
+    <p><%= link_to 'Back to sign in', pages[:sign_in] %></p>
+<% end %>

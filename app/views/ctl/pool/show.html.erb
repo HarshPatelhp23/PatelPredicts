@@ -18,7 +18,7 @@
         <% players.each do |p| %>
           <div class="line">
             <div class="avatar"><% if @faces[p.id] %><img src="<%= @faces[p.id] %>" alt="" loading="lazy"><% else %><%= p.name.split.map { _1[0] }.first(2).join %><% end %></div>
-            <div><b><%= p.name %></b><p><%= p.team_name %><%= ', overseas' if p.foreigner %></p></div>
+            <div><b><%= p.name %></b><p><%= p.team_name %><%= ', overseas' if p.foreigner %><%= ", base #{Ctl::Squad.crore(Ctl::AuctionReport::UNSOLD_BASE)}" if @view == 'unsold' %></p></div>
           </div>
         <% end %>
       </div>

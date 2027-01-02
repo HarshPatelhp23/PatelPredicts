@@ -3,7 +3,7 @@
   <% if params[:welcome] && current_ctl_user.partner? %>
     <div class="panel welcome"><h2>You’re in, <%= current_ctl_user.name %></h2><p>You now share <%= @team.team_name %> with <%= @team.name %>. Next time, sign in with your own email and password.</p></div>
   <% end %>
-  <% unless @team.admin? %>
+  <% unless @team.role == 'admin' %>
     <div class="panel">
       <h2><%= @team.team_name %></h2><p>Everyone here sees the same squad, XI and points.</p>
       <% @team.members.each do |m| %>

@@ -10,7 +10,7 @@
       <%= f.submit 'Sign in', class: 'btn' %>
     <% end %>
     <p><%= link_to 'Create a player account', new_spl_user_registration_path %></p>
-    <p><%= link_to 'Forgot your password?', new_spl_user_password_path %></p>
+    <p><%= link_to 'Forgot your password? Get a code by email', spl_code_path %></p>
 <% end %>
 <%= render 'spl/shared/peek_js' %>
 <%= render 'ctl/shared/passkey_js' %>

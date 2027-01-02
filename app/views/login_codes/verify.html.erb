@@ -1,0 +1,13 @@
+<%= render layout: league[:gate], locals: { title: 'Enter your code' } do %>
+    <p>Type the 6 digit code sent to <b><%= session["#{params[:league]}_code_email"] %></b>. It works for 10 minutes.</p>
+    <%= form_tag pages[:verify], class: 'fields' do %>
+      <%= text_field_tag :code, nil, placeholder: '6 digit code', required: true, inputmode: 'numeric', autocomplete: 'one-time-code',
+            maxlength: 6, pattern: '[0-9]{6}', 'aria-label': 'Sign-in code', autofocus: true %>
+      <%= submit_tag 'Sign in', class: 'btn' %>
+    <% end %>
+    <%= form_tag pages[:new], class: 'fields' do %>
+      <%= hidden_field_tag :email, session["#{params[:league]}_code_email"] %>
+      <p>Nothing after a minute? <button type="submit" class="quiet">Send a new code</button></p>
+    <% end %>
+    <p><%= link_to 'Use a different email', pages[:new] %></p>
+<% end %>

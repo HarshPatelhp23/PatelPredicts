@@ -13,7 +13,10 @@
     <% end %>
     <details><summary>Partner invite link</summary><%= render 'ctl/shared/invite', team: o %></details>
     <% o.members.each do |m| %>
-      <div class="line"><div class="avatar"><%= m.name.first %></div><div><b><%= m.name %></b><p><%= m.email %>, <%= m.role %></p></div>
+      <div class="line"><div class="avatar"><%= m.name.first %></div><div><b><%= m.name %></b><p><%= m.email %>, <%= m.role %><%= ', admin' if m.admin? %></p></div>
+        <% if m != current_ctl_user %>
+          <%= button_to (m.admin? ? 'Remove admin' : 'Make admin'), ctl_desk_task_path('admin_set', tab: @tab, id: m.id, on: m.admin? ? 0 : 1), class: 'quiet small' %>
+        <% end %>
         <%= button_to 'Reset passkeys', ctl_desk_task_path('passkeys_clear', tab: @tab, id: m.id), class: 'quiet small' %>
         <%= button_to 'Remove', ctl_desk_task_path('person_remove', tab: @tab, id: m.id), class: 'quiet small', form: { onsubmit: "return confirm('Remove this login?')" } %></div>
     <% end %>

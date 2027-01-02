@@ -8,7 +8,7 @@ module Ctl
 
     # just the league table
     def show
-      owners = current_pool.owners.with_attached_photo.to_a
+      owners = current_pool.owners.with_attached_photo.includes(:partners).to_a
       rows = Ctl::MatchPoint.where(ctl_user_id: owners.map(&:id))
       totals = rows.where(counted: true).group(:ctl_user_id).sum(:points)
       # points scored by players left out of the XI: shown, never added to the total

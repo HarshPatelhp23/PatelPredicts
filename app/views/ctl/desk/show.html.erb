@@ -1,4 +1,7 @@
 <header class="head"><div><%= ctl_logo 'pp_mark', 'mark only-small', '' %><div><h1>Admin desk</h1><p>Every change here is shown to the owners it affects.</p></div></div></header>
+<% if current_pool %>
+  <p class="book-bar"><%= link_to 'Download auction book (PDF)', ctl_auction_book_path, class: 'book-btn', download: true, data: { turbo: false, no_loader: true } %></p>
+<% end %>
 <nav class="seg desk-tabs">
   <% Ctl::DeskController::TABS.each do |key, label| %><%= link_to label, ctl_desk_path(tab: key), class: ('on' if key == @tab) %><% end %>
 </nav>

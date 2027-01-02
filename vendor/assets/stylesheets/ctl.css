@@ -1043,3 +1043,9 @@ input[type=submit].quiet{background:var(--panel2);color:var(--text);border:1px s
 .np-shot{position:relative}.np-logo:not(.stamp){position:relative}
 .np .np-shot img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
 .np .np-logo img{position:absolute;inset:8%;width:84%;height:84%;max-width:none}
+/* auction book download, and everyone in a team under its name */
+.reset-bar{gap:12px;flex-wrap:wrap;align-items:center}
+.book-bar{margin:0 0 12px}
+.book-btn{display:inline-block;padding:10px 18px;border-radius:10px;background:linear-gradient(90deg,#f5b82e,#ff7a00);color:#1b1206;font-weight:800;text-decoration:none}
+.lt-team small.lt-people{color:#f5b82e;font-weight:700;white-space:normal}
+:root[data-theme="light"] .lt-team small.lt-people{color:#9a5b00}

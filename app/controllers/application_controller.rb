@@ -25,7 +25,8 @@ class ApplicationController < ActionController::Base
 
     asked = Ctl::Pool.find_by(id: params[:pool]) if params[:pool].present?
     session[:ctl_pool_id] = asked.id if asked
-    @current_pool = asked || Ctl::Pool.find_by(id: session[:ctl_pool_id]) || Ctl::Pool.order(:id).first
+    # an admin who owns a team starts on their own pool
+    @current_pool = asked || Ctl::Pool.find_by(id: session[:ctl_pool_id]) || current_team&.pool || Ctl::Pool.order(:id).first
   end
   helper_method :current_pool
 

@@ -5,7 +5,8 @@ module Ctl
     has_many :passkeys, class_name: 'Ctl::Passkey', foreign_key: :ctl_user_id, dependent: :destroy
     has_one_attached :photo
     belongs_to :pool, class_name: 'Ctl::Pool', optional: true # owners only; partners use their owner's
-    # owner: holds the team's seat. partner: another login for the same team. admin: runs the league.
+    # owner: holds the team's seat. partner: another login for the same team. admin: runs the league without a team.
+    # An owner or partner can run the league too: that is the is_admin tick.
     ROLES = %w[owner partner admin].freeze
     belongs_to :captain, class_name: 'Ctl::User', foreign_key: :team_id, optional: true
     has_many :partners, class_name: 'Ctl::User', foreign_key: :team_id
@@ -14,18 +15,26 @@ module Ctl
 
     before_validation :join_team, if: -> { team_code.present? }
     before_validation { self.team_id = nil unless partner? }
-    before_validation { self.pool_id = nil unless owner? }
+    # picking a pool for an admin-only account gives it a team; it stays an admin
+    before_validation { self.role = 'owner' if role == 'admin' && pool_id.present? && will_save_change_to_pool_id? }
+    before_validation { self.is_admin = true if persisted? && role_in_database == 'admin' && role != 'admin' }
+    # a partner is already in the owner's pool, so picking that same pool is fine and needs no storing
+    before_validation { self.pool_id = nil if partner? && pool_id && pool_id == captain&.pool_id }
+    before_validation { self.pool_id = nil unless owner? || (partner? && will_save_change_to_pool_id?) }
     validates :name, :team_name, presence: true
     validates :role, inclusion: { in: ROLES }
     validates :photo, presence: true, on: :create, if: -> { owner? && team_code.blank? }
     validate :small_image
+    validate :partner_follows_owner, if: :partner?
+    validate :keeps_an_admin, on: :update
     validate :seat_free, if: -> { owner? && team_code.blank? && (new_record? || will_save_change_to_role?) }
     validate :fits_pool, if: -> { owner? && (will_save_change_to_pool_id? || will_save_change_to_franchise?) }
     validate :free_to_move, if: -> { persisted? && will_save_change_to_pool_id? }
     validate :partner_has_team, if: :partner?
     scope :owners, -> { where(role: 'owner').order(:id) }
 
-    def admin? = role == 'admin'
+    def admin? = role == 'admin' || is_admin?
+    scope :admins, -> { where(role: 'admin').or(where(is_admin: true)) }
     def owner? = role == 'owner'
     def partner? = role == 'partner'
 
@@ -56,6 +65,17 @@ module Ctl
       self.role = 'partner'
       self.team_id = found.id
       self.team_name = found.team_name
+    end
+
+    def partner_follows_owner
+      errors.add(:base, 'Partners are in their owner’s pool. Change the owner’s pool instead.') if pool_id.present?
+    end
+
+    def keeps_an_admin
+      was = role_in_database == 'admin' || is_admin_in_database
+      return unless was && !admin?
+
+      errors.add(:base, 'This is the only admin. Make someone else an admin first.') unless Ctl::User.admins.where.not(id: id).exists?
     end
 
     def partner_has_team

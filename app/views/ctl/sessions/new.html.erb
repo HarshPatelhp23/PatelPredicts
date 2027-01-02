@@ -10,6 +10,7 @@
       <label class="check"><%= f.check_box :remember_me %> Keep me signed in for 2 weeks</label>
       <%= f.submit 'Sign in', class: 'btn' %>
     <% end %>
+    <p><%= link_to 'Forgot your password? Get a code by email', ctl_code_path %></p>
     <p>New here? <%= link_to 'Create a team or join your partner', new_ctl_user_registration_path %></p>
 <% end %>
 <%= render 'ctl/shared/passkey_js' %>

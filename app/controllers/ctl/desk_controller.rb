@@ -8,10 +8,10 @@ module Ctl
              'schedule' => 'Schedule', 'reset' => 'Reset', 'log' => 'Log' }.freeze
     TASKS = %w[owner_update person_add person_remove passkeys_clear player_add lot_update lot_release live_cancel unsold_return
                xi_save xi_delete score recalculate match_delete point_update adjust adjust_delete rules_save push_all
-               pool_create pool_rename pool_delete pool_assign
+               pool_create pool_rename pool_delete pool_assign admin_set
                auction_reset schedule_import schedule_load schedule_delete schedule_date].freeze
     # these change something every pool sees
-    SHARED = %w[score recalculate match_delete rules_save pool_create pool_rename pool_delete pool_assign
+    SHARED = %w[score recalculate match_delete rules_save pool_create pool_rename pool_delete pool_assign admin_set
                 schedule_import schedule_load schedule_delete schedule_date].freeze
 
     protect_from_forgery with: :exception
@@ -28,6 +28,14 @@ module Ctl
       @week = week_param
     end
 
+    # the auction of the pool on screen, as a PDF
+    def auction_book
+      return redirect_to(ctl_desk_path, alert: 'Create a pool first, in the Pools tab') unless current_pool
+
+      send_data Ctl::AuctionReport.new(current_pool).render, type: 'application/pdf', disposition: 'attachment',
+                filename: "patel-predicts-auction-#{Time.current.strftime('%-d-%b-%Y').downcase}.pdf"
+    end
+
     def run
       task = params[:task].to_s
       return head(:not_found) unless TASKS.include?(task)
@@ -37,7 +45,7 @@ module Ctl
       pool = current_pool unless SHARED.include?(task)
       message = ActiveRecord::Base.transaction { send(task) }
       # owners are never told about pools: those entries stay in the admin's log
-      Ctl::Audit.add(message, by: current_ctl_user.name, pool: pool, admin: task.start_with?('pool_'))
+      Ctl::Audit.add(message, by: current_ctl_user.name, pool: pool, admin: task.start_with?('pool_', 'admin_'))
       Ctl::State.broadcast_all
       back(notice: message)
     rescue Problem, Ctl::Lot::Error, Ctl::Fixture::Error, Ctl::Rules::Invalid, ActiveRecord::ActiveRecordError, ActionController::ParameterMissing => e
@@ -88,7 +96,7 @@ module Ctl
     # params[:assign] is { team id => pool id or blank }
     def pool_assign
       wanted = params.require(:assign).to_unsafe_h.transform_keys(&:to_i)
-      moves = Ctl::User.owners.where(id: wanted.keys).to_a.filter_map do |user|
+      moves = Ctl::User.where(role: %w[owner admin], id: wanted.keys).order(:id).to_a.filter_map do |user|
         target = wanted[user.id].presence && Ctl::Pool.find(wanted[user.id])
         [user, user.pool, target] if user.pool_id != target&.id
       end
@@ -150,6 +158,18 @@ module Ctl
       user.update!(attrs)
       user.partners.update_all(team_name: user.team_name)
       "Updated team #{user.team_name}#{', new password set' if params[:password].present?}"
+    end
+
+    def admin_set
+      user = Ctl::User.find(params[:id])
+      on = params[:on] == '1'
+      raise Problem, 'You cannot remove your own admin access' if !on && user == current_ctl_user
+
+      user.role = 'owner' if !on && user.role == 'admin' && user.pool_id
+      raise Problem, 'This account has no team, so it stays an admin' if !on && user.role == 'admin'
+
+      user.update!(is_admin: on)
+      on ? "#{user.name} is now an admin too" : "#{user.name} is no longer an admin"
     end
 
     def person_add

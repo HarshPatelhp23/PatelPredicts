@@ -12,6 +12,16 @@ Rails.application.routes.draw do
     sessions: 'users/sessions'
   }
 
+  # forgot password: sign in with a code sent by email
+  %w[ctl spl].each do |league|
+    get   "#{league}/code", to: 'login_codes#new', defaults: { league: league }, as: "#{league}_code"
+    post  "#{league}/code", to: 'login_codes#create', defaults: { league: league }
+    get   "#{league}/code/verify", to: 'login_codes#verify', defaults: { league: league }, as: "#{league}_code_verify"
+    post  "#{league}/code/verify", to: 'login_codes#confirm', defaults: { league: league }
+    get   "#{league}/code/password", to: 'login_codes#password', defaults: { league: league }, as: "#{league}_code_password"
+    patch "#{league}/code/password", to: 'login_codes#update_password', defaults: { league: league }
+  end
+
   devise_for :ctl_users, class_name: 'Ctl::User', path: 'ctl',
              controllers: { sessions: 'ctl/sessions', registrations: 'ctl/registrations' }
   namespace :ctl do
@@ -43,6 +53,7 @@ Rails.application.routes.draw do
     get 'times', to: 'times#show'
     post 'my_team/tune', to: 'my_team#tune'
     get 'desk', to: 'desk#show'
+    get 'desk/auction_book', to: 'desk#auction_book', as: :auction_book
     post 'desk/:task', to: 'desk#run', as: :desk_task
     %w[spin sell unsold undo franchise pick requeue reset].each { |a| post "room/#{a}", to: "room##{a}" }
     get 'room/search', to: 'room#search'

@@ -7,7 +7,7 @@
   </div>
 </header>
 
-<% unless admin || current_team.photo.attached? %>
+<% if current_team.owner? && !current_team.photo.attached? %>
   <%= form_with url: ctl_room_photo_path, multipart: true, class: 'panel fields', style: 'margin-bottom:14px' do |f| %>
     <label for="photo">Add your team logo to take your seat at the table</label>
     <%= f.file_field :photo, accept: 'image/jpeg,image/png,image/webp', required: true %><%= f.submit 'Take my seat' %>
@@ -57,6 +57,7 @@
 </section>
 <% if admin %>
   <div class="reset-bar" data-tab="room">
+    <%= link_to 'Download auction book (PDF)', ctl_auction_book_path, class: 'book-btn', download: true, data: { turbo: false, no_loader: true } %>
     <button type="button" class="reset-btn" id="reset-ask">Reset auction</button>
   </div>
   <dialog class="reset-dialog" id="reset-dialog" aria-labelledby="reset-title">
