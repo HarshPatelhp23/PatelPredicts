@@ -46,7 +46,7 @@ module Ctl
         max_bid: max, block: block, need: Ctl::Squad.needed(squad.size),
         tune: Ctl::Tune.of(user.id),
         id: user.id, team: user.team_name, name: user.name, franchise: user.franchise,
-        photo: user.photo.attached? ? Rails.application.routes.url_helpers.rails_blob_path(user.photo, only_path: true) : nil,
+        photo: Ctl::TeamLogo.url(user),
         logo: user.franchise && logo(user.franchise), franchise_price: user.franchise_price,
         left: left, rtm: rtm.values.count(true), rtm_bowler: rtm[:bowler], rtm_other: rtm[:other],
         overseas: overseas,

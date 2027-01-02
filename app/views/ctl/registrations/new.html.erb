@@ -4,7 +4,7 @@
 <%= render layout: 'ctl/shared/gate', locals: { title: host ? "Join #{host.team_name}" : 'Create your account' } do %>
     <% if host %>
       <div class="invited">
-        <div class="avatar"><% if host.photo.attached? %><%= image_tag url_for(host.photo), alt: '' %><% else %><%= host.name.first %><% end %></div>
+        <div class="avatar"><% if (logo = Ctl::TeamLogo.url(host)) %><%= image_tag logo, alt: '' %><% else %><%= host.name.first %><% end %></div>
         <p><b><%= host.name %> invited you.</b> You’ll share one team: the same squad, playing XI and points, each with your own login.</p>
       </div>
     <% elsif joining %>

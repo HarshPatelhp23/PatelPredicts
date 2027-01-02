@@ -157,7 +157,9 @@ module Ctl
 
     def team_logo(team)
       @logos.fetch(team.id) do
-        @logos[team.id] = team.photo.attached? ? readable(team.photo.download) : nil
+        file = Ctl::TeamLogo.file(team)
+        data = file ? Rails.root.join(Ctl::TeamLogo::IMAGES, file).binread : (team.photo.download if team.photo.attached?)
+        @logos[team.id] = data && readable(data)
       rescue StandardError => e # the file is gone after a restart on a server without a disk
         Rails.logger.warn("[auction book] logo of #{team.team_name} skipped: #{e.message}")
         @logos[team.id] = nil

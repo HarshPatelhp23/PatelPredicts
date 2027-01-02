@@ -9,7 +9,7 @@
     <% @teams.each_with_index do |t, i| o = t[:owner]; path = t[:trail].each_with_index.map { |v, x| "#{(x * 100.0 / [t[:trail].size - 1, 1].max).round(1)},#{(28 - v * 0.26).round(1)}" }.join(' ') %>
       <% if i == zone && zone < @teams.size %><li class="race-cut"><span>Winning zone ends here</span></li><% end %>
       <li class="race-team <%= 'in' if i < zone %> <%= 'mine' if o.id == current_team.id %>">
-        <span class="lt-face fc-<%= (o.franchise || 'none').downcase %>"><% if o.photo.attached? %><%= image_tag url_for(o.photo), alt: '' %><% else %><%= o.name.first %><% end %></span>
+        <span class="lt-face fc-<%= (o.franchise || 'none').downcase %>"><% if (logo = Ctl::TeamLogo.url(o)) %><%= image_tag logo, alt: '' %><% else %><%= o.name.first %><% end %></span>
         <div class="race-name"><b><%= o.team_name %></b>
           <small><%= ctl_pts t[:points] %> points. Finishes 1st: <%= t[:first].zero? && @played < @total ? 'under 1' : t[:first] %>%</small></div>
         <div class="race-odds"><strong><%= t[:top] %><i>%</i></strong><small>top <%= Ctl::Race::WINNERS %></small></div>

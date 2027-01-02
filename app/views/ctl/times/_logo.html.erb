@@ -1,2 +1,2 @@
 <% user = @owners[id] %>
-<span class="np-logo <%= css %>"><% if user&.photo&.attached? %><img src="<%= url_for(user.photo) %>" alt="<%= name %>" loading="lazy"><% else %><i aria-label="<%= name %>"><%= name.split.map { _1[0] }.first(2).join %></i><% end %></span>
+<span class="np-logo <%= css %>"><% if (logo = Ctl::TeamLogo.url(user)) %><img src="<%= logo %>" alt="<%= name %>" loading="lazy"><% else %><i aria-label="<%= name %>"><%= name.split.map { _1[0] }.first(2).join %></i><% end %></span>

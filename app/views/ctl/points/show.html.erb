@@ -18,7 +18,7 @@
             <% if row[:moved].positive? %><span class="up" title="Up <%= row[:moved] %>">▲<%= row[:moved] %></span><% elsif row[:moved].negative? %><span class="down" title="Down <%= -row[:moved] %>">▼<%= -row[:moved] %></span><% else %><span class="same" title="No change">–</span><% end %></td>
           <th scope="row" class="c-team">
             <%= link_to ctl_matches_path(owner: o.id), class: 'lt-team fc-' + (o.franchise || 'none').downcase do %>
-              <span class="lt-face"><% if o.photo.attached? %><%= image_tag url_for(o.photo), alt: '' %><% else %><%= o.name.first %><% end %></span>
+              <span class="lt-face"><% if (logo = Ctl::TeamLogo.url(o)) %><%= image_tag logo, alt: '' %><% else %><%= o.name.first %><% end %></span>
               <span><b><%= o.team_name %></b><small class="lt-people"><%= [o, *o.partners.sort_by(&:id)].map(&:name).join(', ') %></small><small><%= Ctl::FRANCHISES[o.franchise] || 'No franchise yet' %></small>
                 <small class="lt-sub">Last <%= ctl_pts row[:last] %>, bench <%= ctl_pts row[:bench] %></small></span>
             <% end %></th>

@@ -7,7 +7,7 @@
   </div>
 </header>
 
-<% if current_team.owner? && !current_team.photo.attached? %>
+<% if current_team.owner? && !Ctl::TeamLogo.any?(current_team) %>
   <%= form_with url: ctl_room_photo_path, multipart: true, class: 'panel fields', style: 'margin-bottom:14px' do |f| %>
     <label for="photo">Add your team logo to take your seat at the table</label>
     <%= f.file_field :photo, accept: 'image/jpeg,image/png,image/webp', required: true %><%= f.submit 'Take my seat' %>
@@ -55,6 +55,13 @@
     <% end %>
   </div>
 </section>
+<% unless admin %>
+  <div class="panel" id="wheelpanel" hidden>
+    <div class="lotcount in-wheel" data-counts></div>
+    <p id="wheel-now" aria-live="off"></p>
+    <div class="wheelbox"><canvas id="wheel" width="1800" height="1800" aria-label="Player wheel"></canvas></div>
+  </div>
+<% end %>
 <% if admin %>
   <div class="reset-bar" data-tab="room">
     <%= link_to 'Download auction book (PDF)', ctl_auction_book_path, class: 'book-btn', download: true, data: { turbo: false, no_loader: true } %>
@@ -106,7 +113,7 @@ function render(s) {
   counts(s);
   const p = s.live;
   // big screen: the wheel stays out of the way while a player is being auctioned
-  if ($('#wheelpanel')) $('#wheelpanel').hidden = !!p;
+  if (ADMIN) $('#wheelpanel').hidden = !!p;
   $('.floor .side').classList.toggle('lot-up', !!p);
   $('#live').innerHTML = p
     ? `<div class="player"><div class="portrait">${pic(p.photo, p.name)}</div><div><h2>${esc(p.name)}</h2>${tags(p)}</div>
@@ -301,7 +308,7 @@ function sold(e) {
   });
 }
 
-/* ---------- wheel: auctioneer only ---------- */
+/* ---------- wheel: the auctioneer spins it, and everyone watches the same spin ---------- */
 /* Every player still to be auctioned has a slice. The names are painted once; spinning only turns that picture. */
 const WHEEL = 1800, mark = new Image(), disc = document.createElement('canvas');
 let wheel = { names: [], rot: 0, key: null };
@@ -335,7 +342,7 @@ function paint() {
   if (mark.complete && mark.naturalWidth) x.drawImage(mark, -130, -130 * mark.naturalHeight / mark.naturalWidth, 260, 260 * mark.naturalHeight / mark.naturalWidth);
   x.restore();
 }
-if (ADMIN) { mark.onload = paint; mark.src = MARK; }
+mark.onload = paint; mark.src = MARK;
 
 /* the wheel can fill the screen, so that the names can be read from across the room */
 function stage(on) {
@@ -352,12 +359,7 @@ if (ADMIN) {
 function spin(e) {
   spinning = true;
   location.hash = '';
-  if (!ADMIN) {
-    // owners never see the wheel: they wait while the auctioneer spins, then meet the player
-    overlay('<div class="ball"></div><h1>Next player coming up</h1><p>The auctioneer is spinning</p>');
-    counts(latest);
-    return setTimeout(() => { spinning = false; reveal(); }, SPIN_MS);
-  }
+  $('#overlay').hidden = true;
   counts(latest);
   draw(e.names);
   $('#live').innerHTML = '<h2>Spinning</h2>';
@@ -375,7 +377,7 @@ function spin(e) {
     }
     if (p < 1) return requestAnimationFrame(step);
     $('#wheel-now').textContent = e.names[e.index];
-    setTimeout(() => { spinning = false; wheel.key = null; stage(false); reveal(); $('#table').scrollIntoView({ block: 'nearest' }); }, 1600);
+    setTimeout(() => { spinning = false; wheel.key = null; stage(false); if (!ADMIN) $('#wheelpanel').hidden = true; reveal(); $('#table').scrollIntoView({ block: 'nearest' }); }, 1600);
   })(start);
 }
 

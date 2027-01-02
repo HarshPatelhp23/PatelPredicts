@@ -1,5 +1,5 @@
 <% @owners.each do |o| %>
-  <details class="panel"><summary><h3><%= o.team_name %></h3><p><%= o.name %>, <%= o.email %>, <%= o.partners.size %> partner(s)</p></summary>
+  <details class="panel"><summary><h3><%= o.team_name %></h3><p><%= o.name %>, <%= o.email %>, <%= o.partners.size %> partner(s)</p><% file = Ctl::TeamLogo.file(o) %><p><%= file ? "Logo file: #{file}" : "No logo file. Name it #{Ctl::TeamLogo.key(o.team_name)}.png in app/assets/images/ctl_logs" %></p></summary>
     <%= form_tag ctl_desk_task_path('owner_update', tab: @tab), class: 'fields' do %>
       <%= hidden_field_tag :id, o.id, id: nil %>
       <label>Owner name<%= text_field_tag :name, o.name, id: nil, required: true %></label>
